@@ -332,9 +332,10 @@ namespace net_discovery {
                 // Универсальная стартовая команда разведки (или определяется по баннеру)
                 dispatch_tasks_by_protocol(scan_res.alive_hosts, ssh_tasks, telnet_tasks);
 
-                // 3. Параллельно опрашиваем SSH и Telnet устройства в текущем сегменте
                 //Унифицированный результат опроса устройства
                 std::vector<DeviceResult> all_results;
+
+                // 3. Параллельно опрашиваем SSH и Telnet устройства в текущем сегменте
 
                 //Если задача не пуста (для этого протокола есть коммутаторы)
                 if (!ssh_tasks.empty()) {
@@ -366,14 +367,17 @@ namespace net_discovery {
                 for (const auto& res : all_results) {
                     std::cout << "  [Фаза 1] " << res.ip << ":" << res.port
                               << " -> " << (res.success ? "OK (" + std::to_string(res.raw_output.size()) + " байт)"
-                                                        : "ОШИБКА: " + res.error_message) << "\n";
+                                                          : "ОШИБКА: " + res.error_message) << "\n";
+                    // Не ответившие или чужие хосты пропускаем
                     if (!res.success) {
-                        // Не ответившие или чужие хосты пропускаем
+
                         continue;
                     }
 
                     //Разбор конфигурации и интерфейсов (Фаза 1)
                     auto parsed_opt = parser_->parse_config_output(res.ip, res.raw_output);
+
+                    //Если результата нет — переходим к следующему устройству
                     if (!parsed_opt.has_value()) {
                         continue;
                     }
@@ -383,6 +387,7 @@ namespace net_discovery {
                     //Отмечаем признак использования SSH
                     cfg.use_ssh = (res.port == 22 || res.port == 2222);
                     cfg.access_port = res.port;
+
                     //Если base_mac есть — добавляем в белый список собственных MAC-адресов всех найденных концентраторов
                     if (cfg.base_mac != 0) {
                         concentrator_white_macs_.insert(cfg.base_mac);
@@ -417,7 +422,7 @@ namespace net_discovery {
                     }
                 }
 
-                //Если адрес свитча определён добавляем в список замкнутых L2-доменов
+                //Если адрес свитча определён - добавляем в список замкнутых L2-доменов
                 if (!domain_batch.switch_ips.empty()) {
                     ready_domains.push_back(std::move(domain_batch));
                 }
@@ -538,6 +543,7 @@ namespace net_discovery {
 
                 //Проверенные мас-адреса
                 size_t valid_fdb_links = 0;
+
                 //Для каждого результата опроса таблицы
                 for (const auto& r : fdb_results) {
                     //Получить ссылку на устройство
