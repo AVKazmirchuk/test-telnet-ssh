@@ -119,6 +119,8 @@ namespace net_discovery {
                 }
             };
 
+
+
             // 3. Вычитываем стартовый баннер и первое приглашение свитча
             auto [banner_ok, banner] = co_await read_until_prompt();
             if (!banner_ok) {
@@ -126,13 +128,12 @@ namespace net_discovery {
                 co_return std::make_pair(false, std::string{});
             }
 
-            if (!co_await send_line("terminal datadump")) {
-                out_error = "Failed sending terminal datadump";
-                co_return std::make_pair(false, std::string{});
-            }
-            co_await read_until_prompt();
 
-            if (warmup_delay.count() > 0) {
+
+            if (warmup_cmd.has_value() && !warmup_cmd->empty() && warmup_delay.count() > 0) {
+                co_await send_line(*warmup_cmd);
+                co_await read_until_prompt();
+
                 asio::steady_timer w_timer(executor_);
                 w_timer.expires_after(warmup_delay);
                 boost::system::error_code w_ec;
@@ -153,6 +154,9 @@ namespace net_discovery {
                 if (first != std::string::npos) {
                     size_t last = single_cmd.find_last_not_of(" \t\r\n");
                     single_cmd = single_cmd.substr(first, last - first + 1);
+
+                    char drain_buf[1024];
+                    while (libssh2_channel_read(channel, drain_buf, sizeof(drain_buf)) > 0) {}
 
                     if (!co_await send_line(single_cmd)) {
                         out_error = "Failed sending command: " + single_cmd;

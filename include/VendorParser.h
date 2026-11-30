@@ -81,10 +81,11 @@ namespace net_discovery {
                 return "usergate";
             }
             if (lower.find("tfortis") != std::string::npos || lower.find("psw-") != std::string::npos ||
-                lower.find("fort-telecom") != std::string::npos) {
+                lower.find("fort-telecom") != std::string::npos || lower.find("device type: tfortis") != std::string::npos) {
                 return "tfortis";
             }
-            if (lower.find("snr-") != std::string::npos || lower.find("ethernet1/0/") != std::string::npos) {
+            if (lower.find("snr-") != std::string::npos || lower.find("ethernet1/0/") != std::string::npos || lower.find("snr switch") != std::string::npos ||
+                    lower.find("enos software") != std::string::npos) {
                 return "snr";
             }
             if (lower.find("esr-") != std::string::npos || lower.find("eltex") != std::string::npos && lower.find("security gateway") != std::string::npos) {
@@ -121,7 +122,7 @@ namespace net_discovery {
             profiles_["tfortis"] = VendorProfile{
                     "tfortis",
                     "TFortis PSW",
-                    "show all",
+                    "show switch",
                     "ping {IP}",
                     "show fdb"
             };
@@ -132,7 +133,7 @@ namespace net_discovery {
                     "SNR Switch",
                     "show version; show running-config",
                     "ping {IP} count 1",
-                    "show mac-address-table"
+                    "show mac address-table"
             };
 
             // 5. UserGate NGFW / UTM (ядро маршрутизации и межсетевой экран)
@@ -183,6 +184,8 @@ namespace net_discovery {
                 }
             }
 
+
+
             // 2. Поиск настроенных IP-адресов и масок (форматы: "ip address 10.10.10.1 255.255.255.0" и "10.10.10.1/24")
             std::unordered_set<uint64_t> unique_subnets;
 
@@ -218,16 +221,41 @@ namespace net_discovery {
                 }
             }
 
+            //поиск IP и маски TFortis
+            std::regex tf_ip_re(R"(IP\s+Address\s*:\s*(\d+.\d+.\d+.\d+))", std::regex::icase);
+            std::regex tf_mask_re(R"(Subnet\s+Mask\s*:\s*(\d+.\d+.\d+.\d+))", std::regex::icase);
+            std::smatch m_ip, m_mask;
+            if (std::regex_search(raw_output, m_ip, tf_ip_re) && std::regex_search(raw_output, m_mask, tf_mask_re)) {
+                boost::system::error_code e1, e2;
+                auto a = asio::ip::make_address_v4(m_ip[1].str(), e1);
+                auto m = asio::ip::make_address_v4(m_mask[1].str(), e2);
+                //вычисление подсети
+                if (!e1 && !e2 && m.to_uint() != 0) {
+                    uint32_t net = a.to_uint() & m.to_uint();
+                    uint64_t k = (static_cast<uint64_t>(net) << 32) | m.to_uint();
+                    if (unique_subnets.insert(k).second) {
+                        cfg.connected_subnets.push_back(SubnetTarget{ net, m.to_uint(), "Device: " + ip });
+                    }
+                }
+            }
+
             // 3. Универсальные маркеры L3-маршрутизатора:
             // Более 1 локальной подсети ИЛИ наличие маршрутов (кроме дефолтного 0.0.0.0) / включённый ip routing
             // Поиск признаков реальной L3-маршрутизации: статические маршруты в конкретные подсети (исключая обычный
             // шлюз по умолчанию "ip route 0.0.0.0 0.0.0.0", который есть почти на каждом L2-свитче) или протоколы OSPF/BGP
             bool has_routing_entries = (raw_output.find("ip route ") != std::string::npos &&
                                         raw_output.find("ip route 0.0.0.0 0.0.0.0") == std::string::npos) ||
+                                       (raw_output.find("ip route ") != std::string::npos &&
+                                        raw_output.find("ip route 0.0.0.0/0") == std::string::npos) ||
                                        (raw_output.find("router ospf") != std::string::npos) ||
                                        (raw_output.find("router bgp") != std::string::npos);
 
             cfg.is_l3_router = (cfg.connected_subnets.size() >= 2) || has_routing_entries;
+
+            if (cfg.base_mac == 0 && cfg.connected_subnets.empty())
+            {
+                return std::nullopt;
+            }
 
             return cfg;
         }
@@ -262,6 +290,7 @@ namespace net_discovery {
             std::istringstream stream(raw_output);
             std::string line;
 
+
             if (vendor == "usergate") {
                 // Парсинг строк ARP UserGate: IP | MAC | Interface (например, "port1.10" или "eth0")
                 std::regex ug_arp_regex(
@@ -270,10 +299,10 @@ namespace net_discovery {
                 while (std::getline(stream, line)) {
                     std::smatch m;
                     if (std::regex_search(line, m, ug_arp_regex)) {
-                        auto mac_opt = parse_mac_to_u64(m.str());
+                        auto mac_opt = parse_mac_to_u64(m[2].str());
                         if (!mac_opt.has_value()) continue;
 
-                        std::string iface_name = m.str();
+                        std::string iface_name = m[4].str();
                         // Если интерфейс вида "port1.10" или "vlan10", можно извлечь тег VLAN после точки
                         uint16_t vlan = 0;
                         size_t dot_pos = iface_name.find('.');
@@ -283,6 +312,22 @@ namespace net_discovery {
                             } catch (...) {}
                         }
                         entries.push_back(ParsedFdbEntry{ vlan, iface_name, *mac_opt });
+                    }
+                }
+                return entries;
+            }
+
+            if (vendor == "tfortis") {
+                std::regex tf_fdb_re(R"(^\s*\d+\s+(([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2})\s\(+(\S+)\))");
+                while (std::getline(stream, line)) {
+                    std::smatch m;
+                    if (std::regex_search(line, m, tf_fdb_re)) {
+                        auto mac_opt = parse_mac_to_u64(m.str());
+                        if (!mac_opt.has_value()) continue;
+                        std::string port_name = m.str();
+                        std::string low_p = to_lower(port_name);
+                        if (low_p == "cpu" || low_p == "self" || low_p == "0") continue;
+                        entries.push_back(ParsedFdbEntry{ 0, port_name, *mac_opt });
                     }
                 }
                 return entries;

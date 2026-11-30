@@ -83,6 +83,18 @@ namespace net_discovery {
             return false;
         }
 
+        static bool contains_cli_prompt(const std::string& buffer, const std::vector<std::string>& prompts) {
+            size_t tail_pos = buffer.size() > 16 ? buffer.size() - 16 : 0;
+            std::string tail = buffer.substr(tail_pos);
+            if (tail.find('#') != std::string::npos) {
+                return true;
+            }
+            if (contains_any_prompt_icase(tail, { "name>", "word>" })) {
+                return false;
+            }
+            return contains_any_prompt_icase(tail, prompts);
+        }
+
         // Очистка и пролистывание постраничного вывода (--More--)
         // Обработчик постраничного вывода (пейджера): если коммутатор приостановил вывод маркером "--More--",
         // вырезает этот маркер из буфера (чтобы не портить парсинг таблиц) и отправляет пробел (" ") для загрузки следующей страницы
@@ -113,13 +125,15 @@ namespace net_discovery {
                 telnetpp::session& session,
                 std::string& session_buffer,
                 const std::vector<std::string>& target_prompts,
-                std::chrono::milliseconds timeout_ms)
+                std::chrono::milliseconds timeout_ms,
+                bool is_cli_step = false)
         {
             std::vector<char> recv_buffer(4096);
             asio::steady_timer timer(executor_);
             timer.expires_after(timeout_ms);
 
-            while (!contains_any_prompt_icase(session_buffer, target_prompts)) {
+            while (!(is_cli_step ? contains_cli_prompt(session_buffer, target_prompts)
+                                 : contains_any_prompt_icase(session_buffer, target_prompts))) {
                 boost::system::error_code ec;
 
                 auto race_result = co_await (
@@ -189,22 +203,36 @@ namespace net_discovery {
                 session.install(echo_client);
                 echo_client.activate();
 
+                asio::steady_timer init_delay(executor_);
+                init_delay.expires_after(std::chrono::milliseconds(150));
+                boost::system::error_code delay_ec;
+                co_await init_delay.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec));
+
                 auto auth_step_timeout = std::chrono::milliseconds(5000);
                 const std::vector<std::string> login_prompts = { "user name>", "user", "login", "name:" };
                 const std::vector<std::string> pass_prompts  = { "user password>", "word", "pass" };
-                const std::vector<std::string> cli_prompts   = { "#", ">" };
+                const std::vector<std::string> cli_prompts   = { "#" };
 
                 // 1. Ждём приглашения логина
                 if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, login_prompts, auth_step_timeout)) {
-                    send_text(session, "\r");
+                    if (session_buffer.empty())
+                    {
+                        send_text(session, "\r\n");
+                    }
                     if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, login_prompts, auth_step_timeout)) {
                         result.error_message = "Timeout waiting for Login prompt";
                         co_return result;
                     }
                 }
 
+                asio::steady_timer step_delay1(executor_);
+                step_delay1.expires_after(std::chrono::milliseconds(100));
+                boost::system::error_code delay_ec1;
+                co_await step_delay1.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec1));
+
                 // Отправляем логин (для TFortis критично использовать одиночный \r, чтобы \n не ушёл как пустой пароль)
-                send_text(session, task.username + "\r");
+                //send_text(session, task.username + "\r\n");
+                co_await send_text_paced(executor_, session, task.username, true);
 
                 // 2. Ждём приглашения пароля
                 if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, pass_prompts, auth_step_timeout)) {
@@ -214,12 +242,21 @@ namespace net_discovery {
                     co_return result;
                 }
 
-                send_text(session, task.password + "\r");
+                asio::steady_timer step_delay2(executor_);
+                step_delay2.expires_after(std::chrono::milliseconds(100));
+                boost::system::error_code delay_ec2;
+                co_await step_delay2.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec2));
+
+                //send_text(session, task.password + "\r\n");
+                co_await send_text_paced(executor_, session, task.password, true);
+
                 session_buffer.clear();
 
                 // 3. Ждём оперативного приглашения CLI ("#" или ">")
-                if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout)) {
-                    result.error_message = "Authentication failed or CLI prompt not found";
+                if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true)) {
+                    //size_t t_pos = session_buffer.size() > 60 ? session_buffer.size() - 60 : 0;
+                    result.error_message = "Auth/CLI failed. Tail: [" + session_buffer + "]";
+
                     co_return result;
                 }
                 session_buffer.clear();
@@ -256,9 +293,11 @@ namespace net_discovery {
                         single_cmd = single_cmd.substr(first, last - first + 1);
 
                         session_buffer.clear();
-                        send_text(session, single_cmd + "\r\n");
+                        //send_text(session, single_cmd + "\r\n");
+                        co_await send_text_paced(executor_, session, single_cmd, true);
 
-                        if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, std::chrono::milliseconds(8000))) {
+
+                        if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, std::chrono::milliseconds(8000), true)) {
                             result.error_message = "Timeout waiting for output of: " + single_cmd;
                             co_return result;
                         }
@@ -290,6 +329,21 @@ namespace net_discovery {
         static void send_text(telnetpp::session& session, std::string_view text) {
             const auto* ptr = reinterpret_cast<const unsigned char*>(text.data());
             session.write(telnetpp::bytes(ptr, text.size()));
+        }
+
+        asio::awaitable<void> send_text_paced(asio::any_io_executor exec, telnetpp::session& session, std::string_view text, bool send_cr = true) {
+            asio::steady_timer pace(exec);
+            for (char c : text) {
+                const auto* ptr = reinterpret_cast<const unsigned char*>(&c);
+                session.write(telnetpp::bytes(ptr, 1));
+                pace.expires_after(std::chrono::milliseconds(10));
+                boost::system::error_code ec;
+                co_await pace.async_wait(asio::redirect_error(asio::use_awaitable, ec));
+            }
+            if (send_cr) {
+                const unsigned char cr = '\r';
+                session.write(telnetpp::bytes(&cr, 1));
+            }
         }
 
 
