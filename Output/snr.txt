@@ -1,0 +1,610 @@
+Software version 1.21.0 SNR Switch 06/09/26 13:42:59
+Avtocex-Ugol#
+
+Avtocex-Ugol#terminal length 0
+Avtocex-Ugol#
+
+Avtocex-Ugol#show version
+SNR-S5210G-8TX-POE Ethernet Managed Switch
+eNOS software, Compiled on 06/09/26 13:42:59 (cfd036088)
+Copyright (C) 2026 NAGTECH LLC
+All rights reserved
+CPU Mac F8:F0:82:DA:08:A5
+Vlan MAC F8:F0:82:DA:08:A4
+SoftWare Version 1.21.0
+BootRom Version 1.10 (Jun 18 2025 - 13:02:18)
+HardWare Version 1.0.0
+CPLD Version N/A
+Serial No.: SW01071197021757
+Device ID 71
+Last reboot is cold reset
+Uptime is 16 weeks, 0 days, 22 hours, 35 minutes
+Avtocex-Ugol#
+
+Avtocex-Ugol#show running-config
+!
+hostname Avtocex-Ugol
+!
+logging console 3
+logging logfile 6
+!
+aaa alternate-model
+no ip domain-lookup
+spanning-tree mode rstp
+clock timezone MSK add 3 0
+feature telnet
+feature ssh
+feature tacacs+
+aaa authorization line vty exec tacacs+
+tacacs-server timeout 2
+tacacs-server host 10.178.16.4 key 7 qaXfI4+uqpMoDikxGbKw9JvDWtMzsZR/mzbkISA4l+WtVC+oZnLtTP8jYdpgFxOsbSnY9pM7MfKN3Hc46f6S1w==
+aaa group server tacacs+ tac-int
+ server 10.178.16.4
+aaa authorization line vty command 1 tacacs local
+aaa accounting line vty command 1 tacacs+
+aaa authentication login remote group tacacs+ tac-int local
+aaa authentication enable group tacacs+ local
+aaa accounting default group tacacs+ local
+snmp-server enable snmp
+ip dhcp relay enable
+ip dhcp relay address 192.168.101.1
+username admin role network-admin password encrypted $6$4DmS.I11$lDH6TgRUPm2Qs.boXdoVE14vfS8jwG1W7yPuSWe97JCTobSqOnrA4vHcyMCMt4LzvLS1EhN32m3EWd1MafpVe1
+no ip http secure-server
+set lldp system-name Avtocex-Ugol
+lldp ip address 10.178.18.74
+loopback-detection interval-time 10
+!
+snmp-server configuration
+  snmp-server view all .1 included
+  snmp-server community 7 p/Ew+cuFN6wn0K/Zt/nm//ogNnw7iiEJQFrhGtKS8WA= group network-operator
+  snmp-server enable traps snmp authentication
+!
+vlan database
+ vlan 1424  state enable
+ vlan 1718  state enable
+!
+interface ge1
+ description Ugol Avtocexa
+ switchport mode access
+ switchport access vlan 1424
+ loopback-detection enable
+ spanning-tree portfast
+ spanning-tree bpdu-guard enable
+ spanning-tree bpdu-filter enable
+ spanning-tree guard root
+!
+interface ge2
+ description Perimetr
+ switchport mode access
+ switchport access vlan 1424
+ loopback-detection enable
+ spanning-tree portfast
+ spanning-tree bpdu-guard enable
+ spanning-tree bpdu-filter enable
+ spanning-tree guard root
+!
+interface ge3
+ switchport mode access
+ switchport access vlan 1424
+ loopback-detection enable
+ spanning-tree portfast
+ spanning-tree bpdu-guard enable
+ spanning-tree bpdu-filter enable
+ spanning-tree guard root
+!
+interface ge4
+ switchport mode access
+ switchport access vlan 1424
+ loopback-detection enable
+ spanning-tree portfast
+ spanning-tree bpdu-guard enable
+ spanning-tree bpdu-filter enable
+ spanning-tree guard root
+!
+interface ge5
+ switchport mode access
+ switchport access vlan 1424
+ loopback-detection enable
+ spanning-tree portfast
+ spanning-tree bpdu-guard enable
+ spanning-tree bpdu-filter enable
+ spanning-tree guard root
+!
+interface ge6
+ switchport mode access
+ switchport access vlan 1424
+ loopback-detection enable
+ spanning-tree portfast
+ spanning-tree bpdu-guard enable
+ spanning-tree bpdu-filter enable
+ spanning-tree guard root
+!
+interface ge7
+ switchport mode access
+ switchport access vlan 1424
+ loopback-detection enable
+ spanning-tree portfast
+ spanning-tree bpdu-guard enable
+ spanning-tree bpdu-filter enable
+ spanning-tree guard root
+!
+interface ge8
+ switchport mode access
+ switchport access vlan 1424
+ loopback-detection enable
+ spanning-tree portfast
+ spanning-tree bpdu-guard enable
+ spanning-tree bpdu-filter enable
+ spanning-tree guard root
+!
+interface xe1
+ switchport mode trunk
+ switchport trunk allowed vlan 1424,1718
+ switchport trunk native vlan 1
+!
+interface xe2
+!
+interface xe3
+!
+interface xe4
+!
+interface vlan1
+ shutdown
+!
+interface vlan1718
+ ip address 10.178.18.74/23
+!
+ip route 0.0.0.0/0 10.178.18.1 description DefaultGateway
+!
+ntp enable
+ntp server 192.168.101.30
+!
+logging server 10.11.101.120
+!
+line con 0
+ login
+line vty 0 39
+ login local
+!
+end
+
+Avtocex-Ugol#
+
+Avtocex-Ugol#show mac address-table
+ VLAN     MAC Address     Type      Ports
+  -----+----------------+---------+-----------------------+
+  1      6813.e2e8.989b   dynamic   xe1
+  1424   000f.7c06.3f08   dynamic   xe1
+  1424   000f.7c06.3f10   dynamic   xe1
+  1424   000f.7c07.9a07   dynamic   xe1
+  1424   000f.7c07.a51c   dynamic   xe1
+  1424   000f.7c08.3f8b   dynamic   xe1
+  1424   000f.7c09.b9f5   dynamic   xe1
+  1424   000f.7c09.ba3d   dynamic   xe1
+  1424   000f.7c09.ba9d   dynamic   xe1
+  1424   000f.7c09.bab7   dynamic   xe1
+  1424   000f.7c09.eb78   dynamic   xe1
+  1424   000f.7c0a.27fc   dynamic   xe1
+  1424   000f.7c0a.27fd   dynamic   xe1
+  1424   000f.7c0a.27fe   dynamic   xe1
+  1424   000f.7c0a.27ff   dynamic   xe1
+  1424   000f.7c0a.2800   dynamic   xe1
+  1424   000f.7c0a.2802   dynamic   xe1
+  1424   000f.7c0a.2804   dynamic   xe1
+  1424   000f.7c0a.ee0d   dynamic   xe1
+  1424   000f.7c0b.046d   dynamic   xe1
+  1424   000f.7c0b.04a4   dynamic   xe1
+  1424   000f.7c0b.04a5   dynamic   xe1
+  1424   000f.7c0b.372f   dynamic   xe1
+  1424   000f.7c0b.3736   dynamic   xe1
+  1424   000f.7c0c.8c6a   dynamic   xe1
+  1424   000f.7c0c.8c75   dynamic   xe1
+  1424   000f.7c0c.8c76   dynamic   xe1
+  1424   000f.7c0c.919f   dynamic   xe1
+  1424   000f.7c0c.a7ba   dynamic   xe1
+  1424   000f.7c0c.dcac   dynamic   xe1
+  1424   000f.7c0c.dcaf   dynamic   xe1
+  1424   000f.7c0d.0fd3   dynamic   xe1
+  1424   000f.7c0d.5930   dynamic   xe1
+  1424   000f.7c0d.64a9   dynamic   xe1
+  1424   000f.7c0e.2c50   dynamic   xe1
+  1424   000f.7c0e.9fe0   dynamic   xe1
+  1424   000f.7c0e.9fe4   dynamic   xe1
+  1424   000f.7c0e.9feb   dynamic   xe1
+  1424   000f.7c0e.9fed   dynamic   xe1
+  1424   000f.7c11.30cd   dynamic   xe1
+  1424   000f.7c11.30d2   dynamic   xe1
+  1424   000f.7c11.30d4   dynamic   xe1
+  1424   000f.7c11.30d5   dynamic   xe1
+  1424   000f.7c12.646d   dynamic   xe1
+  1424   000f.7c12.6dfb   dynamic   xe1
+  1424   000f.7c12.6dfc   dynamic   xe1
+  1424   000f.7c12.86ea   dynamic   xe1
+  1424   0040.8cd7.a83e   dynamic   xe1
+  1424   0040.8cd9.7693   dynamic   xe1
+  1424   0040.8cdd.1cc0   dynamic   xe1
+  1424   0040.8cdd.753e   dynamic   xe1
+  1424   0040.8cdd.7543   dynamic   xe1
+  1424   0040.8cdd.7544   dynamic   xe1
+  1424   0040.8cdd.7546   dynamic   xe1
+  1424   0040.8cdd.7548   dynamic   xe1
+  1424   0040.8cdd.7554   dynamic   xe1
+  1424   0040.8cde.5a3a   dynamic   xe1
+  1424   0040.8cde.5a3f   dynamic   xe1
+  1424   0040.8cde.5a51   dynamic   xe1
+  1424   0040.8ce4.a339   dynamic   xe1
+  1424   0040.8ce8.5114   dynamic   xe1
+  1424   0040.8cf4.0364   dynamic   xe1
+  1424   0040.8cf4.0365   dynamic   xe1
+  1424   0040.8cf4.0367   dynamic   xe1
+  1424   0040.8cf4.036a   dynamic   xe1
+  1424   0040.8cf4.036f   dynamic   xe1
+  1424   0040.8cf4.0371   dynamic   xe1
+  1424   0040.8cf4.0374   dynamic   xe1
+  1424   0040.8cf4.0375   dynamic   xe1
+  1424   0040.8cf4.0376   dynamic   xe1
+  1424   0040.8cf4.037c   dynamic   xe1
+  1424   0040.8cf4.0627   dynamic   xe1
+  1424   0040.8cfe.d757   dynamic   xe1
+  1424   0040.8cfe.d764   dynamic   xe1
+  1424   0040.8cfe.d765   dynamic   xe1
+  1424   0040.8cfe.d766   dynamic   xe1
+  1424   0040.8cfe.d769   dynamic   xe1
+  1424   0046.b812.b24d   dynamic   xe1
+  1424   0046.b812.b261   dynamic   xe1
+  1424   0046.b812.b27b   dynamic   xe1
+  1424   0046.b812.b2aa   dynamic   xe1
+  1424   0046.b812.b2b7   dynamic   xe1
+  1424   0046.b812.b9ce   dynamic   xe1
+  1424   0046.b828.4b55   dynamic   xe1
+  1424   0046.b82a.249d   dynamic   xe1
+  1424   0046.b82a.24c6   dynamic   xe1
+  1424   0046.b82a.24d3   dynamic   xe1
+  1424   0046.b82a.24d4   dynamic   xe1
+  1424   0046.b82a.24e2   dynamic   xe1
+  1424   0046.b82a.24ec   dynamic   xe1
+  1424   0046.b82c.b316   dynamic   xe1
+  1424   0046.b82e.803e   dynamic   xe1
+  1424   0046.b82e.809e   dynamic   xe1
+  1424   0046.b82e.80d6   dynamic   xe1
+  1424   0046.b82e.810e   dynamic   xe1
+  1424   0046.b82e.8113   dynamic   xe1
+  1424   0046.b82e.8135   dynamic   xe1
+  1424   0046.b82e.813d   dynamic   xe1
+  1424   0046.b82e.8146   dynamic   xe1
+  1424   0046.b82e.8150   dynamic   xe1
+  1424   0046.b82f.b536   dynamic   xe1
+  1424   0090.0bd3.1f95   dynamic   xe1
+  1424   0090.0bd3.1fe1   dynamic   xe1
+  1424   047c.1644.738d   dynamic   xe1
+  1424   047c.16db.0e78   dynamic   xe1
+  1424   0854.117a.17e4   dynamic   xe1
+  1424   0854.117a.17f8   dynamic   xe1
+  1424   240f.9b52.7503   dynamic   xe1
+  1424   240f.9b64.15c8   dynamic   xe1
+  1424   240f.9b64.15ce   dynamic   xe1
+  1424   240f.9b64.15d1   dynamic   xe1
+  1424   240f.9b64.15db   dynamic   xe1
+  1424   240f.9b64.15eb   dynamic   xe1
+  1424   240f.9b64.15ec   dynamic   xe1
+  1424   240f.9b7c.5f35   dynamic   xe1
+  1424   240f.9b7c.5f3e   dynamic   xe1
+  1424   2428.fda5.08be   dynamic   xe1
+  1424   2428.fda5.08eb   dynamic   xe1
+  1424   2428.fda5.08ed   dynamic   xe1
+  1424   2448.45e0.7fc5   dynamic   xe1
+  1424   2448.45e0.7fe2   dynamic   xe1
+  1424   40ac.bf41.ecc9   dynamic   xe1
+  1424   40ac.bf41.ece2   dynamic   xe1
+  1424   40ac.bf41.ece8   dynamic   xe1
+  1424   40ac.bf41.ecf3   dynamic   xe1
+  1424   40ac.bf41.ecf6   dynamic   xe1
+  1424   40ac.bf41.ecfb   dynamic   xe1
+  1424   40ac.bf41.ed0d   dynamic   xe1
+  1424   40ac.bf50.b497   dynamic   xe1
+  1424   40ac.bf50.b49f   dynamic   xe1
+  1424   40ac.bf50.b4ab   dynamic   xe1
+  1424   40ac.bf50.b56d   dynamic   xe1
+  1424   40ac.bf50.b57b   dynamic   xe1
+  1424   40ac.bf50.b57c   dynamic   xe1
+  1424   40ac.bf50.b677   dynamic   xe1
+  1424   40ac.bf50.b678   dynamic   xe1
+  1424   40ac.bf50.b6d5   dynamic   xe1
+  1424   40ac.bf50.b6de   dynamic   xe1
+  1424   40ac.bf50.b989   dynamic   xe1
+  1424   40ac.bf50.b9ae   dynamic   xe1
+  1424   40ac.bf50.b9f1   dynamic   xe1
+  1424   40ac.bf50.ba2f   dynamic   xe1
+  1424   40ac.bf50.ba34   dynamic   xe1
+  1424   40ac.bf50.ba9e   dynamic   xe1
+  1424   40ac.bf50.bab4   dynamic   xe1
+  1424   40ac.bf50.bb31   dynamic   xe1
+  1424   40ac.bf50.bb56   dynamic   xe1
+  1424   40ac.bf50.bb62   dynamic   xe1
+  1424   40ac.bf50.bb6b   dynamic   xe1
+  1424   40ac.bf50.bc28   dynamic   xe1
+  1424   40ac.bf50.bc46   dynamic   xe1
+  1424   40ac.bf50.c034   dynamic   xe1
+  1424   40ac.bf50.c08a   dynamic   xe1
+  1424   40ac.bf50.c0b4   dynamic   xe1
+  1424   40ac.bf50.c0b9   dynamic   xe1
+  1424   44a6.4252.e424   dynamic   xe1
+  1424   44a6.4258.f705   dynamic   xe1
+  1424   44a6.4258.f712   dynamic   xe1
+  1424   44a6.4258.f72d   dynamic   xe1
+  1424   44a6.4258.f789   dynamic   xe1
+  1424   44a6.4258.f7c3   dynamic   xe1
+  1424   44a6.4293.433b   dynamic   xe1
+  1424   44a6.4293.4392   dynamic   xe1
+  1424   5803.fb61.9dc2   dynamic   xe1
+  1424   5803.fb61.9dc3   dynamic   xe1
+  1424   5803.fb61.9de2   dynamic   xe1
+  1424   5803.fb61.9e58   dynamic   xe1
+  1424   5803.fb61.9e7b   dynamic   xe1
+  1424   5803.fb80.67d8   dynamic   xe1
+  1424   5803.fb80.6837   dynamic   xe1
+  1424   5803.fb91.0fdd   dynamic   xe1
+  1424   5803.fb91.102b   dynamic   xe1
+  1424   5803.fb91.1037   dynamic   xe1
+  1424   5803.fb91.1041   dynamic   xe1
+  1424   5803.fb91.10a7   dynamic   xe1
+  1424   5803.fb91.10aa   dynamic   xe1
+  1424   5803.fb91.10ab   dynamic   xe1
+  1424   5a58.d0ec.beef   dynamic   xe1
+  1424   6813.e2e8.989b   dynamic   xe1
+  1424   686d.bc12.c2ed   dynamic   xe1
+  1424   686d.bc12.c319   dynamic   xe1
+  1424   686d.bc12.c33f   dynamic   ge1
+  1424   686d.bc12.c34c   dynamic   ge2
+  1424   686d.bc12.c34e   dynamic   xe1
+  1424   686d.bc12.c354   dynamic   xe1
+  1424   807c.6247.fb8a   dynamic   xe1
+  1424   807c.6247.fb8c   dynamic   xe1
+  1424   80be.af4f.8d18   dynamic   xe1
+  1424   80be.af4f.8d2b   dynamic   xe1
+  1424   80be.af4f.8d2f   dynamic   xe1
+  1424   80be.af4f.8d6c   dynamic   xe1
+  1424   80be.af4f.8da1   dynamic   xe1
+  1424   80be.af4f.8db4   dynamic   xe1
+  1424   80be.af54.11b0   dynamic   xe1
+  1424   80be.af54.11c2   dynamic   xe1
+  1424   80be.af54.11cf   dynamic   xe1
+  1424   80be.af54.11fa   dynamic   xe1
+  1424   80be.af54.1218   dynamic   xe1
+  1424   80be.af54.127b   dynamic   xe1
+  1424   80be.af54.12f2   dynamic   xe1
+  1424   80be.af54.1301   dynamic   xe1
+  1424   80be.af54.1428   dynamic   xe1
+  1424   80be.af9e.5fe5   dynamic   xe1
+  1424   80be.afc8.935a   dynamic   xe1
+  1424   80be.afd3.2152   dynamic   xe1
+  1424   80be.afd3.2156   dynamic   xe1
+  1424   80be.afd3.2159   dynamic   xe1
+  1424   80be.afd3.2161   dynamic   xe1
+  1424   80be.afd3.216a   dynamic   xe1
+  1424   80be.afd3.216e   dynamic   xe1
+  1424   84a9.3e0f.df46   dynamic   xe1
+  1424   84a9.3e17.0f2c   dynamic   xe1
+  1424   98f1.12bc.63dc   dynamic   xe1
+  1424   98f1.12bc.645b   dynamic   xe1
+  1424   98f1.12bc.64aa   dynamic   xe1
+  1424   98f1.12bc.64cc   dynamic   xe1
+  1424   a0ff.0cd9.0f39   dynamic   xe1
+  1424   a0ff.0cd9.0f51   dynamic   xe1
+  1424   a0ff.0cd9.0f58   dynamic   xe1
+  1424   a0ff.0cd9.0f67   dynamic   xe1
+  1424   a0ff.0cd9.0f75   dynamic   xe1
+  1424   a0ff.0cd9.0fa0   dynamic   xe1
+  1424   a0ff.0cd9.0fbf   dynamic   xe1
+  1424   a0ff.0cd9.0fd6   dynamic   xe1
+  1424   a0ff.0cd9.0ffe   dynamic   xe1
+  1424   a0ff.0cd9.1002   dynamic   xe1
+  1424   a0ff.0cd9.1007   dynamic   xe1
+  1424   a0ff.0cd9.1012   dynamic   xe1
+  1424   a0ff.0cd9.1025   dynamic   xe1
+  1424   a0ff.0cd9.10fe   dynamic   xe1
+  1424   a0ff.0cd9.1100   dynamic   xe1
+  1424   a0ff.0cd9.1106   dynamic   xe1
+  1424   acb9.2f4c.6e85   dynamic   xe1
+  1424   acb9.2f5a.6ac1   dynamic   xe1
+  1424   acb9.2f5a.6aef   dynamic   xe1
+  1424   acb9.2f5a.6b03   dynamic   xe1
+  1424   acb9.2f5a.6b4e   dynamic   xe1
+  1424   acb9.2f5a.6b7c   dynamic   xe1
+  1424   acb9.2f5a.6bb4   dynamic   xe1
+  1424   acb9.2f5a.6bc6   dynamic   xe1
+  1424   acb9.2f5a.6be6   dynamic   xe1
+  1424   acb9.2f5a.6c0f   dynamic   xe1
+  1424   acb9.2f5a.6c1c   dynamic   xe1
+  1424   acb9.2f5a.6c1e   dynamic   xe1
+  1424   acb9.2f5a.6c39   dynamic   xe1
+  1424   acb9.2f5a.6c3d   dynamic   xe1
+  1424   acb9.2f5a.6c54   dynamic   xe1
+  1424   acb9.2f5a.6c96   dynamic   xe1
+  1424   acb9.2f5a.6ca2   dynamic   xe1
+  1424   acb9.2f5a.6cbf   dynamic   xe1
+  1424   acb9.2f63.ba6e   dynamic   xe1
+  1424   acb9.2f63.ba72   dynamic   xe1
+  1424   acb9.2f63.ba73   dynamic   xe1
+  1424   acb9.2f63.bab1   dynamic   xe1
+  1424   acb9.2f63.baba   dynamic   xe1
+  1424   acb9.2f63.babb   dynamic   xe1
+  1424   acb9.2f63.babc   dynamic   xe1
+  1424   acb9.2f63.bac2   dynamic   xe1
+  1424   acb9.2f63.bac4   dynamic   xe1
+  1424   acb9.2f63.bad6   dynamic   xe1
+  1424   acb9.2f63.bade   dynamic   xe1
+  1424   acb9.2f63.bb01   dynamic   xe1
+  1424   acb9.2f63.bb05   dynamic   xe1
+  1424   acb9.2f63.bb3b   dynamic   xe1
+  1424   acb9.2f63.c646   dynamic   xe1
+  1424   acb9.2f63.c6dd   dynamic   xe1
+  1424   acb9.2f63.c6ff   dynamic   xe1
+  1424   acb9.2fbd.2f90   dynamic   xe1
+  1424   acb9.2fbd.2f92   dynamic   xe1
+  1424   acb9.2fbd.2fed   dynamic   xe1
+  1424   acb9.2fbd.2fef   dynamic   xe1
+  1424   acb9.2fbd.303b   dynamic   xe1
+  1424   acb9.2fbd.304c   dynamic   xe1
+  1424   acb9.2fbd.3057   dynamic   xe1
+  1424   acb9.2fbd.305b   dynamic   xe1
+  1424   acb9.2fbd.306e   dynamic   xe1
+  1424   acb9.2fbd.3073   dynamic   xe1
+  1424   acb9.2fbd.308d   dynamic   xe1
+  1424   acb9.2fbd.30a0   dynamic   xe1
+  1424   acb9.2fbd.30cb   dynamic   xe1
+  1424   acb9.2fbd.30e9   dynamic   xe1
+  1424   acb9.2fbd.310a   dynamic   xe1
+  1424   accc.8e03.57de   dynamic   xe1
+  1424   accc.8e03.57e1   dynamic   xe1
+  1424   accc.8e06.f34f   dynamic   xe1
+  1424   accc.8e06.f351   dynamic   xe1
+  1424   accc.8e06.f354   dynamic   xe1
+  1424   accc.8e06.f355   dynamic   xe1
+  1424   accc.8e06.f357   dynamic   xe1
+  1424   accc.8e06.f36b   dynamic   xe1
+  1424   accc.8e06.f371   dynamic   xe1
+  1424   accc.8e06.f3e0   dynamic   xe1
+  1424   accc.8e29.6bc5   dynamic   xe1
+  1424   accc.8e29.6c27   dynamic   xe1
+  1424   accc.8e2d.9df2   dynamic   xe1
+  1424   accc.8e2d.dfad   dynamic   xe1
+  1424   accc.8e2e.3720   dynamic   xe1
+  1424   accc.8e2e.3738   dynamic   xe1
+  1424   accc.8e2e.373f   dynamic   xe1
+  1424   accc.8e5a.11b3   dynamic   xe1
+  1424   accc.8e62.01c6   dynamic   xe1
+  1424   accc.8e68.eb23   dynamic   xe1
+  1424   c8d9.d21c.4b25   dynamic   xe1
+  1424   d404.e667.ab61   dynamic   xe1
+  1424   d404.e668.0951   dynamic   xe1
+  1424   d4e8.536e.ee95   dynamic   xe1
+  1424   d4e8.536e.ee96   dynamic   xe1
+  1424   d4e8.536e.eea7   dynamic   xe1
+  1424   d4e8.536e.eed4   dynamic   xe1
+  1424   d4e8.5395.1f9a   dynamic   xe1
+  1424   d4e8.5395.1f9e   dynamic   xe1
+  1424   d4e8.5395.1fb8   dynamic   xe1
+  1424   d4e8.5395.218c   dynamic   xe1
+  1424   d4e8.5395.21d1   dynamic   xe1
+  1424   d4e8.5395.21e1   dynamic   xe1
+  1424   d4e8.5395.21f7   dynamic   xe1
+  1424   d4e8.5395.22d1   dynamic   xe1
+  1424   d4e8.5395.2304   dynamic   xe1
+  1424   d4e8.5395.237e   dynamic   xe1
+  1424   d4e8.53bf.e4c9   dynamic   xe1
+  1424   d4e8.53bf.e500   dynamic   xe1
+  1424   dc4a.3e67.79d8   dynamic   xe1
+  1424   e0ca.3c53.aadc   dynamic   xe1
+  1424   e0ca.3c53.aaf2   dynamic   xe1
+  1424   e8a0.edc2.dee4   dynamic   xe1
+  1424   ecc8.9c72.c1ef   dynamic   xe1
+  1424   f023.b966.d185   dynamic   xe1
+  1424   f84d.fca1.775e   dynamic   xe1
+  1424   f84d.fca1.7763   dynamic   xe1
+  1424   f84d.fca1.776c   dynamic   xe1
+  1424   f84d.fca1.7777   dynamic   xe1
+  1424   f84d.fca1.7785   dynamic   xe1
+  1424   f84d.fca1.77e0   dynamic   xe1
+  1424   f84d.fca1.78b8   dynamic   xe1
+  1424   f84d.fca1.78e1   dynamic   xe1
+  1424   fc9f.fd84.6760   dynamic   xe1
+  1424   fc9f.fd84.6834   dynamic   xe1
+  1424   fc9f.fd84.685a   dynamic   xe1
+  1718   6813.e29a.0980   dynamic   xe1
+  1718   6813.e2e2.da00   dynamic   xe1
+  1718   6813.e2e2.f480   dynamic   xe1
+  1718   6813.e2e3.2140   dynamic   xe1
+  1718   6813.e2e3.8d40   dynamic   xe1
+  1718   6813.e2e3.b580   dynamic   xe1
+  1718   6813.e2e3.dcc0   dynamic   xe1
+  1718   6813.e2e3.fc00   dynamic   xe1
+  1718   6813.e2e4.1a40   dynamic   xe1
+  1718   6813.e2e4.2480   dynamic   xe1
+  1718   6813.e2e8.38c0   dynamic   xe1
+  1718   6813.e2e8.6a40   dynamic   xe1
+  1718   6813.e2e8.9100   dynamic   xe1
+  1718   6813.e2e8.9380   dynamic   xe1
+  1718   6813.e2e8.9400   dynamic   xe1
+  1718   6813.e2e8.9880   dynamic   xe1
+  1718   6813.e2e8.989b   dynamic   xe1
+  1718   6813.e2e8.ba00   dynamic   xe1
+  1718   6813.e2e8.df80   dynamic   xe1
+  1718   6813.e2e8.e040   dynamic   xe1
+  1718   6813.e2e8.e180   dynamic   xe1
+  1718   6813.e2e9.1880   dynamic   xe1
+  1718   6813.e2e9.1e00   dynamic   xe1
+  1718   6813.e2e9.2b00   dynamic   xe1
+  1718   6813.e2e9.2c40   dynamic   xe1
+  1718   9054.b706.35c0   dynamic   xe1
+  1718   9054.b706.3f00   dynamic   xe1
+  1718   9054.b706.59c0   dynamic   xe1
+  1718   9054.b707.07c0   dynamic   xe1
+  1718   9054.b707.0800   dynamic   xe1
+  1718   9054.b707.0840   dynamic   xe1
+  1718   9054.b707.2e80   dynamic   xe1
+  1718   9054.b707.3ac0   dynamic   xe1
+  1718   9054.b707.4880   dynamic   xe1
+  1718   9054.b707.5180   dynamic   xe1
+  1718   9054.b70f.ae40   dynamic   xe1
+  1718   9054.b710.0300   dynamic   xe1
+  1718   9054.b710.7840   dynamic   xe1
+  1718   9054.b710.7d80   dynamic   xe1
+  1718   9054.b730.7340   dynamic   xe1
+  1718   9054.b730.7c40   dynamic   xe1
+  1718   9054.b730.b3c0   dynamic   xe1
+  1718   9054.b730.bc00   dynamic   xe1
+  1718   9054.b730.be00   dynamic   xe1
+  1718   9054.b730.c580   dynamic   xe1
+  1718   9054.b730.cb00   dynamic   xe1
+  1718   9054.b731.1280   dynamic   xe1
+  1718   9054.b731.1f40   dynamic   xe1
+  1718   9054.b733.5480   dynamic   xe1
+  1718   9054.b733.66c0   dynamic   xe1
+  1718   9054.b733.6740   dynamic   xe1
+  1718   9054.b75e.0880   dynamic   xe1
+  1718   9054.b75e.2f00   dynamic   xe1
+  1718   9054.b75e.3040   dynamic   xe1
+  1718   9054.b75e.3b00   dynamic   xe1
+  1718   9054.b75e.7780   dynamic   xe1
+  1718   9054.b765.2f80   dynamic   xe1
+  1718   9054.b765.4400   dynamic   xe1
+  1718   9054.b765.df80   dynamic   xe1
+  1718   9054.b765.eac0   dynamic   xe1
+  1718   9054.b765.f500   dynamic   xe1
+  1718   9054.b765.f900   dynamic   xe1
+  1718   9054.b766.0f80   dynamic   xe1
+  1718   9054.b766.1a40   dynamic   xe1
+  1718   9054.b766.1cc0   dynamic   xe1
+  1718   9054.b766.3d80   dynamic   xe1
+  1718   9054.b766.4240   dynamic   xe1
+  1718   9054.b766.6240   dynamic   xe1
+  1718   9054.b766.7880   dynamic   xe1
+  1718   9054.b766.8840   dynamic   xe1
+  1718   9054.b766.8880   dynamic   xe1
+  1718   9054.b766.8900   dynamic   xe1
+  1718   9054.b766.8980   dynamic   xe1
+  1718   9054.b766.8c00   dynamic   xe1
+  1718   9054.b766.8c80   dynamic   xe1
+  1718   9054.b766.8d00   dynamic   xe1
+  1718   9054.b766.8ec0   dynamic   xe1
+  1718   9054.b766.8f80   dynamic   xe1
+  1718   9054.b780.0db0   dynamic   xe1
+  1718   9054.b7b2.5600   dynamic   xe1
+  1718   9054.b7b2.c940   dynamic   xe1
+  1718   9054.b7b2.e080   dynamic   xe1
+  1718   9054.b7b2.e400   dynamic   xe1
+  1718   e45a.d482.6d10   dynamic   xe1
+  1718   ecb1.e040.4300   dynamic   xe1
+  1718   ecb1.e04c.6a40   dynamic   xe1
+  1718   ecb1.e04c.6d40   dynamic   xe1
+  1718   ecb1.e063.4a80   dynamic   xe1
+  1718   ecb1.e066.b040   dynamic   xe1
+  1718   ecb1.e069.db00   dynamic   xe1
+  1718   ecb1.e069.e480   dynamic   xe1
+  1718   ecb1.e073.b9c0   dynamic   xe1
+  1718   ecb1.e073.c700   dynamic   xe1
+  1718   ecb1.e074.7f80   dynamic   xe1
+  1718   ecb1.e074.e840   dynamic   xe1
+  1718   ecb1.e075.0880   dynamic   xe1
+Avtocex-Ugol#

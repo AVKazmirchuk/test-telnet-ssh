@@ -1,0 +1,268 @@
+//Telnet-client, v.3
+#if 0
+#include <iostream>
+#include <vector>
+#include <string>
+#include <conio.h>
+
+#include <boost/asio.hpp>
+#include <telnetpp/session.hpp>
+#include <telnetpp/options/echo/client.hpp>
+
+namespace asio = boost::asio;
+using asio::ip::tcp;
+
+//Узел 1: Класс-мост asio_channel
+//Этот класс адаптирует сокет Boost.Asio под требования библиотеки telnetpp (так называемый "концепт потока").
+struct asio_channel {
+    // Ссылка на сетевой TCP-сокет. Объект запрещено копировать, работаем напрямую.
+    tcp::socket& socket;
+    // Хранилище для указателя на парсер библиотеки Telnet++.
+    // Сюда сохраняется функция, умеющая вырезать служебные Telnet-команды из потока байт.
+    std::function<void(telnetpp::bytes)> telnet_parser_callback = nullptr;
+
+    // Синхронная отправка (требуется концептом Telnet++). Вызывается внутренними механизмами Telnet++.
+    void write(telnetpp::bytes data) {
+        if (!data.empty() && is_alive()) {
+            boost::system::error_code ec;
+            // Аппаратно проталкиваем байты в сокет.
+            // Перегрузка с 'ec' гасит исключения, если связь оборвалась в момент отправки.
+            asio::write(socket, asio::buffer(data.data(), data.size()), ec);
+            // Использование перегрузки с error_code предотвращает генерацию
+            // исключений, если сокет оборвался прямо во время отправки
+        }
+    }
+
+    // Регистрация парсера библиотеки. Сохраняем (регистрируем) обработчик парсера библиотеки для дальнейшего использования.
+    void async_read(std::function<void(telnetpp::bytes)> callback) {
+        telnet_parser_callback = std::move(callback);
+    }
+
+    // Проверка статуса сокета для концепта Telnet++. Проверяем, открыт ли системный сетевой сокет (жив ли канал связи).
+    bool is_alive() const {
+        return socket.is_open();
+    }
+
+    // Корректное закрытие сокета в стиле Boost.Asio
+    void close() {
+        if (socket.is_open()) {
+            boost::system::error_code ec;
+            // 1. Отключаем отправку и прием (Graceful Shutdown). Извещаем ОС, что прекращаем и прием, и передачу (Graceful Shutdown).
+            socket.shutdown(tcp::socket::shutdown_both, ec);
+            // 2. Освобождаем системный дескриптор. Полностью освобождаем дескриптор сокета в ОС.
+            socket.close(ec);
+        }
+    }
+};
+
+namespace asio = boost::asio;
+using asio::ip::tcp;
+
+//Узел 2: Фоновая корутина чтения read_from_device
+//Эта корутина постоянно работает в памяти и отвечает за «вычерпывание» байтов из сетевой карты.
+// Корутина для асинхронного чтения из сокета оборудования. Фоновая корутина для асинхронного чтения сырых байтов из сокета оборудования.
+asio::awaitable<void> read_from_device(tcp::socket& socket, asio_channel& channel, asio::steady_timer& supervisor_timer) {
+    // Временное хранилище для одного пакета данных объемом 4 КБ.
+    std::vector<char> recv_buffer(4096);
+
+    try {
+        while (channel.is_alive()) {
+            // КЛЮЧЕВАЯ ТОЧКА: Корутина приостанавливает поток ОС и ждет появления байт в сети.
+            std::size_t bytes_received = co_await socket.async_read_some(
+                    asio::buffer(recv_buffer),
+                    asio::use_awaitable
+            );
+
+            if (bytes_received > 0) {
+                // Обертываем сырой буфер в тип 'bytes' для парсера Telnet++.
+                telnetpp::bytes view{
+                        reinterpret_cast<uint8_t*>(recv_buffer.data()),
+                        bytes_received
+                };
+
+                // Отдаем пакет парсеру библиотеки. Он вырежет служебные опции
+                // и перенаправит чистый текст в наш экранный коллбек.
+                // Защитная проверка: вызываем парсер библиотеки только в том случае,
+// если он был успешно зарегистрирован. Предотвращает аварийное завершение
+// программы (crash), если данные из сети прилетели до завершения инициализации.
+                if (channel.telnet_parser_callback) {
+                    channel.telnet_parser_callback(view);
+                }
+            }
+        }
+    }
+    catch (const boost::system::system_error& e) {
+        // Проверяем код ошибки. Если это EOF (нормальное закрытие)
+        // или connection_reset (принудительный выход через exit)
+        // Перехватываем штатные сетевые коды отключения удаленного узла (коммутатора).
+        if (e.code() == asio::error::eof || e.code() == asio::error::connection_reset) {
+            std::cout << "\n[Система] Сессия Telnet завершена коммутатором.\n";
+        }
+        else {
+            // Выводим только реальные, критические сетевые сбои
+            // Фиксируем реальный критический сбой на физическом уровне сети.
+            std::cerr << "\n[Критическая ошибка сети]: " << e.code().message() << " (Код: " << e.code().value() << ")\n";
+        }
+    }
+
+    // Сокет закрылся. Мгновенно будим главную корутину-супервизор!
+    // Соединение разорвано. Принудительно очищаем ресурсы канала.
+    channel.close();
+    // ВЗРЫВАЕМ СУПЕРВИЗОР: Будим главную корутину, выводя ее таймер из спячки.
+    supervisor_timer.cancel(); // Этот вызов прервет сон таймера немедленно
+}
+//Узел 3: Корутина клавиатуры handle_keyboard
+//Отвечает за посимвольный опрос кнопок и формирование ANSI-команд для стрелочек терминала.
+// Корутина для обработки клавиатуры
+// Фоновая корутина для неблокирующего сканирования нажатий кнопок.
+asio::awaitable<void> handle_keyboard(tcp::socket& socket, telnetpp::session& session) {
+    // Связываем локальный таймер корутины с текущим потоком исполнения.
+    auto executor = co_await asio::this_coro::executor;
+    asio::steady_timer timer(executor);
+
+    std::cout << "[Режим интерактивного ввода активирован (Boost.Asio 1.87)]\n";
+
+    try {
+        while (session.is_alive()) {
+            // Неблокирующая проверка WinAPI: нажата ли клавиша прямо сейчас?
+            if (_kbhit()) {
+                int ch = _getch();
+                std::string send_str = "";
+
+                // Проверка на расширенные клавиши Windows (стрелки имеют префикс 0 или 224)
+                if (ch == 0 || ch == 224) {
+                    int extended_ch = _getch();
+                    if (extended_ch == 72)      send_str = "\x1B[A"; // ВВЕРХ
+                    else if (extended_ch == 80) send_str = "\x1B[B"; // ВНИЗ
+                    else if (extended_ch == 77) send_str = "\x1B[C"; // ВПРАВО
+                    else if (extended_ch == 75) send_str = "\x1B[D"; // ВЛЕВО
+                }
+                else if (ch == '\r' || ch == '\n') {
+                    send_str = "\r\n";// Принудительный перевод в сетевой стандарт конца строки
+                }
+                else if (ch == 8) {
+                    send_str = "\x7F"; // Delete / Backspace // Код удаления символа (Backspace)
+                }
+                else {
+                    send_str = static_cast<char>(ch);// Обычный печатный символ
+                }
+
+                if (!send_str.empty()) {
+                    // Преобразуем строку в контейнер байт Telnet++
+                    telnetpp::bytes input_view{
+                            reinterpret_cast<uint8_t const*>(send_str.data()),
+                            send_str.size()
+                    };
+                    // Отправляем байты в сессию (уйдет по сети на коммутатор)
+                    session.write(input_view);
+                }
+            }
+
+            // Небольшая асинхронная пауза, чтобы не грузить процессор в цикле _kbhit
+            // МАКСИМАЛЬНО ВАЖНО: Асингуая пауза на 10 мс.
+            // Предотвращает 100% загрузку ядра процессора бесконечным циклом опроса кнопок.
+            timer.expires_after(std::chrono::milliseconds(10));
+            co_await timer.async_wait(asio::use_awaitable);
+        }
+    }
+    catch (const std::exception& e) {
+        std::cerr << "\n[Ошибка ввода]: " << e.what() << "\n";
+    }
+}
+
+//Узел 4: Главный диспетчер сессии telnet_session_logic
+//Управляет бизнес-логикой сессии и удерживает контекст выполнения.
+
+    // Главная корутина управления сессией (Ваш улучшенный вариант)
+    // Управляющая корутина жизненного цикла Telnet-соединения.
+asio::awaitable<void> telnet_session_logic(tcp::socket& socket) {
+        // Связываем наш мост с TCP сокетом.
+    asio_channel channel{ socket };
+        // Инициализируем высокоуровневый движок сессии протокола Telnet.
+    telnetpp::session session(channel);
+
+        // Регистрируем лямбда-обработчик чистого текста (после фильтрации Telnet-опций)
+        session.async_read([&](telnetpp::bytes data) {
+        if (!data.empty()) {
+            std::string clean_text(reinterpret_cast<char const*>(data.data()), data.size());
+            std::cout << clean_text << std::flush; // Мгновенный вынос текста на консоль ПК
+        }
+    });
+
+        // Настраиваем обязательный протокольный плагин (Echo option).
+        // Он заставляет сервер TFortis пересылать нам обратно вводимые символы (эхо).
+        telnetpp::options::echo::client echo_client{session};
+    session.install(echo_client);
+    echo_client.activate();
+
+    std::cout << "Сессия Telnet инициирована. Ожидание TFortis...\n\n";
+
+        // Получаем маркер текущего потока ОС.
+    auto executor = co_await asio::this_coro::executor;
+// Создаем бесконечный таймер-держатель (супервизор).
+        asio::steady_timer keep_alive_timer(executor);
+
+    // ТЕПЕРЬ МЫ РЕГИСТРИРУЕМ ОБЕ КОРУТИНЫ РАВНОПРАВНО!
+    // Они обе уходят в планировщик io_context как независимые фоновые задачи
+        // Запускаем чтение, передавая таймер по ссылке
+        // Разветвляем выполнение: запускаем параллельные задачи чтения и ввода в планировщик.
+        asio::co_spawn(executor, read_from_device(socket, channel, keep_alive_timer), asio::detached);
+    asio::co_spawn(executor, handle_keyboard(socket, session), asio::detached);
+
+    // А как теперь "заснуть" самой родительской корутине?
+    // Мы просто асинхронно ждем, пока канал активен.
+    // Для этого можно использовать простой асинхронный таймер, который проверяет liveness,
+    // либо сделать бесконечный цикл ожидания, который не тратит CPU:
+        try {
+            // Выставляем таймер на "бесконечность"
+            keep_alive_timer.expires_at(std::chrono::steady_clock::time_point::max());
+
+            // Корутина засыпает навсегда. Она проснется ТОЛЬКО тогда,
+            // когда read_from_device вызовет keep_alive_timer.cancel()
+            // Уводим родительскую корутину в бесконечный сон, защищая сессию от досрочного вылета.
+            co_await keep_alive_timer.async_wait(asio::use_awaitable);
+        }
+        catch (const boost::system::system_error& e) {
+            // operation_aborted означает, что таймер был успешно отменен извне.
+            // Для нас это зеленый свет: сессия завершена, выходим мгновенно!
+            // Перехватываем сигнал принудительной отмены сна таймера из корутины чтения.
+            if (e.code() != asio::error::operation_aborted) {
+                throw;// Если это не отмена, пробрасываем ошибку дальше
+            }
+        }
+
+        std::cout << "\n[Система] Главная управляющая корутина мгновенно завершила работу.\n";
+}
+
+
+int main() {
+    try {
+        std::string ip_address = "nethack.alt.org"; //10.178.18.11 nethack.alt.org
+        std::string port = "23";
+
+        // Главный управляющий контекст Boost.Asio
+        asio::io_context io_context;
+
+        // Резолвер и сокет в стиле Boost 1.87
+        tcp::resolver resolver(io_context);
+        tcp::socket socket(io_context);
+
+        std::cout << "Подключение к оборудованию " << ip_address << "...\n";
+
+        // Синхронное подключение для простоты старта (можно переписать на асинхронное)
+        asio::connect(socket, resolver.resolve(ip_address, port));
+        std::cout << "Успешно подключено к оборудованию!\n\n";
+
+        // Запускаем главную корутину автоматизации/ввода
+        asio::co_spawn(io_context, telnet_session_logic(socket), asio::detached);
+
+        // Запускаем цикл обработки событий.
+        // Теперь ВСЯ программа работает внутри этого вызова, используя ровно 1 поток!
+        io_context.run();
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Критическая ошибка: " << e.what() << "\n";
+    }
+
+    return 0;
+}
