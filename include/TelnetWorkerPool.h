@@ -15,6 +15,7 @@
 #include <memory>
 #include <telnetpp/session.hpp>
 #include <telnetpp/options/echo/client.hpp>
+#include <telnetpp/options/suppress_ga/client.hpp>
 
 namespace net_discovery {
 
@@ -32,6 +33,12 @@ namespace net_discovery {
         void write(telnetpp::bytes data) {
             if (!data.empty() && socket.is_open()) {
                 boost::system::error_code ec;
+
+                /*if (socket.remote_endpoint().address().to_string() == "10.178.18.95") {
+                    std::cout << "[TX 95] ";
+                    for (auto b : data) std::cout << std::hex << (+b) << " ";
+                    std::cout << std::dec << "\n";
+                }*/
                 // Используем синхронную запись, так как telnetpp вызывает ее внутри логики сессии,
                 // но сокет находится под управлением асинхронного цикла
                 asio::write(socket, asio::buffer(data.data(), data.size()), ec);
@@ -147,6 +154,13 @@ namespace net_discovery {
 
                 size_t bytes_received = std::get<0>(race_result);
                 if (bytes_received > 0 && channel.telnet_parser_callback) {
+
+                    if (socket.remote_endpoint().address().to_string() == "10.178.18.95") {
+                        std::cout << "[RX 95] ";
+                        for (size_t i = 0; i < bytes_received; ++i) std::cout << std::hex << (+static_cast<unsigned char>(recv_buffer[i])) << " ";
+                        std::cout << std::dec << "\n";
+                    }
+
                     telnetpp::bytes view{ reinterpret_cast<uint8_t*>(recv_buffer.data()), bytes_received };
                     channel.telnet_parser_callback(view);
 
@@ -203,14 +217,17 @@ namespace net_discovery {
                 session.install(echo_client);
                 echo_client.activate();
 
+                telnetpp::options::suppress_ga::client sga_client(session);
+                sga_client.activate();
+
                 asio::steady_timer init_delay(executor_);
                 init_delay.expires_after(std::chrono::milliseconds(150));
                 boost::system::error_code delay_ec;
                 co_await init_delay.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec));
 
                 auto auth_step_timeout = std::chrono::milliseconds(5000);
-                const std::vector<std::string> login_prompts = { "user name>", "user", "login", "name:" };
-                const std::vector<std::string> pass_prompts  = { "user password>", "word", "pass" };
+                const std::vector<std::string> login_prompts = { "user name>", "username:", "login:" };
+                const std::vector<std::string> pass_prompts  = { "user password>", "password:", "pass:" };
                 const std::vector<std::string> cli_prompts   = { "#" };
 
                 // 1. Ждём приглашения логина
@@ -234,7 +251,7 @@ namespace net_discovery {
 
                 // Отправляем логин (для TFortis критично использовать одиночный \r, чтобы \n не ушёл как пустой пароль)
                 //send_text(session, task.username + "\r\n");
-                co_await send_text_paced(executor_, session, task.username, true);
+                send_text(session, task.username + "\r\n");
 
                 // 2. Ждём приглашения пароля
                 if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, pass_prompts, auth_step_timeout)) {
@@ -249,10 +266,14 @@ namespace net_discovery {
                 boost::system::error_code delay_ec2;
                 co_await step_delay2.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec2));
 
+                if (task.ip == "10.178.18.95") {
+                    std::cout << "[DEBUG 95] user=[" << task.username << "] pass_len=" << task.password.size()
+                              << " buf_after_user=[" << session_buffer << "]\n";
+                }
+
                 session_buffer.clear();
 
-                //send_text(session, task.password + "\r\n");
-                co_await send_text_paced(executor_, session, task.password, true);
+                send_text(session, task.password + "\r\n");
 
 
 
@@ -297,8 +318,8 @@ namespace net_discovery {
                         single_cmd = single_cmd.substr(first, last - first + 1);
 
                         session_buffer.clear();
-                        //send_text(session, single_cmd + "\r\n");
-                        co_await send_text_paced(executor_, session, single_cmd, true);
+                        send_text(session, single_cmd + "\r\n");
+
 
 
                         if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, std::chrono::milliseconds(8000), true)) {
@@ -335,19 +356,20 @@ namespace net_discovery {
             session.write(telnetpp::bytes(ptr, text.size()));
         }
 
-        asio::awaitable<void> send_text_paced(asio::any_io_executor exec, telnetpp::session& session, std::string_view text, bool send_cr = true) {
+        asio::awaitable<void> send_text_paced(asio::any_io_executor exec, tcp::socket& socket, std::string_view text, bool send_cr = true) {
             asio::steady_timer pace(exec);
+            boost::system::error_code ec;
             for (char c : text) {
-                const auto* ptr = reinterpret_cast<const unsigned char*>(&c);
-                session.write(telnetpp::bytes(ptr, 1));
+                if (socket.is_open()) {
+                    asio::write(socket, asio::buffer(&c, 1), ec);
+                }
                 pace.expires_after(std::chrono::milliseconds(10));
-                boost::system::error_code ec;
                 co_await pace.async_wait(asio::redirect_error(asio::use_awaitable, ec));
             }
-            if (send_cr) {
-                send_text(session, "\r\n");
+            if (send_cr && socket.is_open()) {
+                const char cr = '\r';
+                asio::write(socket, asio::buffer(&cr, 1), ec);
             }
-
         }
 
 
