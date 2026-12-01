@@ -230,6 +230,8 @@ namespace net_discovery {
                 boost::system::error_code delay_ec1;
                 co_await step_delay1.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec1));
 
+                session_buffer.clear();
+
                 // Отправляем логин (для TFortis критично использовать одиночный \r, чтобы \n не ушёл как пустой пароль)
                 //send_text(session, task.username + "\r\n");
                 co_await send_text_paced(executor_, session, task.username, true);
@@ -247,10 +249,12 @@ namespace net_discovery {
                 boost::system::error_code delay_ec2;
                 co_await step_delay2.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec2));
 
+                session_buffer.clear();
+
                 //send_text(session, task.password + "\r\n");
                 co_await send_text_paced(executor_, session, task.password, true);
 
-                session_buffer.clear();
+
 
                 // 3. Ждём оперативного приглашения CLI ("#" или ">")
                 if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true)) {
@@ -341,9 +345,9 @@ namespace net_discovery {
                 co_await pace.async_wait(asio::redirect_error(asio::use_awaitable, ec));
             }
             if (send_cr) {
-                const unsigned char cr = '\r';
-                session.write(telnetpp::bytes(&cr, 1));
+                send_text(session, "\r\n");
             }
+
         }
 
 
