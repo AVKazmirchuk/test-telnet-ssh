@@ -156,6 +156,8 @@ namespace net_discovery {
         //Настройки таймаутов и параметров пулов разведки
         DiscoveryConfig config_;
 
+        bool single_subnet_only_ = true;
+
         // Защита от повторного сканирования и зацикливания (ключ = (uint64_t(net_ip) << 32) | mask)
         //Посещённые сети
         std::unordered_set<uint64_t> visited_subnets_;
@@ -416,7 +418,10 @@ namespace net_discovery {
                                           << asio::ip::address_v4(next_sub.net_ip).to_string()
                                           << " / " << asio::ip::address_v4(next_sub.mask).to_string() << "\n";
                                 //Добавляем его новую локальные подсеть в очередь BFS
-                                subnet_queue.push_back(next_sub);
+                                if (!single_subnet_only_)
+                                {
+                                    subnet_queue.push_back(next_sub);
+                                }
                             }
                         }
                     }

@@ -250,7 +250,7 @@ namespace net_discovery {
                                        (raw_output.find("router ospf") != std::string::npos) ||
                                        (raw_output.find("router bgp") != std::string::npos);
 
-            cfg.is_l3_router = (cfg.connected_subnets.size() >= 2) || has_routing_entries;
+            cfg.is_l3_router = (cfg.connected_subnets.size() >= 2);
 
             if (cfg.base_mac == 0 && cfg.connected_subnets.empty())
             {

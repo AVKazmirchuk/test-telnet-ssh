@@ -1,5 +1,5 @@
 //Telnet-client, v.3
-#if 0
+#if 1
 #include <iostream>
 #include <vector>
 #include <string>
@@ -25,6 +25,11 @@ struct asio_channel {
     void write(telnetpp::bytes data) {
         if (!data.empty() && is_alive()) {
             boost::system::error_code ec;
+
+            std::cout << "\n[TX] ";
+            for (auto b : data) std::cout << std::hex << (+b) << " ";
+            std::cout << std::dec << "\n";
+
             // Аппаратно проталкиваем байты в сокет.
             // Перегрузка с 'ec' гасит исключения, если связь оборвалась в момент отправки.
             asio::write(socket, asio::buffer(data.data(), data.size()), ec);
@@ -74,6 +79,11 @@ asio::awaitable<void> read_from_device(tcp::socket& socket, asio_channel& channe
             );
 
             if (bytes_received > 0) {
+
+                std::cout << "\n[RX] ";
+                for (size_t i = 0; i < bytes_received; ++i) std::cout << std::hex << (+static_cast<unsigned char>(recv_buffer[i])) << " ";
+                std::cout << std::dec << "\n";
+
                 // Обертываем сырой буфер в тип 'bytes' для парсера Telnet++.
                 telnetpp::bytes view{
                         reinterpret_cast<uint8_t*>(recv_buffer.data()),
@@ -237,7 +247,7 @@ asio::awaitable<void> telnet_session_logic(tcp::socket& socket) {
 
 int main() {
     try {
-        std::string ip_address = "nethack.alt.org"; //10.178.18.11 nethack.alt.org
+        std::string ip_address = "10.178.18.95"; //10.178.18.11 nethack.alt.org
         std::string port = "23";
 
         // Главный управляющий контекст Boost.Asio
@@ -266,3 +276,4 @@ int main() {
 
     return 0;
 }
+#endif
