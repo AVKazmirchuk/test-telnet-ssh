@@ -10,18 +10,17 @@
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/json_parser.hpp>
 #include "Orchestrator.h"
-#include
-#include
+
 
 namespace net_discovery {
-    struct DiscoveryConfig {
+    struct ExternalCredentialsConfig  {
         std::vector<uint16_t> scan_ports = { 22, 23, 2200 };
-        std::vector profiles;
+        std::vector<CredentialProfile> profiles;
     };
     class ConfigLoader {
     public:
-        static DiscoveryConfig load_from_json(const std::string& json_path) {
-            DiscoveryConfig cfg;
+        static ExternalCredentialsConfig  load_from_json(const std::string& json_path) {
+            ExternalCredentialsConfig  cfg;
             boost::property_tree::ptree root;
             boost::property_tree::read_json(json_path, root);
             if (auto ports_node = root.get_child_optional("scan_ports")) {
@@ -41,7 +40,7 @@ namespace net_discovery {
                 }
                 prof.initial_command = node.get("config_command", "");
                 prof.profile_name = node.get("name", has_ip ? "override" : "profile");
-                
+
                 if (auto err_node = node.get_child_optional("error_markers")) {
                     for (const auto& e : *err_node) {
                         std::string marker = e.second.get_value("");
