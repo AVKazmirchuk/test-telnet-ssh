@@ -53,6 +53,8 @@ namespace net_discovery {
         std::string password;
         std::optional<std::string> target_ip = std::nullopt; // Если задано — приоритет для конкретного IP (UserGate / ядро)
         std::string initial_command = "show running-config"; // Стартовая команда разведки для этого устройства
+        std::string profile_name = "default";
+        std::vector<std::string> error_markers;
     };
 
     // Настройки таймаутов и параметров пулов разведки

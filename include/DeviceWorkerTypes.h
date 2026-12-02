@@ -34,6 +34,7 @@ namespace net_discovery {
         std::optional<std::string> warmup_command = std::nullopt;
         //Время ожидания после прогрева до выполнения основной команды
         std::chrono::milliseconds warmup_delay{2500};
+        std::vector<std::string> error_markers;
     };
 
 // Унифицированный результат опроса устройства
