@@ -41,7 +41,8 @@ namespace net_discovery {
                 const std::string& command,
                 const std::optional<std::string>& warmup_cmd,
                 std::chrono::milliseconds warmup_delay,
-                std::string& out_error)
+                std::string& out_error, const std::vector<std::string>& error_markers,
+                std::shared_ptr<std::string> stage)
         {
             // Неблокирующее открытие логического канала внутри SSH-сессии для выполнения команды.
             // Если ответ от коммутатора ещё не пришёл (EAGAIN), корутина засыпает до появления данных в сокете, не блокируя поток
@@ -104,6 +105,15 @@ namespace net_discovery {
                     ssize_t bytes = libssh2_channel_read(channel, buf, sizeof(buf));
                     if (bytes > 0) {
                         chunk_out.append(buf, static_cast<size_t>(bytes));
+
+                        size_t more_pos = chunk_out.find("--More--");
+                        if (more_pos == std::string::npos) more_pos = chunk_out.find("-- More --");
+                        if (more_pos != std::string::npos) {
+                            chunk_out.erase(more_pos, 10);
+                            co_await send_line(" ");
+                            continue;
+                        }
+
                         size_t tail_start = (chunk_out.size() > 32) ? (chunk_out.size() - 32) : 0;
                         if (chunk_out.find('#', tail_start) != std::string::npos ||
                             chunk_out.find('>', tail_start) != std::string::npos) {
@@ -122,6 +132,7 @@ namespace net_discovery {
 
 
             // 3. Вычитываем стартовый баннер и первое приглашение свитча
+            *stage = "read_banner";
             auto [banner_ok, banner] = co_await read_until_prompt();
             if (!banner_ok) {
                 out_error = "Failed reading initial CLI prompt";
@@ -131,6 +142,7 @@ namespace net_discovery {
 
 
             if (warmup_cmd.has_value() && !warmup_cmd->empty() && warmup_delay.count() > 0) {
+                *stage = "warmup: " + *warmup_cmd;
                 co_await send_line(*warmup_cmd);
                 co_await read_until_prompt();
 
@@ -158,11 +170,20 @@ namespace net_discovery {
                     char drain_buf[1024];
                     while (libssh2_channel_read(channel, drain_buf, sizeof(drain_buf)) > 0) {}
 
+                    *stage = "cmd: " + single_cmd;
                     if (!co_await send_line(single_cmd)) {
                         out_error = "Failed sending command: " + single_cmd;
                         co_return std::make_pair(false, full_output);
                     }
                     auto [cmd_ok, cmd_out] = co_await read_until_prompt();
+
+                    for (const auto& marker : error_markers) {
+                        if (!marker.empty() && cmd_out.find(marker) != std::string::npos) {
+                            out_error = "CLI rejected [" + single_cmd + "] with: " + marker;
+                            co_return std::make_pair(false, full_output);
+                        }
+                    }
+
                     if (!cmd_ok) {
                         out_error = "Failed reading output for: " + single_cmd;
                         co_return std::make_pair(false, full_output);
@@ -242,7 +263,7 @@ namespace net_discovery {
                 *stage = "open_channel";
                 std::string err_msg;
                 auto [exec_ok, output] = co_await run_exec_channel(
-                        socket, session, task.command, task.warmup_command, task.warmup_delay, err_msg
+                        socket, session, task.command, task.warmup_command, task.warmup_delay, err_msg, task.error_markers, stage
                 );
                 if (!exec_ok) {
                     result.error_message = err_msg;

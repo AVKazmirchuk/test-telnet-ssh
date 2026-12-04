@@ -6,6 +6,8 @@
 #define TEST_TELNET_SSH_SOLUTION_ORCHESTRATOR_H
 
 #include "DeviceWorkerTypes.h"
+#include "ConfigLoader.h"
+
 #include <boost/asio.hpp>
 #include <chrono>
 #include <cstdint>
@@ -47,24 +49,16 @@ namespace net_discovery {
         std::optional<std::string> free_beacon_ip; // Первый свободный IP-адрес в подсети (маяк для провокации ARP); std::nullopt, если все адреса заняты
     };
 
-    // Профиль учётных данных (поддержка отдельных паролей для важных устройств и общих по умолчанию)
-    struct CredentialProfile {
-        std::string username;
-        std::string password;
-        std::optional<std::string> target_ip = std::nullopt; // Если задано — приоритет для конкретного IP (UserGate / ядро)
-        std::string initial_command = "show running-config"; // Стартовая команда разведки для этого устройства
-        std::string profile_name = "default";
-        std::vector<std::string> error_markers;
-    };
+
 
     // Настройки таймаутов и параметров пулов разведки
     struct DiscoveryConfig {
         std::chrono::milliseconds scan_timeout{800};
         std::chrono::milliseconds phase1_timeout{12000};
-        std::chrono::milliseconds phase2_timeout{25000}; // Увеличенный запас 25 сек на ping + паузу + выгрузку FDB
+        std::chrono::milliseconds phase2_timeout{40000}; // Увеличенный запас 25 сек на ping + паузу + выгрузку FDB
         std::chrono::milliseconds fdb_warmup_delay{2500};
-        size_t scanner_concurrency = 24; //128;
-        size_t worker_concurrency = 6; //32;
+        size_t scanner_concurrency = 64; //128;
+        size_t worker_concurrency = 16; //32;
     };
 
     // Результат разбора конфигурации одного устройства (выход парсера в Фазе 1)
@@ -77,6 +71,7 @@ namespace net_discovery {
         bool is_l3_router = false;           // Маркер L3-границы (2+ подсети / routing / routed-порты)
         std::vector<SubnetTarget> connected_subnets;// Новые локальные подсети (Connected / SVI)
         std::vector<std::string> next_hop_ips;// Шлюзы из таблицы маршрутизации (для перехода за L3)
+        CredentialProfile matched_profile;
     };
 
     // Запись FDB (выход парсера в Фазе 2)
@@ -158,6 +153,8 @@ namespace net_discovery {
         //Настройки таймаутов и параметров пулов разведки
         DiscoveryConfig config_;
 
+        std::vector<uint16_t> scan_ports_;
+
         bool single_subnet_only_ = true;
 
         // Защита от повторного сканирования и зацикливания (ключ = (uint64_t(net_ip) << 32) | mask)
@@ -210,13 +207,14 @@ namespace net_discovery {
                 }
                 visited_ips_.insert(host.ip);
 
+                bool has_telnet = false;
                 bool has_ssh = false;
                 uint16_t ssh_port = 22;
                 uint16_t telnet_port = 23;
 
                 for (uint16_t p : host.open_ports) {
-                    if (p == 22 || p == 2222) { has_ssh = true; ssh_port = p; }
-                    if (p == 23) { telnet_port = p; }
+                    if (p == 23) { has_telnet = true; telnet_port = p; }
+                    else { has_ssh = true; ssh_port = p; }
                 }
 
                 CredentialProfile cred = resolve_credentials(host.ip);
@@ -251,6 +249,7 @@ namespace net_discovery {
                 std::shared_ptr<IDeviceWorkerPool> telnet_pool,
                 std::shared_ptr<IDeviceOutputParser> parser,
                 std::vector<CredentialProfile> cred_profiles,
+                std::vector<uint16_t> scan_ports,
                 DiscoveryConfig config = DiscoveryConfig{})
                 : executor_(exec)
                 , scanner_(std::move(scanner))
@@ -258,6 +257,7 @@ namespace net_discovery {
                 , telnet_pool_(std::move(telnet_pool))
                 , parser_(std::move(parser))
                 , cred_profiles_(std::move(cred_profiles))
+                , scan_ports_(scan_ports)
                 , config_(config)
         {}
 
@@ -311,12 +311,15 @@ namespace net_discovery {
                 // 1. Сканируем текущую подсеть на открытые порты 22 и 23
                 //Результат сканирования подсети (исходная подсеть, список живых хостов с открытыми портами и свободный IP-маяк)
                 SubnetScanResult scan_res = co_await scanner_->scan_subnet(
-                        current_subnet, {22, 23}, config_.scan_timeout, config_.scanner_concurrency);
+                        current_subnet, scan_ports_, config_.scan_timeout, config_.scanner_concurrency);
 
                 //SubnetScanResult scan_res; scan_res.alive_hosts = {{"10.178.18.214", {{22}}}};
                 std::cout << "[TcpScanner] Подсеть " << asio::ip::address_v4(current_subnet.net_ip).to_string()
                           << ": живых хостов = " << scan_res.alive_hosts.size()
                           << ", маяк = " << scan_res.free_beacon_ip.value_or("нет") << "\n";
+
+
+
 
                 //После опроса сети необходимо сделать паузу перед чтением конфигурации коммутаторов, для ...
                 asio::steady_timer settle_timer(executor_);
@@ -329,7 +332,88 @@ namespace net_discovery {
                     continue;
                 }
 
-                // 2. Формируем параллельные задачи для SSH и Telnet пулов
+
+
+                std::vector<CredentialProfile> ordered_profiles;
+                for (const auto& p : cred_profiles_)
+                    if (p.target_ip.has_value())
+                        ordered_profiles.push_back(p);
+                for (const auto& p : cred_profiles_)
+                    if (!p.target_ip.has_value())
+                        ordered_profiles.push_back(p);
+
+                L2DomainBatch domain_batch;
+                domain_batch.subnet = current_subnet;
+                domain_batch.beacon_ip = scan_res.free_beacon_ip;
+
+                for (const auto& prof : ordered_profiles) {
+                    std::vector<DeviceTask> ssh_tasks;
+                    std::vector<DeviceTask> telnet_tasks;
+                    for (const auto& host : scan_res.alive_hosts) {
+                        if (host.open_ports.empty() || discovered_devices_.count(host.ip)) continue;
+                        if (prof.target_ip.has_value() && *prof.target_ip != host.ip) continue;
+
+                        DeviceTask t;
+                        for (uint16_t p : host.open_ports) {
+                            if (p == 23 && prof.protocol == "ssh") continue;
+                            if (p != 23 && prof.protocol == "telnet") continue;
+                            t.ip = host.ip;
+                            t.port = p;
+                            t.username = prof.username;
+                            t.password = prof.password;
+                            t.command = prof.initial_command;
+                            t.error_markers = prof.error_markers;
+                            t.warmup_command = std::nullopt;
+                            t.warmup_delay = std::chrono::milliseconds(0);
+                            if (p == 23) telnet_tasks.push_back(std::move(t));
+                            else ssh_tasks.push_back(std::move(t));
+                        }
+
+
+                        bool has_tel = std::find(host.open_ports.begin(), host.open_ports.end(), 23) != host.open_ports.end();
+                        bool has_ssh = (host.open_ports.size() > (has_tel ? 1 : 0));
+                        if (has_ssh) ssh_tasks.push_back(t);
+                        if (has_tel) telnet_tasks.push_back(t);
+                    }
+                    if (ssh_tasks.empty() && telnet_tasks.empty()) continue;
+                    std::cout << "  [Фаза 1] Раунд [" << prof.profile_name << "]: SSH=" << ssh_tasks.size() << ", Telnet=" << telnet_tasks.size() << "\n";
+                    std::vector<DeviceResult> round_results;
+                    if (!ssh_tasks.empty()) {
+                        auto s_res = co_await ssh_pool_->execute_parallel_commands(ssh_tasks, config_.phase1_timeout, config_.worker_concurrency);
+                        round_results.insert(round_results.end(), std::make_move_iterator(s_res.begin()), std::make_move_iterator(s_res.end()));
+                    }
+                    if (!telnet_tasks.empty()) {
+                        auto t_res = co_await telnet_pool_->execute_parallel_commands(telnet_tasks, config_.phase1_timeout, config_.worker_concurrency);
+                        round_results.insert(round_results.end(), std::make_move_iterator(t_res.begin()), std::make_move_iterator(t_res.end()));
+                    }
+
+                    for (const auto& res : round_results) {
+
+                        if (!res.success && (prof.profile_name == "tfortis" || prof.profile_name == "cisco")) std::cout << "    [DEBUG " << prof.profile_name << "] " << res.ip << ":" << res.port << " -> " << res.error_message << "\n";
+
+                        if (!res.success || res.raw_output.empty()) continue;
+                        if (discovered_devices_.contains(res.ip)) continue;
+                        if (auto parsed_opt = parser_->parse_config_output(res.ip, res.raw_output)) {
+                            ParsedDeviceConfig& cfg = *parsed_opt;
+                            cfg.use_ssh = (res.port != 23);
+                            cfg.access_port = res.port;
+                            cfg.matched_profile = prof;
+                            if (cfg.base_mac != 0) concentrator_white_macs_.insert(cfg.base_mac);
+                            domain_batch.switch_ips.push_back(cfg.ip);
+                            discovered_devices_[cfg.ip] = cfg;
+                            std::cout << "  [Фаза 1] " << res.ip << ":" << res.port << " -> OK [" << prof.profile_name << "] (" << cfg.vendor_profile << ", BaseMAC: 0x" << std::hex << cfg.base_mac << std::dec << ")\n";
+                            if (cfg.is_l3_router) {
+                                for (const auto& next_sub : cfg.connected_subnets) {
+                                    if (visited_subnets_.insert(make_subnet_key(next_sub)).second && !single_subnet_only_) {
+                                        subnet_queue.push_back(next_sub);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                /*// 2. Формируем параллельные задачи для SSH и Telnet пулов
                 std::vector<DeviceTask> ssh_tasks;
                 std::vector<DeviceTask> telnet_tasks;
 
@@ -428,7 +512,7 @@ namespace net_discovery {
                         }
                     }
                 }
-
+*/
                 //Если адрес свитча определён - добавляем в список замкнутых L2-доменов
                 if (!domain_batch.switch_ips.empty()) {
                     ready_domains.push_back(std::move(domain_batch));
@@ -461,7 +545,7 @@ namespace net_discovery {
                     const auto& dev = discovered_devices_.at(sw_ip);
 
                     //Получаем профиль учётных данных и команды по адресу
-                    CredentialProfile cred = resolve_credentials(dev.ip);
+                    const CredentialProfile& cred = dev.matched_profile;
 
                     //Создаём задачу
                     DeviceTask task;
@@ -480,7 +564,7 @@ namespace net_discovery {
 
                         //Сгенерировать команду на пинг
                         task.warmup_command = parser_->build_ping_command(dev.vendor_profile, *domain.beacon_ip);
-                        //Записать в здачу выждать время
+                        //Записать в задачу выждать время
                         task.warmup_delay = config_.fdb_warmup_delay;
                     }
 
@@ -519,6 +603,63 @@ namespace net_discovery {
                                        std::make_move_iterator(tel_fdb.begin()), std::make_move_iterator(tel_fdb.end()));
                 }
 
+                //Повторный опрос, если fdb не собрана. Логика: отслеживает IP с ошибками, ждет 2 секунды, повторно опрашивает их через SSH/Telnet и обновляет fdb_results
+                std::unordered_set<std::string> failed_ips;
+                for (const auto& r : fdb_results) {
+                    if (!r.success) failed_ips.insert(r.ip);
+                }
+
+                for (int attempt = 1; attempt <= 2; ++attempt)
+                {
+                    if (!failed_ips.empty())
+                    {
+                        std::cout << "  [Фаза 2] Повторный опрос " << failed_ips.size() << " неответивших узлов...\n";
+                        asio::steady_timer retry_pause(executor_);
+                        retry_pause.expires_after(std::chrono::seconds(6));
+                        boost::system::error_code pause_ec;
+                        co_await retry_pause.async_wait(asio::redirect_error(asio::use_awaitable, pause_ec));
+
+                        std::vector<DeviceTask> retry_ssh, retry_telnet;
+                        for (const auto &t: fdb_ssh_tasks) if (failed_ips.contains(t.ip)) retry_ssh.push_back(t);
+                        for (const auto &t: fdb_telnet_tasks) if (failed_ips.contains(t.ip)) retry_telnet.push_back(t);
+
+                        std::vector<DeviceResult> retry_results;
+                        if (!retry_ssh.empty())
+                        {
+                            auto r_ssh = co_await ssh_pool_->execute_parallel_commands(retry_ssh,
+                                                                                       config_.phase2_timeout,
+                                                                                       config_.worker_concurrency);
+                            retry_results.insert(retry_results.end(), std::make_move_iterator(r_ssh.begin()),
+                                                 std::make_move_iterator(r_ssh.end()));
+                        }
+                        if (!retry_telnet.empty())
+                        {
+                            auto r_tel = co_await telnet_pool_->execute_parallel_commands(retry_telnet,
+                                                                                          config_.phase2_timeout,
+                                                                                          config_.worker_concurrency);
+                            retry_results.insert(retry_results.end(), std::make_move_iterator(r_tel.begin()),
+                                                 std::make_move_iterator(r_tel.end()));
+                        }
+                        for (auto &rr: retry_results)
+                        {
+                            if (rr.success)
+                            {
+                                for (auto &orig: fdb_results)
+                                {
+                                    if (orig.ip == rr.ip)
+                                    {
+                                        orig = std::move(rr);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    break;
+                }
+
+
                 // Контроль целостности (Сценарий 2: проверка, что все ожидаемые узлы ответили)
                 size_t success_count = 0;
 
@@ -528,6 +669,9 @@ namespace net_discovery {
                     if (r.success) {
                         ++success_count;
                     } else {
+
+
+
                         std::cout << "  [!] Обрыв при снятии FDB на узле " << r.ip << ": " << r.error_message << "\n";
                     }
                 }

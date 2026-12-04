@@ -4,6 +4,7 @@
 #include "TcpScanner.h"
 #include "TelnetWorkerPool.h"
 #include "VendorParser.h"
+#include "ConfigLoader.h"
 // Подключите ваш заголовочный файл с LocalConfigProvider (из localNetworkConfig.txt)
 // #include "LocalConfigProvider.hpp"
 
@@ -24,7 +25,7 @@ std::string u32_to_ip_str(uint32_t ip) {
     return asio::ip::address_v4(ip).to_string();
 }
 
-asio::awaitable<void> run_factory_discovery_test() {
+asio::awaitable<void> run_factory_discovery_test( ExternalCredentialsConfig ext_cfg) {
     auto exec = co_await asio::this_coro::executor;
 
     // 1. Формируем стартовую точку разведки
@@ -64,84 +65,13 @@ asio::awaitable<void> run_factory_discovery_test() {
     auto telnet_pool = std::make_shared<TelnetWorkerPool>(exec);
     auto parser      = std::make_shared<UniversalDeviceParser>();
 
-    // Учётные данные для опроса коммутаторов (Eltex / TFortis / SNR)
-    std::vector<CredentialProfile> cred_profiles = {
-            // 1. Индивидуальный профиль для UserGate (своя стартовая команда и свой пароль)
-            CredentialProfile{
-                    "***",
-                    "***",
-                    "10.178.18.1",           // IP вашего UserGate
-                    "show system; show running-config"  // Команда чтения интерфейсов UGOS
-            },
-
-            CredentialProfile{
-                    "***",
-                    "***",
-                    "10.178.18.74",           // IP вашего UserGate
-                    "terminal length 0; show version; show running-config"  // Команда чтения интерфейсов UGOS
-            },
-
-            CredentialProfile{
-                    "***",
-                    "***",
-                    "10.178.18.194",           // IP вашего UserGate
-                    "terminal length 0; terminal datadump; show version; show system; show running-config" // Команда чтения интерфейсов UGOS
-            },
-            CredentialProfile{
-                    "***",
-                    "***",
-                    "10.178.18.196",           // IP вашего UserGate
-                    "terminal length 0; terminal datadump; show version; show system; show running-config" // Команда чтения интерфейсов UGOS
-            },
-            CredentialProfile{
-                    "***",
-                    "***",
-                    "10.178.18.161",           // IP вашего UserGate
-                    "terminal length 0; terminal datadump; show version; show system; show running-config" // Команда чтения интерфейсов UGOS
-            },
-            CredentialProfile{
-                    "***",
-                    "***",
-                    "10.178.18.160",           // IP вашего UserGate
-                    "terminal length 0; terminal datadump; show version; show system; show running-config" // Команда чтения интерфейсов UGOS
-            },
-            CredentialProfile{
-                    "***",
-                    "***",
-                    "10.178.18.159",           // IP вашего UserGate
-                    "terminal length 0; terminal datadump; show version; show system; show running-config" // Команда чтения интерфейсов UGOS
-            },
-            CredentialProfile{
-                    "***",
-                    "***",
-                    "10.178.18.197",           // IP вашего UserGate
-                    "terminal length 0; terminal datadump; show version; show system; show running-config" // Команда чтения интерфейсов UGOS
-            },
-            CredentialProfile{
-                    "***",
-                    "***",
-                    "10.178.18.195",           // IP вашего UserGate
-                    "terminal length 0; terminal datadump; show version; show system; show running-config" // Команда чтения интерфейсов UGOS
-            },
-            CredentialProfile{
-                    "***",
-                    "***",
-                    "10.178.18.95",           // IP вашего UserGate
-                    "show switch; show fdb" // Команда чтения интерфейсов UGOS
-            },
-            // 2. Общий профиль по умолчанию для всех остальных коммутаторов (Eltex / SNR / TFortis)
-            CredentialProfile{
-                    "***",
-                    "***",
-                    std::nullopt,             // Применяется ко всем остальным IP
-                    "terminal datadump; show system; show running-config"
-            }
-    };
+    //std::string json_path = (argc > 1) ? argv[1] : "C:\secret\credentials.json";
+    //auto ext_cfg = ConfigLoader::load_from_json(json_path);
 
 
 
     // 3. Создаём Оркестратор и запускаем полный цикл (Фаза 1: BFS -> Фаза 2: FDB)
-    Orchestrator orchestrator(exec, scanner, ssh_pool, telnet_pool, parser, cred_profiles);
+    Orchestrator orchestrator(exec, scanner, ssh_pool, telnet_pool, parser, ext_cfg.profiles, ext_cfg.scan_ports);
 
     auto t_start = std::chrono::steady_clock::now();
     co_await orchestrator.run_discovery(initial_subnets);
@@ -153,15 +83,18 @@ asio::awaitable<void> run_factory_discovery_test() {
     co_return;
 }
 
-int main() {
+int main(int argc, char* argv[]) {
 #ifdef _WIN32
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
 #endif
 
+    std::string json_path = (argc > 1) ? argv[1] : "C:\\secret\\credentials.json";
+    auto ext_cfg = ConfigLoader::load_from_json(json_path);
+
     try {
         asio::io_context io_ctx;
-        asio::co_spawn(io_ctx, run_factory_discovery_test(), asio::detached);
+        asio::co_spawn(io_ctx, run_factory_discovery_test(ext_cfg), asio::detached);
         io_ctx.run();
     }
     catch (const std::exception& e) {

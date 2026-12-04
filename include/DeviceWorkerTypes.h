@@ -46,6 +46,17 @@ namespace net_discovery {
         std::string error_message;
     };
 
+    // Профиль учётных данных (поддержка отдельных паролей для важных устройств и общих по умолчанию)
+    struct CredentialProfile {
+        std::string username;
+        std::string password;
+        std::optional<std::string> target_ip = std::nullopt; // Если задано — приоритет для конкретного IP (UserGate / ядро)
+        std::string initial_command = "show running-config"; // Стартовая команда разведки для этого устройства
+        std::string profile_name = "default";
+        std::vector<std::string> error_markers;
+        std::string protocol = "";
+    };
+
 // Единый интерфейс пула воркеров для Orchestrator
     class IDeviceWorkerPool {
     public:

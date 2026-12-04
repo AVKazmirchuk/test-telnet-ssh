@@ -9,7 +9,7 @@
 #include "DeviceWorkerTypes.h"
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/json_parser.hpp>
-#include "Orchestrator.h"
+
 
 
 namespace net_discovery {
@@ -40,6 +40,8 @@ namespace net_discovery {
                 }
                 prof.initial_command = node.get("config_command", "");
                 prof.profile_name = node.get("name", has_ip ? "override" : "profile");
+
+                prof.protocol = node.get("protocol", "");
 
                 if (auto err_node = node.get_child_optional("error_markers")) {
                     for (const auto& e : *err_node) {

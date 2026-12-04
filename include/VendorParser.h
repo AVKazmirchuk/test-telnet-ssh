@@ -80,10 +80,15 @@ namespace net_discovery {
             if (lower.find("usergate") != std::string::npos || lower.find("ugos") != std::string::npos) {
                 return "usergate";
             }
-            if (lower.find("tfortis") != std::string::npos || lower.find("psw-") != std::string::npos ||
-                lower.find("fort-telecom") != std::string::npos || lower.find("device type: tfortis") != std::string::npos) {
-                return "tfortis";
+            if (lower.find("eltex") != std::string::npos || lower.find("mes2") != std::string::npos ||
+                lower.find("mes3") != std::string::npos || lower.find("mes5") != std::string::npos) {
+                if (lower.find("esr-") != std::string::npos || lower.find("security gateway") != std::string::npos) {
+                    return "eltex_esr";
+                }
+                return "mes";
             }
+            if (lower.find("tfortis") != std::string::npos || lower.find("fort-telecom") != std::string::npos) { return "tfortis"; }
+
             if (lower.find("snr-") != std::string::npos || lower.find("ethernet1/0/") != std::string::npos || lower.find("snr switch") != std::string::npos ||
                     lower.find("enos software") != std::string::npos) {
                 return "snr";
@@ -132,7 +137,7 @@ namespace net_discovery {
                     "snr",
                     "SNR Switch",
                     "show version; show running-config",
-                    "ping {IP} count 1",
+                    "ping -c 1 {IP}",
                     "show mac address-table"
             };
 
@@ -252,10 +257,7 @@ namespace net_discovery {
 
             cfg.is_l3_router = (cfg.connected_subnets.size() >= 2);
 
-            if (cfg.base_mac == 0 && cfg.connected_subnets.empty())
-            {
-                return std::nullopt;
-            }
+            if (cfg.base_mac == 0) { return std::nullopt; }
 
             return cfg;
         }
