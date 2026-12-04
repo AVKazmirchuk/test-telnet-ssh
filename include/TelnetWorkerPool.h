@@ -60,7 +60,8 @@ namespace net_discovery {
         void close() {
             if (socket.is_open()) {
                 boost::system::error_code ec;
-                socket.shutdown(tcp::socket::shutdown_both, ec);
+                socket.set_option(asio::socket_base::linger(true, 0), ec);
+                //socket.shutdown(tcp::socket::shutdown_both, ec);
                 socket.close(ec);
             }
         }
@@ -205,7 +206,8 @@ namespace net_discovery {
                 ~SocketCloser() {
                     if (s.is_open()) {
                         boost::system::error_code ec;
-                        s.shutdown(tcp::socket::shutdown_both, ec);
+                        s.set_option(asio::socket_base::linger(true, 0), ec);
+                        //s.shutdown(tcp::socket::shutdown_both, ec);
                         s.close(ec);
                     }
                 }
@@ -253,12 +255,21 @@ namespace net_discovery {
                 boost::system::error_code delay_ec;
                 co_await init_delay.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec));
 
-                auto auth_step_timeout = std::chrono::milliseconds(5000);
-                const std::vector<std::string> login_prompts = { "user name>", "username:", "login:" };
-                const std::vector<std::string> pass_prompts  = { "user password>", "password:", "pass:" };
-                const std::vector<std::string> cli_prompts   = { "#" };
+
+
+                    auto auth_step_timeout = std::chrono::milliseconds(5000);
+                    const std::vector<std::string> login_prompts = {"user name>", "username:", "login:", "login", "user"};
+                    const std::vector<std::string> pass_prompts = {"user password>", "password:", "pass:"};
+                    const std::vector<std::string> cli_prompts = {"#"};
+
 
                 // 1. Ждём приглашения логина
+
+                if (session_buffer.empty())
+                {
+                    send_text(session, "\r\n");
+                }
+
                 if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, login_prompts, auth_step_timeout)) {
 
                         send_text(session, "\r\n");
@@ -270,21 +281,41 @@ namespace net_discovery {
                 }
 
                 if (contains_any_prompt_icase(session_buffer, { "tfortis" }) &&
-                    !contains_any_prompt_icase(task.command, { "switch" })) {
+                    !contains_any_prompt_icase(task.command, { "switch", "mac", "fdb" })) {
                     result.error_message = "Skipped TFortis for non-TFortis profile";
                     co_return result;
                 }
 
                 asio::steady_timer step_delay1(executor_);
-                step_delay1.expires_after(std::chrono::milliseconds(100));
+                step_delay1.expires_after(std::chrono::milliseconds(250));
                 boost::system::error_code delay_ec1;
                 co_await step_delay1.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec1));
 
+                if (task.ip == "10.178.18.184") {
+                    //std::cout << "[DEBUG 184 CRED] user_len=" << task.username.size()
+                    //          << " pass_len=" << task.password.size() << " pass_hex=";
+                    for (unsigned char c : task.password) std::cout << std::hex << (+c) << " ";
+                    std::cout << std::dec << "\n";
+                }
+
+                if (task.ip == "10.178.18.184") {
+                    //std::cout << "[DEBUG 184] buf_before_input_user = [" << session_buffer << "]\n";
+                }
+                //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
+
+
                 session_buffer.clear();
+
 
                 // Отправляем логин (для TFortis критично использовать одиночный \r, чтобы \n не ушёл как пустой пароль)
                 //send_text(session, task.username + "\r\n");
                 co_await send_text_paced(executor_, session, task.username, true);
+
+                if (task.ip == "10.178.18.184") {
+                    //std::cout << "[DEBUG 184] buf_after_input_user = [" << session_buffer << "]\n";
+                }
+                //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
+
                 /*{
                     std::string p = task.username + std::string("\r\n", 2);
                     boost::system::error_code wec;
@@ -300,18 +331,24 @@ namespace net_discovery {
                 }
 
                 asio::steady_timer step_delay2(executor_);
-                step_delay2.expires_after(std::chrono::milliseconds(100));
+                step_delay2.expires_after(std::chrono::milliseconds(150));
                 boost::system::error_code delay_ec2;
                 co_await step_delay2.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec2));
 
-                /*if (task.ip == "10.178.18.95") {
-                    std::cout << "[DEBUG 95] user=[" << task.username << "] pass_len=" << task.password.size()
-                              << " buf_after_user=[" << session_buffer << "]\n";
-                }*/
+                if (task.ip == "10.178.18.184") {
+                    //std::cout << "[DEBUG 184] buf_before_input_password = [" << session_buffer << "]\n";
+                }
+                //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
 
                 session_buffer.clear();
 
                 co_await send_text_paced(executor_, session, task.password, true);
+
+                if (task.ip == "10.178.18.184") {
+                    //std::cout << "[DEBUG 184] buf_after_input_password = [" << session_buffer << "]\n";
+                }
+                //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
+
                 /*{
                     std::string p = task.password + "\r";
                     boost::system::error_code wec;
@@ -333,6 +370,7 @@ namespace net_discovery {
                         "#", "incorrect username", "authentication failed", "login invalid", "bad password", "user name>"
                 };
                 co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, auth_or_cli_prompts, auth_step_timeout, true);
+                //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194 AFTER_PASS] buf=[" << session_buffer << "]\n";
 
                 // 3. Ждём оперативного приглашения CLI ("#" или ">")
                 /*if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true)) {
@@ -356,15 +394,37 @@ namespace net_discovery {
                     }
                 }*/
 
+                if (task.ip == "10.178.18.184") {
+                    //std::cout << "[DEBUG 184] after_1st_pass = [" << session_buffer << "]\n";
+                }
+
                 bool auth_ok = contains_cli_prompt(session_buffer, cli_prompts);
                 if (!auth_ok) {
                     if (contains_any_prompt_icase(session_buffer, login_prompts)) {
                         session_buffer.clear();
-                        send_text(session, task.username + "\r\n");
+                        //send_text(session, task.username + "\r\n");
+                        session_buffer.clear();
+
+                        co_await send_text_paced(executor_, session, task.username, true);
+
+                        asio::steady_timer step_delay3(executor_);
+                        step_delay3.expires_after(std::chrono::milliseconds(200));
+                        boost::system::error_code delay_ec3;
+                        co_await step_delay3.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec3));
+
+
                         if (co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, pass_prompts, auth_step_timeout)) {
                             session_buffer.clear();
-                            send_text(session, task.password + "\r\n");
+                            //send_text(session, task.password + "\r\n");
+
+                            asio::steady_timer step_delay4(executor_);
+                            step_delay4.expires_after(std::chrono::milliseconds(150));
+                            boost::system::error_code delay_ec4;
+                            co_await step_delay4.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec4));
+
+                            co_await send_text_paced(executor_, session, task.password, true);
                             co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, auth_or_cli_prompts, auth_step_timeout, true);
+                            //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194 AFTER_PASS] buf=[" << session_buffer << "]\n";
                             auth_ok = contains_cli_prompt(session_buffer, cli_prompts);
                         }
                     }
@@ -437,7 +497,12 @@ namespace net_discovery {
                     start = sep + 1;
                 }
 
-                send_text(session, std::string("exit") + "\r\n");
+                send_text(session, "exit\r\n");
+
+                asio::steady_timer step_delay5(executor_);
+                step_delay5.expires_after(std::chrono::milliseconds(150));
+                boost::system::error_code delay_ec5;
+                co_await step_delay5.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec5));
 
                 result.success = true;
                 result.raw_output = std::move(full_output);
@@ -450,9 +515,7 @@ namespace net_discovery {
 
 
 
-            //boost::system::error_code ec;
-            //socket.shutdown(tcp::socket::shutdown_both, ec);
-            //socket.close(ec);
+
 
             co_return result;
         }
@@ -468,7 +531,7 @@ namespace net_discovery {
             boost::system::error_code ec;
             for (char c : text) {
                 send_text(session, std::string_view(&c, 1));
-                pace.expires_after(std::chrono::milliseconds(10));
+                pace.expires_after(std::chrono::milliseconds(20));
                 co_await pace.async_wait(asio::redirect_error(asio::use_awaitable, ec));
             }
             if (send_crlf) {
@@ -493,7 +556,8 @@ namespace net_discovery {
             }
 
             total_results.reserve(tasks.size());
-            size_t effective_workers = std::min(max_concurrent_workers, tasks.size());
+            //size_t effective_workers = std::min(max_concurrent_workers, tasks.size());
+            size_t effective_workers = 4;
 
             asio::experimental::channel<void(boost::system::error_code, DeviceTask)> task_channel(executor_, tasks.size());
             for (const auto& task : tasks) {

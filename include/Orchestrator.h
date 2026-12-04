@@ -370,10 +370,7 @@ namespace net_discovery {
                         }
 
 
-                        bool has_tel = std::find(host.open_ports.begin(), host.open_ports.end(), 23) != host.open_ports.end();
-                        bool has_ssh = (host.open_ports.size() > (has_tel ? 1 : 0));
-                        if (has_ssh) ssh_tasks.push_back(t);
-                        if (has_tel) telnet_tasks.push_back(t);
+
                     }
                     if (ssh_tasks.empty() && telnet_tasks.empty()) continue;
                     std::cout << "  [Фаза 1] Раунд [" << prof.profile_name << "]: SSH=" << ssh_tasks.size() << ", Telnet=" << telnet_tasks.size() << "\n";
@@ -611,6 +608,8 @@ namespace net_discovery {
 
                 for (int attempt = 1; attempt <= 2; ++attempt)
                 {
+                    if (failed_ips.empty()) break;
+
                     if (!failed_ips.empty())
                     {
                         std::cout << "  [Фаза 2] Повторный опрос " << failed_ips.size() << " неответивших узлов...\n";
@@ -640,23 +639,17 @@ namespace net_discovery {
                             retry_results.insert(retry_results.end(), std::make_move_iterator(r_tel.begin()),
                                                  std::make_move_iterator(r_tel.end()));
                         }
-                        for (auto &rr: retry_results)
+                        for (auto& rr : retry_results)
                         {
                             if (rr.success)
                             {
-                                for (auto &orig: fdb_results)
-                                {
-                                    if (orig.ip == rr.ip)
-                                    {
-                                        orig = std::move(rr);
-                                        break;
-                                    }
-                                }
+                                failed_ips.erase(rr.ip); // Удаляем успешно ответивший IP
+                                // Обновление результатов в fdb_results...
                             }
                         }
                     }
 
-                    break;
+                    //break;
                 }
 
 
