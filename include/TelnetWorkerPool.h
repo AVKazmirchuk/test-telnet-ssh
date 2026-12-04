@@ -195,17 +195,24 @@ namespace net_discovery {
         // Полный сценарий работы с одним коммутатором в рамках одной Telnet-сессии:
         // TCP-подключение -> авторизация (Login/Password) -> [опционально: ping прогрева + пауза] -> выполнение целевой CLI-команды и сбор вывода
         asio::awaitable<DeviceResult> execute_single_telnet(DeviceTask task, std::chrono::milliseconds timeout_ms) {
+            //Унифицированный результат опроса устройства
             DeviceResult result;
+            //Назначить адрес
             result.ip = task.ip;
+            //Назначить порт
             result.port = task.port;
 
+            //Инициализировать сокет
             tcp::socket socket(executor_);
 
+
+            // RAII-обёртка: гарантирует принудительное закрытие TCP-сокета при любом выходе из корутины (успех, ошибка или исключение)
             struct SocketCloser {
                 tcp::socket& s;
                 ~SocketCloser() {
                     if (s.is_open()) {
                         boost::system::error_code ec;
+                        // Принудительный сброс соединения (TCP RST, таймаут 0), чтобы сразу освободить сокет ОС без зависания в TIME_WAIT
                         s.set_option(asio::socket_base::linger(true, 0), ec);
                         //s.shutdown(tcp::socket::shutdown_both, ec);
                         s.close(ec);
@@ -213,107 +220,145 @@ namespace net_discovery {
                 }
             } socket_guard{ socket };
 
+
+            //Создать адаптер канала
             asio_script_channel script_channel{ socket };
+            //Создать сессию адаптера канала
             telnetpp::session session(script_channel);
 
-
-
+            //Буфер сессии
             std::string session_buffer;
+
+            // Регистрируем колбэк приёма: сюда telnetpp будет передавать уже очищенный от управляющих Telnet-байтов текст, а мы дописываем его в общий буфер сессии
             session.async_read([&](telnetpp::bytes data) {
                 if (!data.empty()) {
                     session_buffer.append(reinterpret_cast<char const*>(data.data()), data.size());
                 }
             });
 
+
             try {
+                // Резолвер DNS/IP: преобразует строковые IP-адрес и порт в бинарные сетевые конечные точки (endpoints) для подключения сокета
                 tcp::resolver resolver(executor_);
+
+                // Асинхронно разрешаем адрес и порт в список конечных точек (endpoints), не блокируя поток io_context для других воркеров
                 auto endpoints = co_await resolver.async_resolve(task.ip, std::to_string(task.port), asio::use_awaitable);
 
-                // Подключение с таймаутом
+                // Создаём таймер для ограничения времени TCP-подключения
                 asio::steady_timer connect_timer(executor_);
+                // Запускаем отсчёт таймаута на величину timeout_ms
                 connect_timer.expires_after(timeout_ms);
+                // Асинхронная гонка (||): ждём, что завершится раньше — подключение (индекс 0) или таймер (индекс 1)
                 auto conn_race = co_await (
+                        // Асинхронная гонка (||): ждём, что завершится раньше — TCP-рукопожатие по списку endpoints (0) или таймаут таймера (1)
                         asio::async_connect(socket, endpoints, asio::use_awaitable) ||
                         connect_timer.async_wait(asio::use_awaitable)
                 );
+                // Если первым сработал таймер (index == 1) — фиксируем ошибку таймаута и выходим (socket_guard сам закроет сокет)
                 if (conn_race.index() == 1) {
                     result.error_message = "Telnet connect timed out";
+                    //Выходим из функции
                     co_return result;
                 }
 
                 // Активируем Echo ПОСЛЕ того, как TCP-сокет открыт, чтобы IAC DO ECHO реально ушёл в сеть!
+                //Этот блок настраивает согласование стандартных опций протокола Telnet (RFC 857 и RFC 858), без которых многие коммутаторы отказываются переходить к диалогу логина/пароля.
+                // Создаём клиентский обработчик опции ECHO (позволяет удалённому коммутатору самому эхо-дублировать вводимые символы)
                 telnetpp::options::echo::client echo_client{ session };
+                // Регистрируем обработчик опции ECHO в менеджере Telnet-сессии
                 session.install(echo_client);
+                // Активируем опцию: отправляем коммутатору управляющий пакет IAC DO ECHO
                 echo_client.activate();
 
+                // Создаём клиентский обработчик опции Suppress Go Ahead (SGA — отключает полудуплексный режим поочерёдной передачи)
                 telnetpp::options::suppress_ga::client sga_client(session);
+                // Регистрируем обработчик опции SGA в менеджере Telnet-сессии
                 session.install(sga_client);
+                // Активируем опцию: отправляем пакет IAC DO SUPPRESS-GO-AHEAD для нормального полнодуплексного обмена по TCP
                 sga_client.activate();
 
+                // Неблокирующая пауза 350 мс: даём коммутатору время обработать согласование Telnet-опций (ECHO/SGA)
+                // и прислать приветственный баннер с приглашением Login до отправки лишнего "\r\n"
                 asio::steady_timer init_delay(executor_);
                 init_delay.expires_after(std::chrono::milliseconds(350));
                 boost::system::error_code delay_ec;
                 co_await init_delay.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec));
 
 
+                //// Максимальный таймаут ожидания ответа коммутатора на каждом шаге диалога авторизации (Login -> Password -> CLI)
+                auto auth_step_timeout = std::chrono::milliseconds(5000);
 
-                    auto auth_step_timeout = std::chrono::milliseconds(5000);
-                    const std::vector<std::string> login_prompts = {"user name>", "username:", "login:", "login", "user"};
-                    const std::vector<std::string> pass_prompts = {"user password>", "password:", "pass:"};
-                    const std::vector<std::string> cli_prompts = {"#"};
+                // Варианты приглашения ввода логина разных вендоров (например, "User Name>" у Eltex, "login:" у TFortis/Linux, "Username:" у Cisco)
+                const std::vector<std::string> login_prompts = {"user name>", "username:", "login:", "user:"};
+                // Варианты приглашения ввода пароля разных вендоров ("User Password>" у Eltex, "Password:" у Cisco/TFortis/SNR)
+                const std::vector<std::string> pass_prompts = {"user password>", "password:", "pass:"};
+                // Признак успешного входа в привилегированный режим командной строки (CLI prompt)
+                const std::vector<std::string> cli_prompts = {"#"};
 
 
                 // 1. Ждём приглашения логина
 
+                // Если коммутатор после паузы ничего не прислал сам — отправляем "\r\n", чтобы вызвать приглашение входа
                 if (session_buffer.empty())
                 {
+                    //Будем его
                     send_text(session, "\r\n");
                 }
 
+                // Ждём приглашение логина; если за 5 сек ответа нет (первый Enter мог потеряться при инициализации), пробуем разбудить свитч повторно
                 if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, login_prompts, auth_step_timeout)) {
 
-                        send_text(session, "\r\n");
+                    //Ещё раз будем его
+                    send_text(session, "\r\n");
 
+                    //Если и во второй раз он не прислал ничего
                     if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, login_prompts, auth_step_timeout)) {
                         result.error_message = "Timeout waiting for Login prompt";
+                        //Выходим из функции
                         co_return result;
                     }
                 }
 
+                // Если в приветственном баннере опознан TFortis, но текущая задача запущена с профилем другого вендора (не содержит команд switch/mac/fdb) —
+                // досрочно прерываем сессию до ввода пароля, чтобы не тратить время и не занимать единственный Telnet-слот свитча
+                // ВРЕМЕННЫЙ ФИЛЬТР (TODO: вынести идентификацию вендора в конфиг):
+                // досрочно прерываем сессию, если по баннеру виден TFortis, а задача запущена с командой другого профиля,
+                // чтобы не блокировать единственный Telnet-слот свитча перебором чужих паролей
                 if (contains_any_prompt_icase(session_buffer, { "tfortis" }) &&
                     !contains_any_prompt_icase(task.command, { "switch", "mac", "fdb" })) {
                     result.error_message = "Skipped TFortis for non-TFortis profile";
                     co_return result;
                 }
 
+                // Небольшая пауза (250 мс) перед вводом логина: страховка, чтобы медленный контроллер свитча гарантированно дослал хвост баннера и открыл буфер ввода
                 asio::steady_timer step_delay1(executor_);
                 step_delay1.expires_after(std::chrono::milliseconds(250));
                 boost::system::error_code delay_ec1;
                 co_await step_delay1.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec1));
 
-                if (task.ip == "10.178.18.184") {
+                //if (task.ip == "10.178.18.184") {
                     //std::cout << "[DEBUG 184 CRED] user_len=" << task.username.size()
                     //          << " pass_len=" << task.password.size() << " pass_hex=";
-                    for (unsigned char c : task.password) std::cout << std::hex << (+c) << " ";
-                    std::cout << std::dec << "\n";
-                }
+                //    for (unsigned char c : task.password) std::cout << std::hex << (+c) << " ";
+                //    std::cout << std::dec << "\n";
+                //}
 
-                if (task.ip == "10.178.18.184") {
+                //if (task.ip == "10.178.18.184") {
                     //std::cout << "[DEBUG 184] buf_before_input_user = [" << session_buffer << "]\n";
-                }
+                //}
                 //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
 
 
+                //Очистить буфер, чтобы не мешало ждать следующий ответ (приглашение пароля)
                 session_buffer.clear();
 
-
-                // Отправляем логин (для TFortis критично использовать одиночный \r, чтобы \n не ушёл как пустой пароль)
-                //send_text(session, task.username + "\r\n");
+                // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
+                // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
                 co_await send_text_paced(executor_, session, task.username, true);
 
-                if (task.ip == "10.178.18.184") {
+                //if (task.ip == "10.178.18.184") {
                     //std::cout << "[DEBUG 184] buf_after_input_user = [" << session_buffer << "]\n";
-                }
+                //}
                 //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
 
                 /*{
@@ -323,30 +368,40 @@ namespace net_discovery {
                 }*/
 
                 // 2. Ждём приглашения пароля
+                // Ждём приглашения ввода пароля (из списка pass_prompts) в течение auth_step_timeout
                 if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, pass_prompts, auth_step_timeout)) {
+                    // Берём последние 60 символов буфера ("хвост" ответа свитча) для диагностики причины сбоя в логе
                     std::string tail = session_buffer.size() > 60 ? session_buffer.substr(session_buffer.size() - 60) : session_buffer;
-                    for (char& c : tail) if (c == '\r' || c == '\n') c = ' ';
+                    // Заменяем переводы строк (\r, \n) на пробелы, чтобы сообщение об ошибке в консоли не разрывалось на несколько строк
+                    for (char& c : tail)
+                    {
+                        if (c == '\r' || c == '\n') c = ' ';
+                    }
                     result.error_message = "Timeout waiting for Password prompt. Tail: [" + tail + "]";
                     co_return result;
                 }
 
+                // Небольшая пауза (150 мс) после приглашения пароля: даём коммутатору время переключить консоль в режим ввода пароля
                 asio::steady_timer step_delay2(executor_);
                 step_delay2.expires_after(std::chrono::milliseconds(150));
                 boost::system::error_code delay_ec2;
                 co_await step_delay2.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec2));
 
-                if (task.ip == "10.178.18.184") {
+                //if (task.ip == "10.178.18.184") {
                     //std::cout << "[DEBUG 184] buf_before_input_password = [" << session_buffer << "]\n";
-                }
+                //}
                 //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
 
+                //Очистить буфер, чтобы не мешало ждать следующий ответ (приглашение пароля)
                 session_buffer.clear();
 
+                // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
+                // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
                 co_await send_text_paced(executor_, session, task.password, true);
 
-                if (task.ip == "10.178.18.184") {
+                //if (task.ip == "10.178.18.184") {
                     //std::cout << "[DEBUG 184] buf_after_input_password = [" << session_buffer << "]\n";
-                }
+                //}
                 //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
 
                 /*{
@@ -366,13 +421,16 @@ namespace net_discovery {
                     }
                 }*/
 
+                // Маркеры завершения проверки пароля: либо успешный вход в CLI ("#"), либо явный отказ/повторный запрос логина
                 const std::vector<std::string> auth_or_cli_prompts = {
                         "#", "incorrect username", "authentication failed", "login invalid", "bad password", "user name>"
                 };
+                // Читаем ответ свитча до появления любого из маркеров (чтобы не ждать весь таймаут при неверном пароле);
+                // возвращаемый bool не проверяем, так как содержимое буфера разберём ниже
                 co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, auth_or_cli_prompts, auth_step_timeout, true);
                 //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194 AFTER_PASS] buf=[" << session_buffer << "]\n";
 
-                // 3. Ждём оперативного приглашения CLI ("#" или ">")
+                // Ждём оперативного приглашения CLI ("#" или ">")
                 /*if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true)) {
                     if (contains_any_prompt_icase(session_buffer, login_prompts)) {
                         session_buffer.clear();
@@ -394,47 +452,65 @@ namespace net_discovery {
                     }
                 }*/
 
-                if (task.ip == "10.178.18.184") {
+                //if (task.ip == "10.178.18.184") {
                     //std::cout << "[DEBUG 184] after_1st_pass = [" << session_buffer << "]\n";
-                }
+                //}
 
+                // 3. Если пароль не прошёл - пробуем ещё раз ввести логин и пароль.
+                // Результат ввода пароля (есть ли символ #, пароль подошёл)
+                // Проверяем, появился ли в самом конце буфера (хвосте) знак '#' — признак успешного входа в консоль
                 bool auth_ok = contains_cli_prompt(session_buffer, cli_prompts);
+                // Если с первого раза войти не удалось, но свитч снова ждёт логин — делаем повторную попытку входа
                 if (!auth_ok) {
+                    // Если знак '#' не получен — проверяем, не предложил ли свитч ввести логин повторно
                     if (contains_any_prompt_icase(session_buffer, login_prompts)) {
+                        //Очистить буфер, чтобы не мешало ждать следующий ответ (приглашение пароля)
                         session_buffer.clear();
                         //send_text(session, task.username + "\r\n");
-                        session_buffer.clear();
-
+                        // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
+                        // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
+                        // Повторно отправляем логин (task.username) посимвольно
                         co_await send_text_paced(executor_, session, task.username, true);
 
+                        // Выдерживаем паузу 200 мс, чтобы коммутатор успел обработать логин и выдать приглашение пароля
                         asio::steady_timer step_delay3(executor_);
                         step_delay3.expires_after(std::chrono::milliseconds(200));
                         boost::system::error_code delay_ec3;
                         co_await step_delay3.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec3));
 
-
+                        // Ждём появления приглашения пароля (pass_prompts) в течение auth_step_timeout
                         if (co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, pass_prompts, auth_step_timeout)) {
+                            // Очищаем буфер от текста приглашения пароля
                             session_buffer.clear();
                             //send_text(session, task.password + "\r\n");
 
+                            // Пауза 150 мс: даём коммутатору переключить буфер в режим приёма пароля
                             asio::steady_timer step_delay4(executor_);
                             step_delay4.expires_after(std::chrono::milliseconds(150));
                             boost::system::error_code delay_ec4;
                             co_await step_delay4.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec4));
 
+                            // Повторно отправляем пароль посимвольно
                             co_await send_text_paced(executor_, session, task.password, true);
+
+                            // Читаем ответ свитча до появления любого из маркеров (чтобы не ждать весь таймаут при неверном пароле);
+                            // возвращаемый bool не проверяем, так как содержимое буфера разберём ниже
                             co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, auth_or_cli_prompts, auth_step_timeout, true);
                             //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194 AFTER_PASS] buf=[" << session_buffer << "]\n";
+                            // Проверяем, появился ли в самом конце буфера (хвосте) знак '#' — признак успешного входа в консоль
                             auth_ok = contains_cli_prompt(session_buffer, cli_prompts);
                         }
                     }
                 }
 
+                // Если второй раз войти не удалось
                 if (!auth_ok) {
                     result.error_message = "Auth/CLI failed. Tail: [" + session_buffer + "]";
+                    //завершаем работу с устройством
                     co_return result;
                 }
 
+                // Очищаем буфер от текста
                 session_buffer.clear();
 
 
@@ -521,19 +597,26 @@ namespace net_discovery {
         }
 
         // Вспомогательная отправка строки в сессию telnetpp (совместимо со std::span / gsl::span)
+        // Отправляет строку в Telnet-сессию без копирования (приводит указатель char* к unsigned char* для telnetpp::bytes)
         static void send_text(telnetpp::session& session, std::string_view text) {
             const auto* ptr = reinterpret_cast<const unsigned char*>(text.data());
             session.write(telnetpp::bytes(ptr, text.size()));
         }
 
+        // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
+        // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
         asio::awaitable<void> send_text_paced(asio::any_io_executor exec, telnetpp::session& session, std::string_view text, bool send_crlf = true) {
             asio::steady_timer pace(exec);
             boost::system::error_code ec;
+            // Перебираем строку по одному символу
             for (char c : text) {
+                // Отправляем текущий символ в Telnet-сессию
                 send_text(session, std::string_view(&c, 1));
+                // Выдерживаем паузу 20 мс между нажатиями клавиш
                 pace.expires_after(std::chrono::milliseconds(20));
                 co_await pace.async_wait(asio::redirect_error(asio::use_awaitable, ec));
             }
+            // Если требуется — завершаем ввод переводом строки (аналог нажатия Enter)
             if (send_crlf) {
                 send_text(session, "\r\n");
             }
@@ -550,41 +633,70 @@ namespace net_discovery {
                 std::chrono::milliseconds timeout_ms,
                 size_t max_concurrent_workers) override
         {
+            //Контейнер унифицированных результатов опроса устройств
             std::vector<DeviceResult> total_results;
+
+            //Если задачи отсутствуют - завершить функцию
             if (tasks.empty()) {
                 co_return total_results;
             }
 
+            //Зарезервировать размер контейнера
             total_results.reserve(tasks.size());
+            //Вычислить количество воркеров
             //size_t effective_workers = std::min(max_concurrent_workers, tasks.size());
             size_t effective_workers = 4;
 
+            // Потокобезопасная асинхронная очередь (канал Asio) с буфером на tasks.size() элементов для распределения задач между корутинами-воркерами
             asio::experimental::channel<void(boost::system::error_code, DeviceTask)> task_channel(executor_, tasks.size());
+
+            //Для каждой задачи
             for (const auto& task : tasks) {
+                // Мгновенно (неблокирующе) помещаем задачу в буфер канала; место гарантировано, так как ёмкость канала равна tasks.size()
                 task_channel.try_send(boost::system::error_code{}, task);
             }
+
+            // Сигнализируем воркерам, что новых задач больше не поступит; после вычитки всех задач из буфера async_receive вернёт channel_closed
             task_channel.close();
+
+            // Корутинная лямбда, описывающая цикл работы одного воркера: извлекает задачу из канала, опрашивает устройство по Telnet и сохраняет результат
             auto worker = [&](std::vector<DeviceResult>& shared_results) -> asio::awaitable<void> {
                 try {
                     for (;;) {
                         boost::system::error_code ec;
+                        // Асинхронно извлекаем следующую задачу из канала; если канал опустел и закрыт, ошибка запишется в ec без выброса исключения
                         DeviceTask task = co_await task_channel.async_receive(asio::redirect_error(asio::use_awaitable, ec));
+
+                        // Штатный выход из цикла: все задачи из буфера разобраны, а сам канал закрыт
                         if (ec == asio::experimental::channel_errc::channel_closed) {
                             break;
                         }
+
+                        // Запускаем корутину опроса одного устройства по Telnet (перемещаем задачу без копирования) и ждём её завершения
                         DeviceResult res = co_await execute_single_telnet(std::move(task), timeout_ms);
+                        //Добавить результат в контейнер результатов
                         shared_results.push_back(std::move(res));
                     }
                 } catch (...) {}
                 co_return;
             };
+
+            // Счётчик активных воркеров; shared_ptr продлевает его жизнь до завершения последнего воркера, даже если родительская корутина отменится раньше
             auto remaining_workers = std::make_shared<size_t>(effective_workers);
+            // Таймер-барьер ожидания; shared_ptr защищает от обращения к уничтоженному таймеру (use-after-free) при внешней отмене корутины
             auto wait_timer = std::make_shared<asio::steady_timer>(executor_);
+            //Инициализируем таймер бесконечностью
             wait_timer->expires_at(std::chrono::steady_clock::time_point::max());
+
+            //Пока все воркеры не запущены
             for (size_t i = 0; i < effective_workers; ++i) {
+                // Запускаем detached-корутину для одного воркера в планировщике executor_
                 asio::co_spawn(executor_, [&worker, &total_results, remaining_workers, wait_timer] () -> asio::awaitable<void> {
+
                     co_await worker(total_results);
+                    // Уменьшаем счётчик активных воркеров; если это был последний воркер, отменяем бесконечный таймер, чтобы разбудить execute_parallel_commands
                     if (--(*remaining_workers) == 0) {
+                        //Отменить таймер
                         wait_timer->cancel();
                     }
                     co_return;
@@ -592,6 +704,7 @@ namespace net_discovery {
             }
             if (*remaining_workers > 0) {
                 boost::system::error_code ec;
+                //Заснуть, пока последний воркер не отменил таймер
                 co_await wait_timer->async_wait(asio::redirect_error(asio::use_awaitable, ec));
             }
             co_return total_results;
