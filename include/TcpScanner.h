@@ -255,13 +255,35 @@ namespace net_discovery {
                 result.alive_hosts.push_back(DiscoveredHost{ ip, std::move(ports) });
             }
 
-            // 2. Выбираем первый «тихий» IP из подсети в качестве маяка для провокации Broadcast ARP
-            for (const auto& candidate_ip : ip_addresses) {
+            // 2. Выбираем «тихий» IP-маяк из конца подсети (в обратном порядке),
+            // отдавая предпочтение адресу, у которого оба соседа (±1) тоже молчат (защита от случайных одиночных узлов с DROP-фаерволом)
+            std::optional<std::string> fallback_beacon;
+            
+            for (size_t i = ip_addresses.size(); i > 0; --i) {
+                size_t idx = i - 1;
+
+                const auto& candidate_ip = ip_addresses[idx];
+
                 if (!responsive_ips.contains(candidate_ip)) {
-                    result.free_beacon_ip = candidate_ip;
-                    break;
+                    // Запоминаем самый последний тихий IP как запасной вариант (на случай узких подсетей /29, /30)
+                    if (!fallback_beacon.has_value()) {
+                        fallback_beacon = candidate_ip;
+                    }
+                    // Проверяем, что соседи слева и справа тоже молчат (нет одиночного хоста в окружении живых устройств)
+                    bool left_quiet  = (idx == 0) || !responsive_ips.contains(ip_addresses[idx - 1]);
+                    bool right_quiet = (idx + 1 >= ip_addresses.size()) || !responsive_ips.contains(ip_addresses[idx + 1]);
+
+                    if (left_quiet && right_quiet) {
+                        result.free_beacon_ip = candidate_ip;
+                        break;
+                    }
                 }
             }
+
+            if (!result.free_beacon_ip.has_value()) {
+                result.free_beacon_ip = fallback_beacon;
+            }
+
 
             co_return result;
         }
