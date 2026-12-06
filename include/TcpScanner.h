@@ -82,7 +82,7 @@ namespace net_discovery {
                 // ОСВОБОЖДЕНИЕ: Принудительно закрываем дескриптор сокета в ОС сразу после завершения гонки.
                 // Закрываем сокет без исключений; код ошибки намеренно игнорируем, так как результат порта уже получен, а ресурс в любом случае освобождается
                 socket.set_option(asio::socket_base::linger(true, 0), close_ec);
-                socket.shutdown(tcp::socket::shutdown_both, close_ec);
+                //socket.shutdown(tcp::socket::shutdown_both, close_ec);
                 socket.close(close_ec);
 
                 // Индекс 0: Сокет проснулся первым (сеть ответила быстрее, чем прошел таймаут)

@@ -1,0 +1,140 @@
+//
+// Created by AKazmirchuk on 07.12.2026.
+//
+
+#ifndef TEST_TELNET_SSH_SOLUTION_TFORTISWEBCLIENT_H
+#define TEST_TELNET_SSH_SOLUTION_TFORTISWEBCLIENT_H
+
+#pragma once
+#include "SimpleMd5.h"
+#include <boost/asio.hpp>
+#include <boost/asio/experimental/awaitable_operators.hpp>
+#include <chrono>
+#include <random>
+#include <string>
+#include <vector>
+
+namespace net_discovery {
+    namespace asio = boost::asio;
+    using asio::ip::tcp;
+    using namespace asio::experimental::awaitable_operators;
+
+    class TFortisWebClient {
+    private:
+        static std::string parse_param(const std::string& hdr, const std::string& key) {
+            std::string token = key + "=";
+            size_t pos = hdr.find(token);
+            if (pos == std::string::npos) return "";
+            pos += token.size();
+            if (pos < hdr.size() && hdr[pos] == '"') {
+                size_t end = hdr.find('"', pos + 1);
+                return (end != std::string::npos) ? hdr.substr(pos + 1, end - pos - 1) : "";
+            }
+            size_t end = hdr.find_first_of(", \r\n", pos);
+            return hdr.substr(pos, (end == std::string::npos) ? std::string::npos : (end - pos));
+        }
+
+        static std::string build_digest_header(
+                const std::string& user, const std::string& pass,
+                const std::string& method, const std::string& uri,
+                const std::string& www_auth)
+        {
+            std::string realm = parse_param(www_auth, "realm");
+            std::string nonce = parse_param(www_auth, "nonce");
+            std::string opaque = parse_param(www_auth, "opaque");
+            std::string qop = parse_param(www_auth, "qop");
+            if (realm.empty()) realm = "TFortisPSW";
+
+            std::string nc = "00000001";
+            std::string cnonce = "228e9e36c9785c51";
+            std::string ha1 = md5_hex(user + ":" + realm + ":" + pass);
+            std::string ha2 = md5_hex(method + ":" + uri);
+            std::string resp = (qop.find("auth") != std::string::npos)
+                               ? md5_hex(ha1 + ":" + nonce + ":" + nc + ":" + cnonce + ":auth:" + ha2)
+                               : md5_hex(ha1 + ":" + nonce + ":" + ha2);
+
+            std::string h = "Digest username=\"" + user + "\", realm=\"" + realm +
+                            "\", nonce=\"" + nonce + "\", uri=\"" + uri +
+                            "\", algorithm=MD5, response=\"" + resp + "\"";
+            if (!opaque.empty()) h += ", opaque=\"" + opaque + "\"";
+            if (qop.find("auth") != std::string::npos) {
+                h += ", qop=auth, nc=" + nc + ", cnonce=\"" + cnonce + "\"";
+            }
+            return h;
+        }
+        static asio::awaitable<std::string> send_raw_http(
+                asio::any_io_executor exec,
+                const std::string& ip,
+                const std::string& raw_req,
+                std::chrono::milliseconds timeout_ms)
+        {
+            tcp::socket sock(exec);
+            asio::steady_timer timer(exec);
+            timer.expires_after(timeout_ms);
+
+            auto run = [&]() -> asio::awaitable<std::string> {
+                tcp::endpoint ep(asio::ip::make_address(ip), 80);
+                co_await sock.async_connect(ep, asio::use_awaitable);
+                co_await asio::async_write(sock, asio::buffer(raw_req), asio::use_awaitable);
+
+                std::string resp;
+                char buf[2048];
+                boost::system::error_code ec;
+                for (;;) {
+                    size_t n = co_await sock.async_read_some(
+                            asio::buffer(buf), asio::redirect_error(asio::use_awaitable, ec));
+                    if (n > 0) resp.append(buf, n);
+                    if (ec) break;
+                }
+                co_return resp;
+            };
+
+            auto race = co_await (run() || timer.async_wait(asio::use_awaitable));
+            boost::system::error_code close_ec;
+            sock.set_option(asio::socket_base::linger(true, 0), close_ec);
+            sock.close(close_ec);
+
+            if (race.index() == 1) co_return "";
+            co_return std::get<0>(std::move(race));
+        }
+
+    public:
+        static asio::awaitable<bool> reboot_single(
+                asio::any_io_executor exec,
+                const std::string& ip,
+                const std::string& user,
+                const std::string& pass,
+                std::chrono::milliseconds timeout_ms = std::chrono::milliseconds(5000))
+        {
+            const std::string uri = "/mngt/reboot.shtml";
+            const std::string body = "reboot=Reboot";
+
+            // 1. Первый запрос для получения WWW-Authenticate (401)
+            std::string req1 = "GET " + uri + " HTTP/1.1\r\nHost: " + ip + "\r\nConnection: close\r\n\r\n";
+            std::string resp1 = co_await send_raw_http(exec, ip, req1, timeout_ms);
+            size_t pos = resp1.find("WWW-Authenticate:");
+            if (pos == std::string::npos) pos = resp1.find("www-authenticate:");
+            if (pos == std::string::npos) co_return false;
+
+            size_t line_end = resp1.find("\r\n", pos);
+            std::string www_auth = resp1.substr(pos, (line_end == std::string::npos) ? std::string::npos : (line_end - pos));
+            std::string auth_hdr = build_digest_header(user, pass, "POST", uri, www_auth);
+
+            // 2. Второй запрос POST с Digest-авторизацией и телом reboot=Reboot
+            std::string req2 =
+                    "POST " + uri + " HTTP/1.1\r\n"
+                                    "Host: " + ip + "\r\n"
+                                                    "Authorization: " + auth_hdr + "\r\n"
+                                                                                   "Content-Type: application/x-www-form-urlencoded\r\n"
+                                                                                   "Content-Length: " + std::to_string(body.size()) + "\r\n"
+                                                                                                                                      "Connection: close\r\n\r\n" + body;
+
+            std::string resp2 = co_await send_raw_http(exec, ip, req2, timeout_ms);
+            co_return (resp2.find("200 OK") != std::string::npos || resp2.find("302") != std::string::npos);
+        }
+    };
+
+} // namespace net_discovery
+
+
+#endif //TEST_TELNET_SSH_SOLUTION_TFORTISWEBCLIENT_H

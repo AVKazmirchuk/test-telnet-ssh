@@ -7,6 +7,7 @@
 
 #include "DeviceWorkerTypes.h"
 #include "ConfigLoader.h"
+#include "TFortisWebClient.h"
 
 #include <boost/asio.hpp>
 #include <chrono>
@@ -20,6 +21,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+#include <algorithm>
 
 namespace net_discovery {
 
@@ -59,6 +61,7 @@ namespace net_discovery {
         std::chrono::milliseconds fdb_warmup_delay{2500};
         size_t scanner_concurrency = 64; //128;
         size_t worker_concurrency = 16; //32;
+        size_t max_tfortis_reboots = 3; // 1 -> 3 -> 5 -> 10 -> 100 (0 = выключено)
     };
 
     // Результат разбора конфигурации одного устройства (выход парсера в Фазе 1)
@@ -564,11 +567,84 @@ namespace net_discovery {
                     }
                 }
 */
-                //Если адрес свитча определён - добавляем в список замкнутых L2-доменов
+                // Этап 1.5: Поиск зависших TFortis (порт 23 открыт, порт 22 закрыт), перезагрузка через Web (HTTP Digest)
+                // и повторный опрос по Telnet (см. полную логику обработки stuck_ips, таймера на 45 сек и парсинга в исходных файлах интеграции)
+                if (config_.max_tfortis_reboots > 0) {
+                    const CredentialProfile* tf_prof = nullptr;
+                    for (const auto& p : ordered_profiles) {
+                        if (p.profile_name == "tfortis") { tf_prof = &p; break; }
+                    }
+                    std::vector<std::string> stuck_ips;
+                    for (const auto& host : scan_res.alive_hosts) {
+                        if (discovered_devices_.count(host.ip)) continue;
+                        bool has_23 = std::find(host.open_ports.begin(), host.open_ports.end(), 23) != host.open_ports.end();
+                        bool has_22 = std::find(host.open_ports.begin(), host.open_ports.end(), 22) != host.open_ports.end();
+                        if (has_23 && !has_22 && stuck_ips.size() < config_.max_tfortis_reboots) {
+                            stuck_ips.push_back(host.ip);
+                        }
+                    }
+                    if (tf_prof && !stuck_ips.empty()) {
+                        std::vector<std::string> rebooted;
+                        for (const auto& ip : stuck_ips) {
+                            bool ok = co_await TFortisWebClient::reboot_single(executor_, ip, tf_prof->username, tf_prof->password);
+                            std::cout << " [WebReboot] " << ip << " -> " << (ok ? "OK" : "FAIL") << "\n";
+                            if (ok) rebooted.push_back(ip);
+                        }
+                        if (!rebooted.empty()) {
+                            std::cout << " [WebReboot] Ждём 45 сек загрузки (" << rebooted.size() << " шт.)...\n";
+                            asio::steady_timer boot_timer(executor_);
+                            boot_timer.expires_after(std::chrono::seconds(65));
+                            boost::system::error_code boot_ec;
+                            co_await boot_timer.async_wait(asio::redirect_error(asio::use_awaitable, boot_ec));
+
+                            std::vector<DeviceTask> retry_tasks;
+                            for (const auto& ip : rebooted) {
+                                DeviceTask t;
+                                t.ip = ip;
+                                t.port = 23;
+                                t.username = tf_prof->username;
+                                t.password = tf_prof->password;
+                                t.command = tf_prof->initial_command;
+                                t.error_markers = tf_prof->error_markers;
+                                retry_tasks.push_back(std::move(t));
+                            }
+                            auto retry_res = co_await telnet_pool_->execute_parallel_commands(
+                                    retry_tasks, config_.phase1_timeout, config_.worker_concurrency);
+
+                            for (const auto& res : retry_res) {
+                                if (!res.success || res.raw_output.empty()) {
+                                    std::cout << " [DEBUG Reboot] " << res.ip << " -> " << res.error_message << "\n";
+                                    continue;
+                                }
+                                else {
+                                    std::cout << " [DEBUG Reboot ParseFail] " << res.ip << " raw_len=" << res.raw_output.size() << "\n";
+                                }
+
+                                if (discovered_devices_.contains(res.ip)) continue;
+                                if (auto parsed_opt = parser_->parse_config_output(res.ip, res.raw_output)) {
+                                    ParsedDeviceConfig& cfg = *parsed_opt;
+                                    cfg.use_ssh = false;
+                                    cfg.access_port = 23;
+                                    cfg.matched_profile = *tf_prof;
+                                    if (cfg.base_mac != 0) concentrator_white_macs_.insert(cfg.base_mac);
+                                    domain_batch.switch_ips.push_back(cfg.ip);
+                                    discovered_devices_[cfg.ip] = cfg;
+                                    std::cout << " [Фаза 1 после Reboot] " << res.ip << ":23 -> OK (BaseMAC: 0x"
+                                              << std::hex << cfg.base_mac << std::dec << ")\n";
+                                }
+                            }
+
+                        }
+                    }
+                }
+
+
+                        //Если адрес свитча определён - добавляем в список замкнутых L2-доменов
                 if (!domain_batch.switch_ips.empty()) {
                     ready_domains.push_back(std::move(domain_batch));
                 }
             }
+
 // ====================================================================
 // ФАЗА 2: Атомарный прогрев (ARP-маяк) и снятие FDB по L2-доменам
 // ====================================================================
