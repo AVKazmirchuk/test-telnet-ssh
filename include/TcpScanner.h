@@ -258,7 +258,7 @@ namespace net_discovery {
             // 2. Выбираем «тихий» IP-маяк из конца подсети (в обратном порядке),
             // отдавая предпочтение адресу, у которого оба соседа (±1) тоже молчат (защита от случайных одиночных узлов с DROP-фаерволом)
             std::optional<std::string> fallback_beacon;
-            
+
             for (size_t i = ip_addresses.size(); i > 0; --i) {
                 size_t idx = i - 1;
 
