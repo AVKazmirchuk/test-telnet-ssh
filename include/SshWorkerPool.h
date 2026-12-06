@@ -335,43 +335,68 @@ namespace net_discovery {
                 std::chrono::milliseconds timeout_ms,
                 size_t max_concurrent_workers) override
         {
+            //Контейнер унифицированных результатов опроса устройств
             std::vector<DeviceResult> total_results;
+
+            //Если задачи отсутствуют - завершить функцию
             if (tasks.empty()) {
                 co_return total_results;
             }
 
+            //Зарезервировать размер контейнера
             total_results.reserve(tasks.size());
+            //Вычислить количество воркеров
             size_t effective_workers = std::min(max_concurrent_workers, tasks.size());
 
+            // Потокобезопасная асинхронная очередь (канал Asio) с буфером на tasks.size() элементов для распределения задач между корутинами-воркерами
             asio::experimental::channel<void(boost::system::error_code, DeviceTask)> task_channel(executor_, tasks.size());
+
+            //Для каждой задачи
             for (const auto& task : tasks) {
+                // Мгновенно (неблокирующе) помещаем задачу в буфер канала; место гарантировано, так как ёмкость канала равна tasks.size()
                 task_channel.try_send(boost::system::error_code{}, task);
             }
+
+            // Сигнализируем воркерам, что новых задач больше не поступит; после вычитки всех задач из буфера async_receive вернёт channel_closed
             task_channel.close();
 
+            // Корутинная лямбда, описывающая цикл работы одного воркера: извлекает задачу из канала, опрашивает устройство по SSH и сохраняет результат
             auto worker = [&](std::vector<DeviceResult>& shared_results) -> asio::awaitable<void> {
                 try {
                     for (;;) {
                         boost::system::error_code ec;
+                        // Асинхронно извлекаем следующую задачу из канала; если канал опустел и закрыт, ошибка запишется в ec без выброса исключения
                         DeviceTask task = co_await task_channel.async_receive(asio::redirect_error(asio::use_awaitable, ec));
+
+                        // Штатный выход из цикла: все задачи из буфера разобраны, а сам канал закрыт
                         if (ec == asio::experimental::channel_errc::channel_closed) {
                             break;
                         }
+
+                        // Запускаем корутину опроса одного устройства по SSH (перемещаем задачу без копирования) и ждём её завершения
                         DeviceResult res = co_await execute_single_ssh(std::move(task), timeout_ms);
+                        //Добавить результат в контейнер результатов
                         shared_results.push_back(std::move(res));
                     }
                 } catch (...) {}
                 co_return;
             };
 
+            // Счётчик активных воркеров; shared_ptr продлевает его жизнь до завершения последнего воркера, даже если родительская корутина отменится раньше
             auto remaining_workers = std::make_shared<size_t>(effective_workers);
+            // Таймер-барьер ожидания; shared_ptr защищает от обращения к уничтоженному таймеру (use-after-free) при внешней отмене корутины
             auto wait_timer = std::make_shared<asio::steady_timer>(executor_);
+            //Инициализируем таймер бесконечностью
             wait_timer->expires_at(std::chrono::steady_clock::time_point::max());
 
+            //Пока все воркеры не запущены
             for (size_t i = 0; i < effective_workers; ++i) {
+                // Запускаем detached-корутину для одного воркера в планировщике executor_
                 asio::co_spawn(executor_, [this, &worker, &total_results, remaining_workers, wait_timer]() -> asio::awaitable<void> {
                     co_await worker(total_results);
+                    // Уменьшаем счётчик активных воркеров; если это был последний воркер, отменяем бесконечный таймер, чтобы разбудить execute_parallel_commands
                     if (--(*remaining_workers) == 0) {
+                        //Отменить таймер
                         wait_timer->cancel();
                     }
                     co_return;
@@ -380,6 +405,7 @@ namespace net_discovery {
 
             if (*remaining_workers > 0) {
                 boost::system::error_code ec;
+                //Заснуть, пока последний воркер не отменил таймер
                 co_await wait_timer->async_wait(asio::redirect_error(asio::use_awaitable, ec));
             }
 
