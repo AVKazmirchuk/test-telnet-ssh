@@ -89,10 +89,12 @@ int main(int argc, char* argv[]) {
     SetConsoleCP(65001);
 #endif
 
-    std::string json_path = (argc > 1) ? argv[1] : "C:\\secret\\credentials.json";
-    auto ext_cfg = ConfigLoader::load_from_json(json_path);
+
 
     try {
+        std::string json_path = (argc > 1) ? argv[1] : "C:\\secret\\credentials.json";
+        auto ext_cfg = ConfigLoader::load_from_json(json_path);
+
         asio::io_context io_ctx;
         asio::co_spawn(io_ctx, run_factory_discovery_test(ext_cfg), asio::detached);
         io_ctx.run();
