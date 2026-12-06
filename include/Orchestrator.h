@@ -274,6 +274,12 @@ namespace net_discovery {
         //Запуск полного цикла разведки сети (Фаза 1: BFS по L2-доменам -> Фаза 2: Сбор FDB)
         asio::awaitable<void> run_discovery(const std::vector<SubnetTarget>& initial_subnets) {
 
+            // ====================================================================
+            // ФАЗА 1: Поиск в ширину (BFS) по подсетям и определение L3-границ
+            // ====================================================================
+
+            // Этап 1.1: Инициализация очереди обхода подсетей (BFS) и списка замкнутых L2-доменов
+
             // Очередь (FIFO) подсетей, ожидающих сканирования в рамках алгоритма поиска в ширину (BFS);
             // пополняется по мере обнаружения новых локальных подсетей на L3-маршрутизаторах
             std::deque<SubnetTarget> subnet_queue;
@@ -296,10 +302,6 @@ namespace net_discovery {
             // Список замкнутых L2-доменов для последующего прогрева и снятия FDB
             std::vector<L2DomainBatch> ready_domains;
 
-            // ====================================================================
-            // ФАЗА 1: Поиск в ширину (BFS) по подсетям и определение L3-границ
-            // ====================================================================
-
             //Пока очередь (FIFO) subnet_queue подсетей, ожидающих сканирования в рамках алгоритма поиска в ширину (BFS) не пустая
             while (!subnet_queue.empty()) {
 
@@ -308,7 +310,8 @@ namespace net_discovery {
                 //Удаляем взятую подсеть из очереди
                 subnet_queue.pop_front();
 
-                // 1. Сканируем текущую подсеть на открытые порты 22 и 23
+                // Этап 1.2: Сканирование очередной подсети на открытые порты управления (22, 23, 2200) и поиск свободного IP-маяка
+
                 //Результат сканирования подсети (исходная подсеть, список живых хостов с открытыми портами и свободный IP-маяк)
                 SubnetScanResult scan_res = co_await scanner_->scan_subnet(
                         current_subnet, scan_ports_, config_.scan_timeout, config_.scanner_concurrency);
@@ -318,10 +321,10 @@ namespace net_discovery {
                           << ": живых хостов = " << scan_res.alive_hosts.size()
                           << ", маяк = " << scan_res.free_beacon_ip.value_or("нет") << "\n";
 
+                // Этап 1.3: Технологическая пауза (4 сек), чтобы устройства с 1 слотом CLI (TFortis) освободили сокет после сканера
 
-
-
-                //После опроса сети необходимо сделать паузу перед чтением конфигурации коммутаторов, для ...
+                // Выдерживаем паузу 4 сек после сканирования портов, чтобы коммутаторы с 1 слотом CLI (например, TFortis)
+                // успели освободить сокет после сброса сканера и не сработала защита от частых подключений
                 asio::steady_timer settle_timer(executor_);
                 settle_timer.expires_after(std::chrono::milliseconds(4000));
                 boost::system::error_code settle_ec;
@@ -332,8 +335,7 @@ namespace net_discovery {
                     continue;
                 }
 
-
-
+                // Гарантируем порядок приоритета: сначала точечные профили с привязкой к IP (overrides), затем общие (profiles)
                 std::vector<CredentialProfile> ordered_profiles;
                 for (const auto& p : cred_profiles_)
                     if (p.target_ip.has_value())
@@ -342,21 +344,43 @@ namespace net_discovery {
                     if (!p.target_ip.has_value())
                         ordered_profiles.push_back(p);
 
+                // Временный накопитель данных для текущего L2-сегмента (подсеть + свободный IP-маяк + список ответивших свитчей);
+                // если в сегменте нашлись управляемые коммутаторы, в конце итерации переносится в общий список ready_domains
                 L2DomainBatch domain_batch;
                 domain_batch.subnet = current_subnet;
                 domain_batch.beacon_ip = scan_res.free_beacon_ip;
 
+                // Этап 1.4: Многораундовый опрос хостов по профилям доступа (сначала overrides, затем общие), парсинг конфигов и расширение очереди BFS за L3-границами
+
+                // Проходим по всем профилям доступа раундами: в каждом раунде опрашиваем только ещё не опознанные хосты
                 for (const auto& prof : ordered_profiles) {
+
+                    // Формируем параллельные задачи для SSH и Telnet пулов
                     std::vector<DeviceTask> ssh_tasks;
                     std::vector<DeviceTask> telnet_tasks;
+
+                    //для каждого хоста
                     for (const auto& host : scan_res.alive_hosts) {
+                        //Если хост с открытым портом или этот хост уже опрошен в предыдущих профилях - переходим к следующему профилю
+                        // Пропускаем хосты без открытых портов и устройства, уже успешно опознанные в прошлых раундах
                         if (host.open_ports.empty() || discovered_devices_.count(host.ip)) continue;
+                        //Если профиль имеет адрес и адрес не равен текущему - переходим к следующему профилю
+                        // Если профиль привязан к конкретному IP (override), применяем его только к целевому узлу
                         if (prof.target_ip.has_value() && *prof.target_ip != host.ip) continue;
 
-                        DeviceTask t;
+                        //Для каждого открытого порта
                         for (uint16_t p : host.open_ports) {
+
+                            //Унифицированная задача
+                            DeviceTask t;
+
+                            // Фильтруем порты по требуемому протоколу профиля (23 — Telnet, остальные — SSH)
+                            // Отсекаем порты, не совпадающие с протоколом профиля:
+                            // порт 23 — только для Telnet, все остальные порты (22, 2200) — только для SSH
                             if (p == 23 && prof.protocol == "ssh") continue;
                             if (p != 23 && prof.protocol == "telnet") continue;
+
+                            // ... заполнение DeviceTask и распределение по ssh_tasks / telnet_tasks ...
                             t.ip = host.ip;
                             t.port = p;
                             t.username = prof.username;
@@ -365,43 +389,73 @@ namespace net_discovery {
                             t.error_markers = prof.error_markers;
                             t.warmup_command = std::nullopt;
                             t.warmup_delay = std::chrono::milliseconds(0);
+
+                            //Заполняем задачи
                             if (p == 23) telnet_tasks.push_back(std::move(t));
                             else ssh_tasks.push_back(std::move(t));
                         }
-
-
-
                     }
+
+                    //Если все задачи пусты - переходим к следующему профилю
                     if (ssh_tasks.empty() && telnet_tasks.empty()) continue;
+
                     std::cout << "  [Фаза 1] Раунд [" << prof.profile_name << "]: SSH=" << ssh_tasks.size() << ", Telnet=" << telnet_tasks.size() << "\n";
+
+                    //Унифицированный результат опроса устройства
                     std::vector<DeviceResult> round_results;
+
+                    //Если задача не пуста (для этого протокола есть коммутаторы)
                     if (!ssh_tasks.empty()) {
+                        //Опрашиваем коммутаторы по протоколу SSH параллельно
                         auto s_res = co_await ssh_pool_->execute_parallel_commands(ssh_tasks, config_.phase1_timeout, config_.worker_concurrency);
+                        //Добавляем в результат опроса устройства
                         round_results.insert(round_results.end(), std::make_move_iterator(s_res.begin()), std::make_move_iterator(s_res.end()));
                     }
+                    //Если задача не пуста (для этого протокола есть коммутаторы)
                     if (!telnet_tasks.empty()) {
+                        //Опрашиваем коммутаторы по протоколу Telnet параллельно
                         auto t_res = co_await telnet_pool_->execute_parallel_commands(telnet_tasks, config_.phase1_timeout, config_.worker_concurrency);
+                        //Добавляем в результат опроса устройства
                         round_results.insert(round_results.end(), std::make_move_iterator(t_res.begin()), std::make_move_iterator(t_res.end()));
                     }
 
+                    //Для каждого ответившего устройства
                     for (const auto& res : round_results) {
 
+                        //Если результат успешный и имя профиля tfortis или cisco - вывод
                         if (!res.success && (prof.profile_name == "tfortis" || prof.profile_name == "cisco")) std::cout << "    [DEBUG " << prof.profile_name << "] " << res.ip << ":" << res.port << " -> " << res.error_message << "\n";
 
+                        //Если результат не успешный или вывод пустой - переходим к следующему устройству
                         if (!res.success || res.raw_output.empty()) continue;
+                        //Если это устройство уже было опрошено - переходим к следующему устройству
                         if (discovered_devices_.contains(res.ip)) continue;
+
+                        //Если разбор конфигурации прошёл успешно
                         if (auto parsed_opt = parser_->parse_config_output(res.ip, res.raw_output)) {
+                            //Ссылка на конфиг
                             ParsedDeviceConfig& cfg = *parsed_opt;
+                            //Назначаем полям значения
                             cfg.use_ssh = (res.port != 23);
                             cfg.access_port = res.port;
                             cfg.matched_profile = prof;
+
+                            //Если основной мас-адрес есть - добавляем в белый список
                             if (cfg.base_mac != 0) concentrator_white_macs_.insert(cfg.base_mac);
+
+                            //Добавляем адрес во временный накопитель L2-домена
                             domain_batch.switch_ips.push_back(cfg.ip);
+                            //Добавляем устройство в кэш разведанных
                             discovered_devices_[cfg.ip] = cfg;
+
                             std::cout << "  [Фаза 1] " << res.ip << ":" << res.port << " -> OK [" << prof.profile_name << "] (" << cfg.vendor_profile << ", BaseMAC: 0x" << std::hex << cfg.base_mac << std::dec << ")\n";
+
+                            //Если устройство - маршрутизатор
                             if (cfg.is_l3_router) {
+                                //Для каждой сети
                                 for (const auto& next_sub : cfg.connected_subnets) {
+                                    //Если в контейнере посещённых сетей нет новой подсети текущего маршрутизатора
                                     if (visited_subnets_.insert(make_subnet_key(next_sub)).second && !single_subnet_only_) {
+                                        //Добавляем его новую локальные подсеть в очередь BFS
                                         subnet_queue.push_back(next_sub);
                                     }
                                 }
@@ -519,7 +573,10 @@ namespace net_discovery {
 // ФАЗА 2: Атомарный прогрев (ARP-маяк) и снятие FDB по L2-доменам
 // ====================================================================
 
-            //Делаем задержку зачем-то
+            // Этап 2.1: Пауза стабилизации (6 сек) между Фазами 1 и 2 для закрытия всех VTY-сессий после чтения конфигов
+
+            // Выдерживаем паузу 6 сек между Фазой 1 и Фазой 2, чтобы коммутаторы с ограниченным числом сессий
+            // (например, TFortis с 1 слотом) успели освободить VTY-линии после выгрузки конфигов
             asio::steady_timer settle_timer(executor_);
             settle_timer.expires_after(std::chrono::milliseconds(6000));
             boost::system::error_code settle_ec;
@@ -528,6 +585,8 @@ namespace net_discovery {
             //Получаем текущую отметку времени
             const int64_t now_ts = std::chrono::duration_cast<std::chrono::seconds>(
                     std::chrono::system_clock::now().time_since_epoch()).count();
+
+            // Этап 2.2: Формирование задач для всех свитчей L2-домена (прогрев ARP через ping маяка + чтение MAC-таблицы) и параллельный запуск пулов
 
             //Для каждого замкнутого домена
             for (const auto& domain : ready_domains) {
@@ -600,58 +659,96 @@ namespace net_discovery {
                                        std::make_move_iterator(tel_fdb.begin()), std::make_move_iterator(tel_fdb.end()));
                 }
 
+                // Этап 2.3: До 2 повторных попыток опроса (через паузу 6 сек) для узлов, не ответивших с первого раза
+
                 //Повторный опрос, если fdb не собрана. Логика: отслеживает IP с ошибками, ждет 2 секунды, повторно опрашивает их через SSH/Telnet и обновляет fdb_results
                 std::unordered_set<std::string> failed_ips;
                 for (const auto& r : fdb_results) {
                     if (!r.success) failed_ips.insert(r.ip);
                 }
 
-                for (int attempt = 1; attempt <= 2; ++attempt)
+                if (!failed_ips.empty())
                 {
-                    if (failed_ips.empty()) break;
-
-                    if (!failed_ips.empty())
+                    for (int attempt = 1; attempt <= 2; ++attempt)
                     {
-                        std::cout << "  [Фаза 2] Повторный опрос " << failed_ips.size() << " неответивших узлов...\n";
+                        if (failed_ips.empty()) break;
+
+                        std::cout << "  [Фаза 2] Повторный опрос " << failed_ips.size()
+                                  << " неответивших узлов...\n";
+
+                        // Выдерживаем паузу 6 сек между Фазой 1 и Фазой 2, чтобы коммутаторы с ограниченным числом сессий
+                        // (например, TFortis с 1 слотом) успели освободить VTY-линии после выгрузки конфигов
                         asio::steady_timer retry_pause(executor_);
                         retry_pause.expires_after(std::chrono::seconds(6));
                         boost::system::error_code pause_ec;
                         co_await retry_pause.async_wait(asio::redirect_error(asio::use_awaitable, pause_ec));
 
+                        // Формируем параллельные задачи для SSH и Telnet пулов
                         std::vector<DeviceTask> retry_ssh, retry_telnet;
-                        for (const auto &t: fdb_ssh_tasks) if (failed_ips.contains(t.ip)) retry_ssh.push_back(t);
-                        for (const auto &t: fdb_telnet_tasks) if (failed_ips.contains(t.ip)) retry_telnet.push_back(t);
 
+                        //Добавляем из ранее прошедших (по ошибке) в новый контейнер по протоколам
+                        for (const auto &t: fdb_ssh_tasks)
+                        {
+                            if (failed_ips.contains(t.ip)) retry_ssh.push_back(t);
+                        }
+                        for (const auto &t: fdb_telnet_tasks)
+                        {
+                            if (failed_ips.contains(t.ip)) retry_telnet.push_back(t);
+                        }
+
+                        //Результат опроса устройств
                         std::vector<DeviceResult> retry_results;
+
+                        //Если задача не пуста (для этого протокола есть коммутаторы)
                         if (!retry_ssh.empty())
                         {
+                            //Опрашиваем коммутаторы по протоколу SSH параллельно
                             auto r_ssh = co_await ssh_pool_->execute_parallel_commands(retry_ssh,
                                                                                        config_.phase2_timeout,
                                                                                        config_.worker_concurrency);
+                            //Добавляем в результат опроса устройства
                             retry_results.insert(retry_results.end(), std::make_move_iterator(r_ssh.begin()),
                                                  std::make_move_iterator(r_ssh.end()));
                         }
+                        //Если задача не пуста (для этого протокола есть коммутаторы)
                         if (!retry_telnet.empty())
                         {
+                            //Опрашиваем коммутаторы по протоколу Telnet параллельно
                             auto r_tel = co_await telnet_pool_->execute_parallel_commands(retry_telnet,
                                                                                           config_.phase2_timeout,
                                                                                           config_.worker_concurrency);
+                            //Добавляем в результат опроса устройства
                             retry_results.insert(retry_results.end(), std::make_move_iterator(r_tel.begin()),
                                                  std::make_move_iterator(r_tel.end()));
                         }
-                        for (auto& rr : retry_results)
+
+                        //Для каждого результата
+                        for (auto &rr: retry_results)
                         {
+                            //если всё-таки устройство опрошено успешно
                             if (rr.success)
                             {
+                                // Удаляем успешно ответивший IP
                                 failed_ips.erase(rr.ip); // Удаляем успешно ответивший IP
-                                // Обновление результатов в fdb_results...
+                                // Обновление результатов в fdb_results
+                                //Для каждого устройства из основного контейнера результатов
+                                for (auto &old_r: fdb_results)
+                                {
+                                    //Если адреса устройств соврадают
+                                    if (old_r.ip == rr.ip)
+                                    {
+                                        //Записать результат в основной контейнер
+                                        old_r = std::move(rr);
+                                        break;
+                                    }
+                                }
                             }
                         }
-                    }
 
-                    //break;
+                    }
                 }
 
+                // Этап 2.4: Контроль целостности снимка домена (100% ответивших узлов) и фильтрация FDB по белому списку MAC-адресов концентраторов
 
                 // Контроль целостности (Сценарий 2: проверка, что все ожидаемые узлы ответили)
                 size_t success_count = 0;
@@ -662,9 +759,6 @@ namespace net_discovery {
                     if (r.success) {
                         ++success_count;
                     } else {
-
-
-
                         std::cout << "  [!] Обрыв при снятии FDB на узле " << r.ip << ": " << r.error_message << "\n";
                     }
                 }
