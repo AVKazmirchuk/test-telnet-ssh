@@ -1,302 +1,276 @@
-//Работа по SNMP, v.3
-#if 0
-#include <iostream>
-#include <vector>
-#include <string>
-#include <mutex>
-#include <boost/asio.hpp>
-#include <boost/asio/post.hpp>
-#include <boost/asio/thread_pool.hpp>
+=== СТАРТ РАЗВЕДКИ ТОПОЛОГИИ ЗАВОДА ===
+Стартовая подсеть: 10.178.18.0 / маска 255.255.254.0 (Manual Start Subnet)
+[TcpScanner] Подсеть 10.178.18.0: живых хостов = 218, маяк = 10.178.19.254
+  [Фаза 1] Раунд [eltex-mes]: SSH=1, Telnet=0
+  [Фаза 1] Раунд [eltex-mes]: SSH=162, Telnet=0
+  [Фаза 1] 10.178.18.56:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7335940)
+  [Фаза 1] 10.178.18.87:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7112300)
+  [Фаза 1] 10.178.18.200:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7b266c0)
+  [Фаза 1] 10.178.18.127:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7667880)
+  [Фаза 1] 10.178.18.41:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75e2f00)
+  [Фаза 1] 10.178.18.212:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b72fa5c0)
+  [Фаза 1] 10.178.18.191:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7100300)
+  [Фаза 1] 10.178.18.145:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7073a40)
+  [Фаза 1] 10.178.18.122:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7072e80)
+  [Фаза 1] 10.178.18.23:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e38b00)
+  [Фаза 1] 10.178.18.130:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7070800)
+  [Фаза 1] 10.178.18.14:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e2f480)
+  [Фаза 1] 10.178.18.10:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8df80)
+  [Фаза 1] 10.178.18.11:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e31c80)
+  [Фаза 1] 10.178.18.2:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e074e840)
+  [Фаза 1] 10.178.18.30:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e91e00)
+  [Фаза 1] 10.178.18.110:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75e7b80)
+  [Фаза 1] 10.178.18.43:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75e39c0)
+  [Фаза 1] 10.178.18.7:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e3b580)
+  [Фаза 1] 10.178.18.3:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7311740)
+  [Фаза 1] 10.178.18.31:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7075180)
+  [Фаза 1] 10.178.18.9:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8d640)
+  [Фаза 1] 10.178.18.4:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e42480)
+  [Фаза 1] 10.178.18.94:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7652f80)
+  [Фаза 1] 10.178.18.18:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e838c0)
+  [Фаза 1] 10.178.18.29:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e2c280)
+  [Фаза 1] 10.178.18.28:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e36d80)
+  [Фаза 1] 10.178.18.97:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e073c700)
+  [Фаза 1] 10.178.18.16:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8e040)
+  [Фаза 1] 10.178.18.103:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765f480)
+  [Фаза 1] 10.178.18.182:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765eac0)
+  [Фаза 1] 10.178.18.25:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e41a40)
+  [Фаза 1] 10.178.18.199:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e0750880)
+  [Фаза 1] 10.178.18.121:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7666f80)
+  [Фаза 1] 10.178.18.47:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7065a00)
+  [Фаза 1] 10.178.18.51:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b730bc00)
+  [Фаза 1] 10.178.18.13:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e32140)
+  [Фаза 1] 10.178.18.42:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668d00)
+  [Фаза 1] 10.178.18.102:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668f80)
+  [Фаза 1] 10.178.18.32:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668880)
+  [Фаза 1] 10.178.18.84:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7801390)
+  [Фаза 1] 10.178.18.21:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e89400)
+  [Фаза 1] 10.178.18.8:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e2da00)
+  [Фаза 1] 10.178.18.15:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e89100)
+  [Фаза 1] 10.178.18.187:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7663d80)
+  [Фаза 1] 10.178.18.65:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b730cb00)
+  [Фаза 1] 10.178.18.90:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75e3040)
+  [Фаза 1] 10.178.18.176:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7667780)
+  [Фаза 1] 10.178.18.52:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b730be00)
+  [Фаза 1] 10.178.18.108:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668900)
+  [Фаза 1] 10.178.18.20:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e89880)
+  [Фаза 1] 10.178.18.22:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e92b00)
+  [Фаза 1] 10.178.18.88:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7311280)
+  [Фаза 1] 10.178.18.64:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765df80)
+  [Фаза 1] 10.178.18.203:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7b2e080)
+  [Фаза 1] 10.178.18.123:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7114100)
+  [Фаза 1] 10.178.18.35:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e069cf80)
+  [Фаза 1] 10.178.18.208:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7b2e400)
+  [Фаза 1] 10.178.18.66:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b730c4c0)
+  [Фаза 1] 10.178.18.24:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e38d40)
+  [Фаза 1] 10.178.18.19:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e069db00)
+  [Фаза 1] 10.178.18.115:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7667100)
+  [Фаза 1] 10.178.18.68:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7311f40)
+  [Фаза 1] 10.178.18.58:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e04c6d40)
+  [Фаза 1] 10.178.18.34:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e91880)
+  [Фаза 1] 10.178.18.113:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668c00)
+  [Фаза 1] 10.178.18.78:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b70f3b80)
+  [Фаза 1] 10.178.18.107:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b70635c0)
+  [Фаза 1] 10.178.18.100:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668840)
+  [Фаза 1] 10.178.18.70:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7114580)
+  [Фаза 1] 10.178.18.125:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7070840)
+  [Фаза 1] 10.178.18.79:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7800db0)
+  [Фаза 1] 10.178.18.105:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765f580)
+  [Фаза 1] 10.178.18.92:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7653800)
+  [Фаза 1] 10.178.18.27:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e31780)
+  [Фаза 1] 10.178.18.104:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7661a40)
+  [Фаза 1] 10.178.18.96:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7661cc0)
+  [Фаза 1] 10.178.18.98:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7112500)
+  [Фаза 1] 10.178.18.73:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e86a40)
+  [Фаза 1] 10.178.18.209:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765f900)
+  [Фаза 1] 10.178.18.76:22 -> OK [eltex-mes] (mes, BaseMAC: 0xe45ad4825b30)
+  [Фаза 1] 10.178.18.86:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e0668100)
+  [Фаза 1] 10.178.18.69:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e073b9c0)
+  [Фаза 1] 10.178.18.101:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7660f80)
+  [Фаза 1] 10.178.18.112:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7666240)
+  [Фаза 1] 10.178.18.5:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8e180)
+  [Фаза 1] 10.178.18.89:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7063f00)
+  [Фаза 1] 10.178.18.117:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b730b380)
+  [Фаза 1] 10.178.18.63:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7666840)
+  [Фаза 1] 10.178.18.180:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7664240)
+  [Фаза 1] 10.178.18.202:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e29a0980)
+  [Фаза 1] 10.178.18.119:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7654400)
+  [Фаза 1] 10.178.18.124:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75e3b00)
+  [Фаза 1] 10.178.18.45:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7073ac0)
+  [Фаза 1] 10.178.18.126:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7666340)
+  [Фаза 1] 10.178.18.44:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7b2c940)
+  [Фаза 1] 10.178.18.17:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e0670600)
+  [Фаза 1] 10.178.18.26:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e3dcc0)
+  [Фаза 1] 10.178.18.118:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e89380)
+  [Фаза 1] 10.178.18.120:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8d740)
+  [Фаза 1] 10.178.18.77:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7107d80)
+  [Фаза 1] 10.178.18.91:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b70707c0)
+  [Фаза 1] 10.178.18.167:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b76677c0)
+  [Фаза 1] 10.178.18.106:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765f500)
+  [Фаза 1] 10.178.18.162:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7107840)
+  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=62
+    [DEBUG tfortis] 10.178.18.196:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG tfortis] 10.178.18.217:23 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.218:23 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.216:23 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.194:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG tfortis] 10.178.18.161:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG tfortis] 10.178.18.193:23 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.184:23 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.181:23 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.173:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.171:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.170:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.164:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.155:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.143:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.144:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.160:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG tfortis] 10.178.18.142:23 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.183:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.60:23 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.62:23 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.54:23 -> Auth/CLI failed. Tail: [
+TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.39:23 -> Auth/CLI failed. Tail: [
+TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.137:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.148:23 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.71:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.46:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.37:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.215:23 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.159:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG tfortis] 10.178.18.61:23 -> Auth/CLI failed. Tail: [
+TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.213:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.189:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.38:23 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.190:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.197:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG tfortis] 10.178.18.109:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.85:23 -> Auth/CLI failed. Tail: [
+Password:***************]
+    [DEBUG tfortis] 10.178.18.33:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.55:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.50:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.195:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG tfortis] 10.178.18.172:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.80:23 -> Auth/CLI failed. Tail: [
+Password:***************]
+    [DEBUG tfortis] 10.178.18.111:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.81:23 -> Auth/CLI failed. Tail: [
+Password:***************]
+    [DEBUG tfortis] 10.178.18.82:23 -> Auth/CLI failed. Tail: [
+Password:***************]
+    [DEBUG tfortis] 10.178.18.59:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.132:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.192:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.95:23 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+    [DEBUG tfortis] 10.178.18.133:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.93:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.165:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.114:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.99:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.74:23 -> Auth/CLI failed. Tail: [
+Password:***************]
+    [DEBUG tfortis] 10.178.18.116:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG tfortis] 10.178.18.48:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.128:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [snr]: SSH=57, Telnet=0
+  [Фаза 1] 10.178.18.75:22 -> OK [snr] (snr, BaseMAC: 0xf8f082da2c0f)
+  [Фаза 1] 10.178.18.74:22 -> OK [snr] (snr, BaseMAC: 0xf8f082da08a5)
+  [Фаза 1] 10.178.18.80:22 -> OK [snr] (snr, BaseMAC: 0xf8f082daf919)
+  [Фаза 1] 10.178.18.85:22 -> OK [snr] (snr, BaseMAC: 0xf8f082dafacf)
+  [Фаза 1] 10.178.18.82:22 -> OK [snr] (snr, BaseMAC: 0xf8f082daf74f)
+  [Фаза 1] 10.178.18.81:22 -> OK [snr] (snr, BaseMAC: 0xf8f082daf5a9)
+  [Фаза 1] Раунд [eltex-esr]: SSH=51, Telnet=0
+  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=57
+    [DEBUG cisco] 10.178.18.217:23 -> Skipped TFortis for non-TFortis profile
+    [DEBUG cisco] 10.178.18.218:23 -> Skipped TFortis for non-TFortis profile
+    [DEBUG cisco] 10.178.18.216:23 -> Skipped TFortis for non-TFortis profile
+    [DEBUG cisco] 10.178.18.193:23 -> Skipped TFortis for non-TFortis profile
+    [DEBUG cisco] 10.178.18.184:23 -> Skipped TFortis for non-TFortis profile
+    [DEBUG cisco] 10.178.18.181:23 -> Skipped TFortis for non-TFortis profile
+    [DEBUG cisco] 10.178.18.196:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG cisco] 10.178.18.194:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG cisco] 10.178.18.161:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG cisco] 10.178.18.173:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.171:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.170:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.164:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.155:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.183:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.142:23 -> Skipped TFortis for non-TFortis profile
+    [DEBUG cisco] 10.178.18.143:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.144:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.160:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG cisco] 10.178.18.60:23 -> Auth/CLI failed. Tail: [
+cdtn0a0h]
+    [DEBUG cisco] 10.178.18.62:23 -> Auth/CLI failed. Tail: [
+cdtn0a0h]
+    [DEBUG cisco] 10.178.18.137:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.54:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.71:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.46:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.148:23 -> Auth/CLI failed. Tail: [
+cdtn0a0h]
+    [DEBUG cisco] 10.178.18.39:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.215:23 -> Skipped TFortis for non-TFortis profile
+    [DEBUG cisco] 10.178.18.37:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.213:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.159:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG cisco] 10.178.18.189:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.190:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.109:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.38:23 -> Telnet connect timed out
+    [DEBUG cisco] 10.178.18.197:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG cisco] 10.178.18.33:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.55:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.50:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.172:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.195:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG cisco] 10.178.18.111:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.59:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.132:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.192:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.95:23 -> Skipped TFortis for non-TFortis profile
+    [DEBUG cisco] 10.178.18.133:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.93:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.165:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.114:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.116:23 -> Auth/CLI failed. Tail: [
+Password: ]
+    [DEBUG cisco] 10.178.18.99:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.48:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.128:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [cisco-2]: SSH=0, Telnet=57
+ [WebReboot] 10.178.18.216 -> OK
+ [WebReboot] 10.178.18.217 -> OK
+ [WebReboot] 10.178.18.218 -> OK
+ [WebReboot] Ждём 45 сек загрузки (3 шт.)...
+ [DEBUG Reboot] 10.178.18.217 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+ [DEBUG Reboot] 10.178.18.218 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+ [DEBUG Reboot] 10.178.18.216 -> Auth/CLI failed. Tail: [TFORTIScdtn0a0h]
+[Фаза 2] L2-домен 10.178.18.0: ответило 111/111 устройств.
+  -> Найдено валидных FDB-записей между коммутаторами: 202
 
-#include "snmp_pp/snmp_pp.h"
-
-#ifdef SNMP_PP_NAMESPACE
-using namespace Snmp_pp;
-#endif
-
-#include "snmp_pp/snmp_pp.h"
-#include <iostream>
-#include <mutex>
-
-class SnmpSubsystemManager {
-public:
-    // Конструктор автоматически инициализирует сокеты
-    SnmpSubsystemManager() {
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (ref_count_ == 0) {
-#ifdef _WIN32
-            std::cout << "[Система] Локальный запуск UDP-подсистемы WinSock...\n";
-#endif
-            Snmp_pp::Snmp::socket_startup(); // Вызов Си-библиотеки [1]
-        }
-        ++ref_count_;
-    }
-
-    // Деструктор автоматически очищает ресурсы, когда объект выходит из видимости
-    ~SnmpSubsystemManager() {
-        std::lock_guard<std::mutex> lock(mutex_);
-        --ref_count_;
-        if (ref_count_ == 0) {
-#ifdef _WIN32
-            std::cout << "[Система] Локальное освобождение ресурсов UDP-подсистемы...\n";
-#endif
-            Snmp_pp::Snmp::socket_cleanup(); // Вызов Си-библиотеки [1]
-        }
-    }
-
-    // Запрещаем копирование, чтобы случайно не сломать счетчик ссылок
-    SnmpSubsystemManager(const SnmpSubsystemManager&) = delete;
-    SnmpSubsystemManager& operator=(const SnmpSubsystemManager&) = delete;
-
-private:
-    static inline int ref_count_ = 0;
-    static inline std::mutex mutex_;
-};
-
-namespace asio = boost::asio;
-
-// Глобальный или статический пул потоков для блокирующих вызовов Си-библиотек
-// Глобальная точка доступа к изолированному пулу потоков операционной системы
-inline asio::thread_pool& get_blocking_thread_pool() {
-    static asio::thread_pool pool(4); // Выделяем ровно 4 физических потока для тяжелого Си-кода
-    return pool;
-
-}
-
-// Полностью асинхронная, стабильная обертка для SNMP GET (Boost 1.87)
-// Потокобезопасный асинхронный адаптер для одиночных GET-запросов
-asio::awaitable<int> async_snmp_get(Snmp& snmp, Pdu& pdu, SnmpTarget& target) {
-
-    // Лямбда-инициализатор, которую Asio вызовет внутри async_initiate
-    auto initiate_get = [&snmp, &pdu, &target](auto&& handler) {
-
-        // Отправляем задачу в наш честный пул потоков
-        // Делегируем блокирующую задачу в физический поток пула
-        asio::post(get_blocking_thread_pool(),
-                   [&snmp, &pdu, &target, handler = std::forward<decltype(handler)>(handler)]() mutable {
-
-                       // 1. Выполняем тяжелый блокирующий сетевой запрос в фоне
-                       int status = snmp.get(pdu, target);// Вызов snmp++ (блокирует текущий фоновый поток)
-
-                       // 2. Возвращаем результат в io_context.
-                       // Это действие автоматически разбудит спящую корутину.
-                       std::move(handler)(status);// Безопасный возврат результата в io_context
-                   }
-        );
-    };
-
-    // Магия C++20: Корутина мягко засыпает и просыпается ТОЛЬКО по факту вызова handler(status)
-    // Замораживаем корутину без таймеров; пробуждение произойдет строго по вызову handler(status)
-    co_return co_await asio::async_initiate<const asio::use_awaitable_t<>&, void(int)>(
-            initiate_get, asio::use_awaitable
-    );
-}
-
-// Асинхронная обертка над snmp.get_bulk
-// Потокобезопасный асинхронный адаптер для пакетных GET-BULK запросов (выкачивание таблиц)
-asio::awaitable<int> async_snmp_get_bulk(Snmp& snmp, Pdu& pdu, SnmpTarget& target,
-                                         int non_repeaters, int max_repetitions) {
-    auto initiate_bulk = [&snmp, &pdu, &target, non_repeaters, max_repetitions](auto&& handler) {
-        asio::post(get_blocking_thread_pool(),
-                   [&snmp, &pdu, &target, non_repeaters, max_repetitions, handler = std::forward<decltype(handler)>(handler)]() mutable {
-
-                       // Вызываем bulk-запрос. Он «выстреливает» вперед от заданных OID-ов
-                       int status = snmp.get_bulk(pdu, target, non_repeaters, max_repetitions);// Вызов snmp++
-
-                       std::move(handler)(status);
-                   }
-        );
-    };
-
-    co_return co_await asio::async_initiate<const asio::use_awaitable_t<>&, void(int)>(
-            initiate_bulk, asio::use_awaitable
-    );
-}
-
-// Корутина сбора данных (логика осталась чистой и красивой)
-asio::awaitable<void> snmp_collection_logic(std::string ip_address) {
-    // Гарантируем, что пока работает эта корутина, подсистема SNMP инициализирована!
-    // Как только корутина завершится (или упадет по исключению), деструктор локального объекта
-    // сам безопасно вызовет socket_cleanup(), если это был последний активный сборщик.
-    SnmpSubsystemManager snmp_lifetime_guard;
-
-    std::cout << "[SNMP] Инициализация сессии для " << ip_address << "...\n";
-
-    // 1. Создаем локальную SNMP сессию (0 — ОС сама выделит свободный UDP-порт)
-    int status = 0;
-    Snmp snmp(status, 0, false);
-    if (status != SNMP_CLASS_SUCCESS) {
-        std::cerr << "[Ошибка] Не удалось запустить SNMP сессию: " << status << "\n";
-        co_return;
-    }
-
-    // 2. Валидируем и настраиваем параметры подключения к коммутатору (Target)
-    IpAddress ip_target(ip_address.c_str());
-    if (!ip_target.valid()) {
-        std::cerr << "[Ошибка] Неверный IP адрес устройства.\n";
-        co_return;
-    }
-
-    CTarget target(ip_target);
-    target.set_version(version1);// Используем v1 (базовый вариант для тестов)
-    target.set_readcommunity("public");// SNMP-пароль (community string)execur
-    target.set_timeout(200);// Аппаратный таймаут: 2 секунды (200 * 10 мс)
-    target.set_retry(1);// 1 повторная попытка при потере UDP-пакета
-
-    if (!target.valid()) {
-        std::cerr << "[Ошибка] Конфигурация Target невалидна.\n";
-        co_return;
-    }
-
-    // 3. СБОР ОДИНОЧНЫХ МЕТРИК: Формируем PDU-конверт и наполняем его интересующими OID
-    Pdu request_pdu;
-    request_pdu += Vb("1.3.6.1.2.1.1.1.0"); // sysDescr
-    request_pdu += Vb("1.3.6.1.2.1.1.3.0"); // sysUpTime
-    request_pdu += Vb("1.3.6.1.2.1.1.5.0"); // sysName
-
-    std::cout << "[SNMP] Отправка асинхронного GET-запроса через Thread Pool...\n";
-
-    // Вызываем обновленную обертку. Поток io_context теперь РЕАЛЬНО свободен!
-    // Асинхронно отправляем пакет. Корутина засыпает, io_context обрабатывает другие задачи
-    int result_status = co_await async_snmp_get(snmp, request_pdu, target);
-
-    if (result_status == SNMP_CLASS_SUCCESS) {
-        std::cout << "[Успех] Данные от оборудования (" << ip_address << ") успешно получены:\n\n";
-
-        // Парсим полученный контейнер PDU
-        int vb_count = request_pdu.get_vb_count();
-        Vb current_vb;
-
-        for (int i = 0; i < vb_count; ++i) {
-            request_pdu.get_vb(current_vb, i);
-            std::cout << "  " << current_vb.get_printable_oid()
-                      << " -> " << current_vb.get_printable_value() << "\n";
-        }
-    } else {
-        std::cerr << "[Ошибка сбора] SNMP запрос завершился со статусом: " << result_status
-                  << " (" << snmp.error_msg(result_status) << ")\n";
-    }
-
-    // 4. СБОР ТАБЛИЧНЫХ ДАННЫХ: Обход поддерева (Subtree Walk) на примере таблицы MAC-адресов
-    // Базовый OID колонки портов в таблице MAC-адресов
-    Oid base_oid("1.3.6.1.2.1.17.7.1.2.2");// Базовый OID колонки портов в FDB-таблице
-    Oid current_oid = base_oid;
-    bool has_more = true;
-
-    while (has_more) {
-        Pdu pdu;
-        pdu += Vb(current_oid);// Загружаем в PDU стартовую точку для следующего шага
-
-        // Выкачиваем по 20 строк за один сетевой запрос
-        int status = co_await async_snmp_get_bulk(snmp, pdu, target, 0, 20); // качаем по 20 строк
-        if (status != SNMP_CLASS_SUCCESS) break;
-
-        int vb_count = pdu.get_vb_count();
-        if (vb_count == 0) break;
-
-        for (int i = 0; i < vb_count; ++i) {
-            Vb vb;
-            pdu.get_vb(vb, i);
-            Oid res_oid;
-            vb.get_oid(res_oid);
-
-            // Проверяем, что полученный OID все еще принадлежит нашей таблице MAC-адресов
-            // Проверяем, что мы всё еще внутри колонки dot1qTpFdbPort
-            if (base_oid.nCompare(base_oid.len(), res_oid) == 0) {
-
-                // 1. Получаем номер порта (он лежит в значении Vb)
-                long port_number = 0;
-                vb.get_value(port_number);// Достаем номер порта из значения
-
-                // 2. А где же сам MAC-адрес? В SNMP индекс строки пристыковывается к OID!
-                // Для FDB таблицы индекс — это последние 6 числовых под-идентификаторов (sub-ids) OID'а.
-                // Пример res_oid: 1.3.6.1.2.1.17.7.1.2.2.1.2.0.26.114.243.5.12
-                // Где последние 6 чисел: 0, 26, 114, 243, 5, 12 — это десятичные байты MAC-адреса!
-
-                // Извлекаем MAC-адрес (он зашит в виде последних 6 числовых индексов самого OID)
-                if (res_oid.len() >= 6) {
-                    int len = res_oid.len();
-
-                    // Печатаем красиво в HEX-формате, вытаскивая индекс из самого OID
-                    printf("MAC: %02X:%02X:%02X:%02X:%02X:%02X -> на Порту: %ld\n",
-                           res_oid[len - 6], res_oid[len - 5], res_oid[len - 4],
-                           res_oid[len - 3], res_oid[len - 2], res_oid[len - 1],
-                           port_number);
-                }
-
-                current_oid = res_oid;// Сдвигаем курсор вперед для следующей итерации цикла while
-            } else {
-                has_more = false;// Коммутатор начал отдавать данные из другой ветки MIB — таблица кончилась
-                break;
-            }
-        }
-    }
-}
-
-int main() {
-
-#ifdef _WIN32
-    // Устанавливаем кодировку UTF-8 (код 65001) для вывода текста на экран консоли.
-    // Это устраняет кракозябры при чтении русских букв, приходящих от сервера.
-    SetConsoleOutputCP(65001);
-
-    // Устанавливаем кодировку UTF-8 (код 65001) для ввода текста с клавиатуры.
-    // Это гарантирует, что вводимые нами символы кодируются так же, как их ожидает сервер.
-    SetConsoleCP(65001);
-
-    // Получаем низкоуровневый дескриптор (хэндл) стандартного вывода текущей консоли.
-    // Этот хэндл нужен операционной системе, чтобы изменить внутренние настройки экрана.
-    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
-    // Проверяем, что хэндл консоли успешно получен и система не вернула ошибку.
-    if (hOut != INVALID_HANDLE_VALUE) {
-        // Создаем переменную для хранения текущего флага-маски режимов консоли.
-        DWORD dwMode = 0;
-        // Запрашиваем у Windows текущие настройки консоли и записываем их в dwMode.
-        // Если функция вернула true (успех), значит, мы можем их модифицировать.
-        if (GetConsoleMode(hOut, &dwMode)) {
-            // Включаем аппаратную обработку виртуального терминала + обработку вывода
-            // Включаем обработку ANSI-последовательностей (Esc-кодов).
-            // Благодаря этому консоль Windows аппаратно понимает команды сервера
-            // о цвете текста, очистке экрана и перемещении курсора (история команд).
-            dwMode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
-            // Включаем обработку служебных управляющих символов вывода.
-            // Этот флаг заставляет Windows корректно интерпретировать такие символы,
-            // как Backspace (удаление), перевод строки (\n) и возврат каретки (\r).
-            dwMode |= ENABLE_PROCESSED_OUTPUT;
-            // Записываем обновленную маску режимов обратно в настройки ОС Windows.
-            // С этого момента консоль начинает работать в режиме умного терминала.
-            SetConsoleMode(hOut, dwMode);
-        }
-        else {
-            std::cerr << "[Внимание Windows] Не удалось прочитать режимы консоли. Возможно искажение текста.\n";
-        }
-    }
-    else {
-        // ОБРАБОТКА ОШИБКИ: Сигнализируем, что стандартный вывод недоступен
-        std::cerr << "[Внимание Windows] Стандартный вывод консоли недоступен (INVALID_HANDLE_VALUE).\n"
-                  << "Программа запущена в фоне или вывод перенаправлен в файл.\n";
-    }
-
-#endif
-
-    // 1. Инициализируем системную UDP подсистему сокетов библиотеки
-    //Snmp::socket_startup();
-
-    try {
-        asio::io_context io_context;
-        std::string target_ip = "10.178.18.11"; // IP-адрес вашего TFortis для теста
-
-        // Регистрируем корутину SNMP-сбора в планировщике Asio
-        asio::co_spawn(io_context, snmp_collection_logic(target_ip), asio::detached);
-
-        // Запускаем асинхронный движок
-        io_context.run();
-
-    } catch (const std::exception& e) {
-        std::cerr << "Критическое исключение: " << e.what() << "\n";
-    }
-
-    // 2. Корректно освобождаем ресурсы UDP подсистемы перед выходом
-    //Snmp::socket_cleanup();
-    return 0;
-}
+=== РАЗВЕДКА ЗАВЕРШЕНА ЗА 542 СЕК. ===
