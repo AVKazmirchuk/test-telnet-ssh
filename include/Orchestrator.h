@@ -569,11 +569,16 @@ namespace net_discovery {
 */
                 // Этап 1.5: Поиск зависших TFortis (порт 23 открыт, порт 22 закрыт), перезагрузка через Web (HTTP Digest)
                 // и повторный опрос по Telnet (см. полную логику обработки stuck_ips, таймера на 45 сек и парсинга в исходных файлах интеграции)
+                //Восстановление зависших коммутаторов TFortis через перезагрузку по web-интерфейсу и повторный опрос по Telnet
                 if (config_.max_tfortis_reboots > 0) {
+
+                    // Ищем профиль учётных данных TFortis для авторизации в web-интерфейсе и последующего опроса по Telnet
                     const CredentialProfile* tf_prof = nullptr;
                     for (const auto& p : ordered_profiles) {
                         if (p.profile_name == "tfortis") { tf_prof = &p; break; }
                     }
+
+                    // Отбираем неопознанные хосты с открытым только портом 23 (Telnet) и закрытым 22 (признак зависшего TFortis), не превышая лимит перезагрузок
                     std::vector<std::string> stuck_ips;
                     for (const auto& host : scan_res.alive_hosts) {
                         if (discovered_devices_.count(host.ip)) continue;
@@ -586,19 +591,25 @@ namespace net_discovery {
                     if (tf_prof && !stuck_ips.empty()) {
                         std::vector<std::string> rebooted;
                         for (const auto& ip : stuck_ips) {
+
+                            // Отправляем HTTP Digest-запрос на перезагрузку каждого зависшего устройства и запоминаем успешно перезагруженные
                             bool ok = co_await TFortisWebClient::reboot_single(executor_, ip, tf_prof->username, tf_prof->password);
                             std::cout << " [WebReboot] " << ip << " -> " << (ok ? "OK" : "FAIL") << "\n";
                             if (ok) rebooted.push_back(ip);
                         }
-                        if (!rebooted.empty()) {
+                        if (!rebooted.empty())
+                        {
                             std::cout << " [WebReboot] Ждём 45 сек загрузки (" << rebooted.size() << " шт.)...\n";
+
+                            // Выдерживаем паузу 65 сек на аппаратную перезагрузку и инициализацию Telnet-демона коммутаторов
                             asio::steady_timer boot_timer(executor_);
                             boot_timer.expires_after(std::chrono::seconds(65));
                             boost::system::error_code boot_ec;
                             co_await boot_timer.async_wait(asio::redirect_error(asio::use_awaitable, boot_ec));
 
                             std::vector<DeviceTask> retry_tasks;
-                            for (const auto& ip : rebooted) {
+                            for (const auto &ip: rebooted)
+                            {
                                 DeviceTask t;
                                 t.ip = ip;
                                 t.port = 23;
@@ -608,31 +619,42 @@ namespace net_discovery {
                                 t.error_markers = tf_prof->error_markers;
                                 retry_tasks.push_back(std::move(t));
                             }
+
+                            // Формируем задачи повторного опроса по Telnet для перезагруженных устройств и запускаем параллельный пул
                             auto retry_res = co_await telnet_pool_->execute_parallel_commands(
                                     retry_tasks, config_.phase1_timeout, config_.worker_concurrency);
 
-                            for (const auto& res : retry_res) {
-                                if (!res.success || res.raw_output.empty()) {
-                                    std::cout << " [DEBUG Reboot] " << res.ip << " -> " << res.error_message << "\n";
+                            // Сохраняем восстановленный коммутатор в белый список MAC, L2-домен и общий кэш разведанных устройств
+                            for (const auto &res: retry_res)
+                            {
+                                // 1. Проверяем, что Telnet-сессия после перезагрузки прошла успешно и вернула непустой вывод
+                                if (!res.success || res.raw_output.empty())
+                                {
+                                    std::cout << "  [DEBUG Reboot] " << res.ip << " -> " << res.error_message << "\n";
                                     continue;
-                                }
-                                else {
-                                    std::cout << " [DEBUG Reboot ParseFail] " << res.ip << " raw_len=" << res.raw_output.size() << "\n";
                                 }
 
                                 if (discovered_devices_.contains(res.ip)) continue;
-                                if (auto parsed_opt = parser_->parse_config_output(res.ip, res.raw_output)) {
-                                    ParsedDeviceConfig& cfg = *parsed_opt;
+
+                                // 2. Пытаемся разобрать конфигурацию; ParseFail выводим только если парсер действительно не распознал вывод
+                                if (auto parsed_opt = parser_->parse_config_output(res.ip, res.raw_output))
+                                {
+                                    ParsedDeviceConfig &cfg = *parsed_opt;
                                     cfg.use_ssh = false;
                                     cfg.access_port = 23;
                                     cfg.matched_profile = *tf_prof;
                                     if (cfg.base_mac != 0) concentrator_white_macs_.insert(cfg.base_mac);
                                     domain_batch.switch_ips.push_back(cfg.ip);
                                     discovered_devices_[cfg.ip] = cfg;
-                                    std::cout << " [Фаза 1 после Reboot] " << res.ip << ":23 -> OK (BaseMAC: 0x"
+                                    std::cout << "  [Фаза 1 после Reboot] " << res.ip << ":23 -> OK (BaseMAC: 0x"
                                               << std::hex << cfg.base_mac << std::dec << ")\n";
+                                } else
+                                {
+                                    std::cout << "  [DEBUG Reboot ParseFail] " << res.ip << " raw_len="
+                                              << res.raw_output.size() << "\n";
                                 }
                             }
+
 
                         }
                     }

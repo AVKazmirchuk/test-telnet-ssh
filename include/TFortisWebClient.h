@@ -19,8 +19,12 @@ namespace net_discovery {
     using asio::ip::tcp;
     using namespace asio::experimental::awaitable_operators;
 
+    // Лёгкий асинхронный HTTP-клиент на Boost.Asio для принудительной перезагрузки коммутаторов TFortis через web-интерфейс
+    // при зависании Telnet-демона (поддерживает HTTP Digest Authentication по RFC 2617)
     class TFortisWebClient {
     private:
+
+        // Извлекает значение параметра (realm, nonce, qop, opaque) из заголовка WWW-Authenticate (поддерживает значения в кавычках и без)
         static std::string parse_param(const std::string& hdr, const std::string& key) {
             std::string token = key + "=";
             size_t pos = hdr.find(token);
@@ -34,6 +38,8 @@ namespace net_discovery {
             return hdr.substr(pos, (end == std::string::npos) ? std::string::npos : (end - pos));
         }
 
+        // Формирует заголовок Authorization: Digest на основе серверного nonce из ответа 401 Unauthorized (RFC 2617):
+        // вычисляет HA1 = MD5(user:realm:pass), HA2 = MD5(method:uri) и итоговый response с учётом qop=auth
         static std::string build_digest_header(
                 const std::string& user, const std::string& pass,
                 const std::string& method, const std::string& uri,
@@ -62,6 +68,9 @@ namespace net_discovery {
             }
             return h;
         }
+
+        // Отправляет сырой HTTP-запрос по TCP на порт 80 и вычитывает весь ответ до закрытия соединения сервером;
+        // защищён общим таймером timeout_ms (гонка ||) и жёстко закрывает сокет с linger(true, 0)
         static asio::awaitable<std::string> send_raw_http(
                 asio::any_io_executor exec,
                 const std::string& ip,
@@ -99,6 +108,10 @@ namespace net_discovery {
         }
 
     public:
+
+        // Выполняет двухэтапную перезагрузку одного коммутатора TFortis через страницу /mngt/reboot.shtml:
+        // Шаг 1: анонимный GET-запрос для получения параметров Digest-вызова (nonce, realm) из ответа 401
+        // Шаг 2: подписанный POST-запрос с телом "reboot=Reboot" и проверкой статуса 200 OK / 302
         static asio::awaitable<bool> reboot_single(
                 asio::any_io_executor exec,
                 const std::string& ip,
@@ -130,7 +143,11 @@ namespace net_discovery {
                                                                                                                                       "Connection: close\r\n\r\n" + body;
 
             std::string resp2 = co_await send_raw_http(exec, ip, req2, timeout_ms);
-            co_return (resp2.find("200 OK") != std::string::npos || resp2.find("302") != std::string::npos);
+            // Проверяем HTTP-статус в стартовой строке ответа (200 OK или 302 Found/Redirect), исключая ложные совпадения в теле страницы
+            co_return (resp2.find("HTTP/1.1 200") != std::string::npos ||
+                       resp2.find("HTTP/1.1 302") != std::string::npos ||
+                       resp2.find("HTTP/1.0 200") != std::string::npos ||
+                       resp2.find("HTTP/1.0 302") != std::string::npos);
         }
     };
 
