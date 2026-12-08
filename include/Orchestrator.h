@@ -51,8 +51,6 @@ namespace net_discovery {
         std::optional<std::string> free_beacon_ip; // Первый свободный IP-адрес в подсети (маяк для провокации ARP); std::nullopt, если все адреса заняты
     };
 
-
-
     // Настройки таймаутов и параметров пулов разведки
     struct DiscoveryConfig {
         std::chrono::milliseconds scan_timeout{800};
@@ -61,7 +59,7 @@ namespace net_discovery {
         std::chrono::milliseconds fdb_warmup_delay{2500};
         size_t scanner_concurrency = 64; //128;
         size_t worker_concurrency = 16; //32;
-        size_t max_tfortis_reboots = 5; // 1 -> 3 -> 5 -> 10 -> 100 (0 = выключено)
+        size_t max_tfortis_reboots = 12; // 1 -> 3 -> 5 -> 10 -> 100 (0 = выключено)
     };
 
     // Результат разбора конфигурации одного устройства (выход парсера в Фазе 1)
@@ -425,9 +423,9 @@ namespace net_discovery {
                     //Для каждого ответившего устройства
                     for (const auto& res : round_results) {
 
-                        //Если результат успешный и имя профиля tfortis или cisco - вывод
-                        if (!res.success && (prof.profile_name == "tfortis" || prof.profile_name == "cisco")) std::cout << "    [DEBUG " << prof.profile_name << "] " << res.ip << ":" << res.port << " -> " << res.error_message << "\n";
-
+                        if (!res.success) {
+                            std::cout << "    [DEBUG " << prof.profile_name << "] " << res.ip << ":" << res.port << " -> " << res.error_message << "\n";
+                        }
                         //Если результат не успешный или вывод пустой - переходим к следующему устройству
                         if (!res.success || res.raw_output.empty()) continue;
                         //Если это устройство уже было опрошено - переходим к следующему устройству
@@ -633,10 +631,7 @@ namespace net_discovery {
                                     std::cout << "  [DEBUG Reboot] " << res.ip << " -> " << res.error_message << "\n";
                                     continue;
                                 }
-                                <<<<<<< HEAD
-                                        =======
 
-                                >>>>>>> 5dfb6adc69e47dc73c2f0cfa0639460f70626b8b
                                 if (discovered_devices_.contains(res.ip)) continue;
 
                                 // 2. Пытаемся разобрать конфигурацию; ParseFail выводим только если парсер действительно не распознал вывод
@@ -653,8 +648,7 @@ namespace net_discovery {
                                               << std::hex << cfg.base_mac << std::dec << ")\n";
                                 } else
                                 {
-                                    std::cout << "  [DEBUG Reboot ParseFail] " << res.ip << " raw_len="
-                                              << res.raw_output.size() << "\n";
+                                    std::cout << "  [DEBUG Reboot ParseFail] " << res.ip << " raw= [" << res.raw_output << "]" <<  "raw_len=" << res.raw_output.size() << "\n";
                                 }
                             }
 
@@ -664,11 +658,30 @@ namespace net_discovery {
                 }
 
 
+                // Диагностика всех живых хостов, которые НЕ удалось опросить в Фазе 1
+                std::vector<std::string> missed_ips;
+                for (const auto& host : scan_res.alive_hosts) {
+                    if (!discovered_devices_.contains(host.ip)) {
+                        missed_ips.push_back(host.ip);
+                        std::cout << " [MISSED] " << host.ip << " ports=[";
+                        for (size_t i = 0; i < host.open_ports.size(); ++i) {
+                            std::cout << host.open_ports[i] << (i + 1 < host.open_ports.size() ? "," : "");
+                        }
+                        std::cout << "]\n";
+                    }
+                }
+                std::cout << "[Фаза 1 ИТОГ] Опознано: " << discovered_devices_.size()
+                          << " из " << scan_res.alive_hosts.size()
+                          << " (не опознано: " << missed_ips.size() << ")\n";
+
+
                 //Если адрес свитча определён - добавляем в список замкнутых L2-доменов
                 if (!domain_batch.switch_ips.empty()) {
                     ready_domains.push_back(std::move(domain_batch));
                 }
             }
+
+
 
 // ====================================================================
 // ФАЗА 2: Атомарный прогрев (ARP-маяк) и снятие FDB по L2-доменам
@@ -783,6 +796,27 @@ namespace net_discovery {
                         retry_pause.expires_after(std::chrono::seconds(6));
                         boost::system::error_code pause_ec;
                         co_await retry_pause.async_wait(asio::redirect_error(asio::use_awaitable, pause_ec));
+
+                        if (attempt == 2) {
+                            bool any_rebooted = false;
+                            for (const auto& f_ip : failed_ips) {
+                                auto it = discovered_devices_.find(f_ip);
+                                if (it != discovered_devices_.end() && it->second.matched_profile.profile_name == "tfortis") {
+                                    bool ok = co_await TFortisWebClient::reboot_single(
+                                            executor_, f_ip, it->second.matched_profile.username, it->second.matched_profile.password);
+                                    std::cout << "  [Фаза 2 WebReboot] " << f_ip << " -> " << (ok ? "OK" : "FAIL") << "\n";
+                                    if (ok) any_rebooted = true;
+                                }
+                            }
+                            if (any_rebooted) {
+                                std::cout << "  [Фаза 2 WebReboot] Ждём 45 сек загрузки...\n";
+                                asio::steady_timer rb_timer(executor_);
+                                rb_timer.expires_after(std::chrono::seconds(65));
+                                boost::system::error_code rb_ec;
+                                co_await rb_timer.async_wait(asio::redirect_error(asio::use_awaitable, rb_ec));
+                            }
+                        }
+
 
                         // Формируем параллельные задачи для SSH и Telnet пулов
                         std::vector<DeviceTask> retry_ssh, retry_telnet;

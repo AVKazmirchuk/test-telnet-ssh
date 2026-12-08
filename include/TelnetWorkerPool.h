@@ -68,8 +68,8 @@ namespace net_discovery
             if (socket.is_open())
             {
                 boost::system::error_code ec;
-                socket.set_option(asio::socket_base::linger(true, 0), ec);
-                //socket.shutdown(tcp::socket::shutdown_both, ec);
+                //socket.set_option(asio::socket_base::linger(true, 0), ec);
+                socket.shutdown(tcp::socket::shutdown_both, ec);
                 socket.close(ec);
             }
         }
@@ -242,7 +242,7 @@ namespace net_discovery
                     // Обновляем таймер тишины при каждом полученном пакете данных (а не только при --More--),
                     // чтобы длинный многопакетный вывод не оборвался по истечении 1.5 сек от первого пакета
                     // По умолчанию задаём полный таймаут, переданный снаружи (например, 5 сек для авторизации или 15 сек для команды)
-                    auto step_wait = timeout_ms;
+                    step_wait = timeout_ms;
                     // Адаптивная оптимизация для режима CLI: если мы уже получили более 30 байт ответа,
                     // сокращаем таймаут тишины до 1.5 сек (чтобы не ждать все 15 сек, если у свитча нестандартное приглашение вместо '#')
                     if (is_cli_step && session_buffer.size() > 30)
@@ -285,8 +285,8 @@ namespace net_discovery
                         {
                             boost::system::error_code ec;
                             // Принудительный сброс соединения (TCP RST, таймаут 0), чтобы сразу освободить сокет ОС без зависания в TIME_WAIT
-                            s.set_option(asio::socket_base::linger(true, 0), ec);
-                            //s.shutdown(tcp::socket::shutdown_both, ec);
+                            //s.set_option(asio::socket_base::linger(true, 0), ec);
+                            s.shutdown(tcp::socket::shutdown_both, ec);
                             s.close(ec);
                         }
                     }
@@ -371,7 +371,7 @@ namespace net_discovery
                     // Варианты приглашения ввода пароля разных вендоров ("User Password>" у Eltex, "Password:" у Cisco/TFortis/SNR)
                     const std::vector<std::string> pass_prompts = {"user password>", "password:", "pass:"};
                     // Признак успешного входа в привилегированный режим командной строки (CLI prompt)
-                    const std::vector<std::string> cli_prompts = {"#"};
+                    const std::vector<std::string> cli_prompts = {"#", ">"};
 
 
                     // 1. Ждём приглашения логина
@@ -415,7 +415,7 @@ namespace net_discovery
 
                     // Небольшая пауза (250 мс) перед вводом логина: страховка, чтобы медленный контроллер свитча гарантированно дослал хвост баннера и открыл буфер ввода
                     asio::steady_timer step_delay1(executor_);
-                    step_delay1.expires_after(std::chrono::milliseconds(250));
+                    step_delay1.expires_after(std::chrono::milliseconds(400));
                     boost::system::error_code delay_ec1;
                     co_await step_delay1.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec1));
 
@@ -470,7 +470,7 @@ namespace net_discovery
 
                     // Небольшая пауза (150 мс) после приглашения пароля: даём коммутатору время переключить консоль в режим ввода пароля
                     asio::steady_timer step_delay2(executor_);
-                    step_delay2.expires_after(std::chrono::milliseconds(150));
+                    step_delay2.expires_after(std::chrono::milliseconds(350));
                     boost::system::error_code delay_ec2;
                     co_await step_delay2.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec2));
 
@@ -713,10 +713,24 @@ namespace net_discovery
                     send_text(session, "exit\r\n");
 
                     // Короткая пауза 150 мс, чтобы пакет с командой exit успел уйти в сеть до закрытия сокета в socket_guard
-                    asio::steady_timer step_delay5(executor_);
-                    step_delay5.expires_after(std::chrono::milliseconds(150));
-                    boost::system::error_code delay_ec5;
-                    co_await step_delay5.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec5));
+                    //asio::steady_timer step_delay5(executor_);
+                    //step_delay5.expires_after(std::chrono::milliseconds(150));
+                    //boost::system::error_code delay_ec5;
+                    //co_await step_delay5.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec5));
+
+                    //Ожидание EOF
+                    asio::steady_timer exit_timer(executor_);
+                    exit_timer.expires_after(std::chrono::milliseconds(3500));
+                    auto wait_eof = [&]() -> asio::awaitable<void> {
+                        char drain[256];
+                        boost::system::error_code read_ec;
+                        for (;;) {
+                            co_await socket.async_read_some(
+                                    asio::buffer(drain), asio::redirect_error(asio::use_awaitable, read_ec));
+                            if (read_ec) break; // Свитч сам закрыл сессию (FIN/EOF)
+                        }
+                    };
+                    co_await (wait_eof() || exit_timer.async_wait(asio::use_awaitable));
 
                     //Возвращаем успешный результат
                     result.success = true;

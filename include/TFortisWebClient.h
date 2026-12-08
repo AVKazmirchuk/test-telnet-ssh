@@ -117,7 +117,7 @@ namespace net_discovery {
                 const std::string& ip,
                 const std::string& user,
                 const std::string& pass,
-                std::chrono::milliseconds timeout_ms = std::chrono::milliseconds(5000))
+                std::chrono::milliseconds timeout_ms = std::chrono::milliseconds(8000))
         {
             const std::string uri = "/mngt/reboot.shtml";
             const std::string body = "reboot=Reboot";

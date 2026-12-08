@@ -311,9 +311,22 @@ namespace net_discovery {
                             }
                         });
 
+                libssh2_session_method_pref(session, LIBSSH2_METHOD_KEX,
+                                            "diffie-hellman-group-exchange-sha256,diffie-hellman-group14-sha256,"
+                                            "diffie-hellman-group14-sha1,diffie-hellman-group1-sha1,diffie-hellman-group-exchange-sha1");
+                libssh2_session_method_pref(session, LIBSSH2_METHOD_HOSTKEY,
+                                            "rsa-sha2-512,rsa-sha2-256,ssh-rsa,ecdsa-sha2-nistp256");
+
                 // 1. Криптографический Handshake
                 int rc = 0;
                 *stage = "handshake";
+
+                //Поддержкf legacy-алгоритмов
+                libssh2_session_method_pref(session, LIBSSH2_METHOD_KEX,
+                                            "diffie-hellman-group-exchange-sha256,diffie-hellman-group14-sha256,"
+                                            "diffie-hellman-group14-sha1,diffie-hellman-group1-sha1,diffie-hellman-group-exchange-sha1");
+                libssh2_session_method_pref(session, LIBSSH2_METHOD_HOSTKEY,
+                                            "rsa-sha2-512,rsa-sha2-256,ssh-rsa,ecdsa-sha2-nistp256");
 
                 // Обмен криптографическими ключами и согласование шифров; при EAGAIN уступаем поток до готовности сокета
                 // Пошаговый крипто-handshake (конечный автомат libssh2): при EAGAIN уступаем поток до готовности сокета,
@@ -436,7 +449,9 @@ namespace net_discovery {
             //Зарезервировать размер контейнера
             total_results.reserve(tasks.size());
             //Вычислить количество воркеров
-            size_t effective_workers = std::min(max_concurrent_workers, tasks.size());
+            //size_t effective_workers = std::min(max_concurrent_workers, tasks.size());
+
+            size_t effective_workers = std::min<size_t>({max_concurrent_workers, tasks.size(), 20});
 
             // Потокобезопасная асинхронная очередь (канал Asio) с буфером на tasks.size() элементов для распределения задач между корутинами-воркерами
             asio::experimental::channel<void(boost::system::error_code, DeviceTask)> task_channel(executor_, tasks.size());
