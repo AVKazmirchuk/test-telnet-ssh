@@ -1,290 +1,265 @@
 === СТАРТ РАЗВЕДКИ ТОПОЛОГИИ ЗАВОДА ===
 Стартовая подсеть: 10.178.18.0 / маска 255.255.254.0 (Manual Start Subnet)
-[TcpScanner] Подсеть 10.178.18.0: живых хостов = 219, маяк = 10.178.19.254
+[TcpScanner] Подсеть 10.178.18.0: живых хостов = 218, маяк = 10.178.19.254
   [Фаза 1] Раунд [eltex-mes]: SSH=1, Telnet=0
   [Фаза 1] Раунд [eltex-mes]: SSH=162, Telnet=0
+  [Фаза 1] 10.178.18.127:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7667880)
   [Фаза 1] 10.178.18.56:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7335940)
-  [Фаза 1] 10.178.18.87:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7112300)
-  [Фаза 1] 10.178.18.88:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7311280)
-  [Фаза 1] 10.178.18.212:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b72fa5c0)
   [Фаза 1] 10.178.18.41:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75e2f00)
+  [Фаза 1] 10.178.18.87:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7112300)
   [Фаза 1] 10.178.18.200:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7b266c0)
+  [Фаза 1] 10.178.18.88:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7311280)
   [Фаза 1] 10.178.18.191:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7100300)
+  [Фаза 1] 10.178.18.152:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8ee40)
   [Фаза 1] 10.178.18.90:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75e3040)
   [Фаза 1] 10.178.18.51:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b730bc00)
-  [Фаза 1] 10.178.18.7:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e3b580)
-  [Фаза 1] 10.178.18.130:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7070800)
-  [Фаза 1] 10.178.18.30:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e91e00)
-  [Фаза 1] 10.178.18.208:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7b2e400)
-  [Фаза 1] 10.178.18.145:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7073a40)
   [Фаза 1] 10.178.18.122:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7072e80)
   [Фаза 1] 10.178.18.10:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8df80)
+  [Фаза 1] 10.178.18.30:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e91e00)
   [Фаза 1] 10.178.18.14:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e2f480)
-  [Фаза 1] 10.178.18.3:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7311740)
-  [Фаза 1] 10.178.18.31:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7075180)
-  [Фаза 1] 10.178.18.11:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e31c80)
-  [Фаза 1] 10.178.18.4:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e42480)
-  [Фаза 1] 10.178.18.23:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e38b00)
-  [Фаза 1] 10.178.18.9:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8d640)
-  [Фаза 1] 10.178.18.102:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668f80)
-  [Фаза 1] 10.178.18.2:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e074e840)
-  [Фаза 1] 10.178.18.21:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e89400)
-  [Фаза 1] 10.178.18.97:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e073c700)
-  [Фаза 1] 10.178.18.47:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7065a00)
-  [Фаза 1] 10.178.18.13:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e32140)
-  [Фаза 1] 10.178.18.43:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75e39c0)
-  [Фаза 1] 10.178.18.25:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e41a40)
-  [Фаза 1] 10.178.18.32:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668880)
-  [Фаза 1] 10.178.18.29:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e2c280)
-  [Фаза 1] 10.178.18.84:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7801390)
-  [Фаза 1] 10.178.18.94:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7652f80)
+  [Фаза 1] 10.178.18.145:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7073a40)
+  [Фаза 1] 10.178.18.130:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7070800)
+  [Фаза 1] 10.178.18.7:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e3b580)
+  [Фаза 1] 10.178.18.129:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e04c6a40)
   [Фаза 1] 10.178.18.103:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765f480)
-  [Фаза 1] 10.178.18.28:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e36d80)
-  [Фаза 1] 10.178.18.141:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75eb340)
-  [Фаза 1] 10.178.18.18:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e838c0)
-  [Фаза 1] 10.178.18.20:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e89880)
-  [Фаза 1] 10.178.18.127:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7667880)
-  [Фаза 1] 10.178.18.16:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8e040)
+  [Фаза 1] 10.178.18.23:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e38b00)
   [Фаза 1] 10.178.18.182:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765eac0)
-  [Фаза 1] 10.178.18.199:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e0750880)
+  [Фаза 1] 10.178.18.11:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e31c80)
   [Фаза 1] 10.178.18.121:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7666f80)
-  [Фаза 1] 10.178.18.65:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b730cb00)
-  [Фаза 1] 10.178.18.22:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e92b00)
-  [Фаза 1] 10.178.18.108:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668900)
-  [Фаза 1] 10.178.18.110:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75e7b80)
-  [Фаза 1] 10.178.18.19:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e069db00)
-  [Фаза 1] 10.178.18.176:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7667780)
+  [Фаза 1] 10.178.18.2:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e074e840)
+  [Фаза 1] 10.178.18.97:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e073c700)
+  [Фаза 1] 10.178.18.13:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e32140)
+  [Фаза 1] 10.178.18.141:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75eb340)
+  [Фаза 1] 10.178.18.25:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e41a40)
+  [Фаза 1] 10.178.18.47:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7065a00)
+  [Фаза 1] 10.178.18.94:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7652f80)
+  [Фаза 1] 10.178.18.43:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75e39c0)
   [Фаза 1] 10.178.18.15:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e89100)
-  [Фаза 1] 10.178.18.36:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b70659c0)
-  [Фаза 1] 10.178.18.64:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765df80)
   [Фаза 1] 10.178.18.8:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e2da00)
-  [Фаза 1] 10.178.18.35:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e069cf80)
-  [Фаза 1] 10.178.18.203:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7b2e080)
-  [Фаза 1] 10.178.18.123:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7114100)
+  [Фаза 1] 10.178.18.21:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e89400)
+  [Фаза 1] 10.178.18.16:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8e040)
+  [Фаза 1] 10.178.18.199:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e0750880)
+  [Фаза 1] 10.178.18.32:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668880)
+  [Фаза 1] 10.178.18.42:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668d00)
+  [Фаза 1] 10.178.18.84:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7801390)
+  [Фаза 1] 10.178.18.176:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7667780)
+  [Фаза 1] 10.178.18.52:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b730be00)
+  [Фаза 1] 10.178.18.18:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e838c0)
+  [Фаза 1] 10.178.18.208:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7b2e400)
+  [Фаза 1] 10.178.18.29:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e2c280)
+  [Фаза 1] 10.178.18.212:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b72fa5c0)
+  [Фаза 1] 10.178.18.110:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75e7b80)
+  [Фаза 1] 10.178.18.28:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e36d80)
+  [Фаза 1] 10.178.18.22:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e92b00)
+  [Фаза 1] 10.178.18.20:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e89880)
   [Фаза 1] 10.178.18.24:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e38d40)
-  [Фаза 1] 10.178.18.78:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b70f3b80)
+  [Фаза 1] 10.178.18.64:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765df80)
+  [Фаза 1] 10.178.18.19:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e069db00)
+  [Фаза 1] 10.178.18.65:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b730cb00)
+  [Фаза 1] 10.178.18.187:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7663d80)
+  [Фаза 1] 10.178.18.9:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8d640)
+  [Фаза 1] 10.178.18.108:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668900)
+  [Фаза 1] 10.178.18.31:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7075180)
+  [Фаза 1] 10.178.18.203:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7b2e080)
+  [Фаза 1] 10.178.18.4:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e42480)
+  [Фаза 1] 10.178.18.66:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b730c4c0)
+  [Фаза 1] 10.178.18.123:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7114100)
+  [Фаза 1] 10.178.18.34:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e91880)
+  [Фаза 1] 10.178.18.68:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7311f40)
+  [Фаза 1] 10.178.18.107:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b70635c0)
+  [Фаза 1] 10.178.18.115:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7667100)
+  [Фаза 1] 10.178.18.113:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668c00)
   [Фаза 1] 10.178.18.77:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7107d80)
   [Фаза 1] 10.178.18.79:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7800db0)
-  [Фаза 1] 10.178.18.34:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e91880)
-  [Фаза 1] 10.178.18.70:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7114580)
-  [Фаза 1] 10.178.18.105:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765f580)
-  [Фаза 1] 10.178.18.42:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668d00)
-  [Фаза 1] 10.178.18.58:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e04c6d40)
+  [Фаза 1] 10.178.18.35:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e069cf80)
+  [Фаза 1] 10.178.18.100:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668840)
+  [Фаза 1] 10.178.18.36:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b70659c0)
   [Фаза 1] 10.178.18.92:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7653800)
   [Фаза 1] 10.178.18.125:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7070840)
-  [Фаза 1] 10.178.18.104:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7661a40)
   [Фаза 1] 10.178.18.167:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b76677c0)
+  [Фаза 1] 10.178.18.104:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7661a40)
   [Фаза 1] 10.178.18.27:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e31780)
-  [Фаза 1] 10.178.18.107:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b70635c0)
-  [Фаза 1] 10.178.18.98:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7112500)
-  [Фаза 1] 10.178.18.44:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7b2c940)
-  [Фаза 1] 10.178.18.101:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7660f80)
-  [Фаза 1] 10.178.18.52:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b730be00)
   [Фаза 1] 10.178.18.73:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e86a40)
-  [Фаза 1] 10.178.18.66:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b730c4c0)
+  [Фаза 1] 10.178.18.96:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7661cc0)
   [Фаза 1] 10.178.18.76:22 -> OK [eltex-mes] (mes, BaseMAC: 0xe45ad4825b30)
-  [Фаза 1] 10.178.18.86:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e0668100)
-  [Фаза 1] 10.178.18.115:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7667100)
-  [Фаза 1] 10.178.18.68:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7311f40)
+  [Фаза 1] 10.178.18.44:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7b2c940)
   [Фаза 1] 10.178.18.69:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e073b9c0)
-  [Фаза 1] 10.178.18.89:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7063f00)
+  [Фаза 1] 10.178.18.98:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7112500)
+  [Фаза 1] 10.178.18.86:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e0668100)
+  [Фаза 1] 10.178.18.101:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7660f80)
   [Фаза 1] 10.178.18.209:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765f900)
-  [Фаза 1] 10.178.18.5:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8e180)
+  [Фаза 1] 10.178.18.89:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7063f00)
   [Фаза 1] 10.178.18.106:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765f500)
   [Фаза 1] 10.178.18.91:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b70707c0)
-  [Фаза 1] 10.178.18.113:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668c00)
-  [Фаза 1] 10.178.18.63:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7666840)
   [Фаза 1] 10.178.18.117:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b730b380)
+  [Фаза 1] 10.178.18.5:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8e180)
+  [Фаза 1] 10.178.18.63:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7666840)
   [Фаза 1] 10.178.18.119:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7654400)
   [Фаза 1] 10.178.18.180:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7664240)
   [Фаза 1] 10.178.18.124:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b75e3b00)
   [Фаза 1] 10.178.18.202:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e29a0980)
   [Фаза 1] 10.178.18.45:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7073ac0)
-  [Фаза 1] 10.178.18.112:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7666240)
-  [Фаза 1] 10.178.18.126:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7666340)
   [Фаза 1] 10.178.18.162:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7107840)
+  [Фаза 1] 10.178.18.126:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7666340)
   [Фаза 1] 10.178.18.17:22 -> OK [eltex-mes] (mes, BaseMAC: 0xecb1e0670600)
-  [Фаза 1] 10.178.18.100:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7668840)
   [Фаза 1] 10.178.18.120:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e8d740)
-  [Фаза 1] 10.178.18.26:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e3dcc0)
+  [Фаза 1] 10.178.18.105:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b765f580)
+  [Фаза 1] 10.178.18.78:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b70f3b80)
   [Фаза 1] 10.178.18.118:22 -> OK [eltex-mes] (mes, BaseMAC: 0x6813e2e89380)
-  [Фаза 1] 10.178.18.96:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7661cc0)
-  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=63
+  [Фаза 1] 10.178.18.70:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7114580)
+  [Фаза 1] 10.178.18.112:22 -> OK [eltex-mes] (mes, BaseMAC: 0x9054b7666240)
+  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=62
   [Фаза 1] 10.178.18.218:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0402)
   [Фаза 1] 10.178.18.217:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0569)
+  [Фаза 1] 10.178.18.216:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a006d)
     [DEBUG tfortis] 10.178.18.196:23 -> Auth/CLI failed. Tail: [
 ]
   [Фаза 1] 10.178.18.193:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a030a)
+  [Фаза 1] 10.178.18.184:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0304)
     [DEBUG tfortis] 10.178.18.194:23 -> Auth/CLI failed. Tail: [
 ]
-    [DEBUG tfortis] 10.178.18.164:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.184:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0304)
-  [Фаза 1] 10.178.18.173:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0155)
   [Фаза 1] 10.178.18.181:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02ec)
-  [Фаза 1] 10.178.18.170:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02f6)
   [Фаза 1] 10.178.18.171:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a604200d)
-  [Фаза 1] 10.178.18.155:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0400)
     [DEBUG tfortis] 10.178.18.161:23 -> Auth/CLI failed. Tail: [
 ]
+  [Фаза 1] 10.178.18.173:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0155)
+  [Фаза 1] 10.178.18.170:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02f6)
+  [Фаза 1] 10.178.18.164:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900ae)
+  [Фаза 1] 10.178.18.155:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0400)
   [Фаза 1] 10.178.18.143:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05c9)
   [Фаза 1] 10.178.18.144:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61603c0)
-    [DEBUG tfortis] 10.178.18.183:23 -> Timeout waiting for Login prompt
   [Фаза 1] 10.178.18.142:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02fe)
+  [Фаза 1] 10.178.18.137:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0305)
   [Фаза 1] 10.178.18.60:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02ea)
-    [DEBUG tfortis] 10.178.18.137:23 -> Timeout waiting for Password prompt. Tail: [FC:9F:FD:84:68:5A   9      Total Ent
-ries: 1162    PSW-2G8F+Box]
+  [Фаза 1] 10.178.18.62:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02f5)
     [DEBUG tfortis] 10.178.18.160:23 -> Auth/CLI failed. Tail: [
 ]
-    [DEBUG tfortis] 10.178.18.216:23 -> Timeout waiting for Password prompt. Tail: [C:9F:FD:84:68:5A    9      Total Ent
-ries: 1593    PSW-2G8F+Box>]
+  [Фаза 1] 10.178.18.54:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05d8)
   [Фаза 1] 10.178.18.71:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05d1)
-  [Фаза 1] 10.178.18.39:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61603a8)
-    [DEBUG tfortis] 10.178.18.62:23 -> Timeout waiting for Password prompt. Tail: [34   9   1711        FC:9F:FD:84:68:5
-A       9      Total Entries: 1711    ]
+  [Фаза 1] 10.178.18.46:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a006a)
+    [DEBUG tfortis] 10.178.18.55:23 -> Timeout waiting for Password prompt. Tail: [FC:9F:FD:84:68:5A    9      Total Ent
+ries: 729    PSW-2G8F+Box>]
   [Фаза 1] 10.178.18.37:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a6042005)
-  [Фаза 1] 10.178.18.55:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0575)
+  [Фаза 1] 10.178.18.39:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61603a8)
+  [Фаза 1] 10.178.18.148:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0153)
     [DEBUG tfortis] 10.178.18.1:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.148:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.215:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61603bd)
-    [DEBUG tfortis] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.189:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.221:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a056c)
-  [Фаза 1] 10.178.18.61:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a6042016)
+  [Фаза 1] 10.178.18.213:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0574)
+  [Фаза 1] 10.178.18.189:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900ac)
   [Фаза 1] 10.178.18.190:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05cf)
     [DEBUG tfortis] 10.178.18.159:23 -> Auth/CLI failed. Tail: [
 ]
+  [Фаза 1] 10.178.18.215:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61603bd)
   [Фаза 1] 10.178.18.109:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05d0)
   [Фаза 1] 10.178.18.33:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a030e)
+    [DEBUG tfortis] 10.178.18.61:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.38:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900b0)
   [Фаза 1] 10.178.18.172:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0573)
-    [DEBUG tfortis] 10.178.18.38:23 -> Timeout waiting for Password prompt. Tail: [C:9F:FD:84:68:5A     8      Total Ent
-ries: 1022    PSW-2G6F+Box>]
     [DEBUG tfortis] 10.178.18.85:23 -> Auth/CLI failed. Tail: [***************
 Login incorrect
 ASS login: ]
-  [Фаза 1] 10.178.18.50:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a6042001)
-  [Фаза 1] 10.178.18.111:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a056a)
     [DEBUG tfortis] 10.178.18.197:23 -> Auth/CLI failed. Tail: [
 ]
+    [DEBUG tfortis] 10.178.18.50:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.59:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0300)
+  [Фаза 1] 10.178.18.111:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a056a)
   [Фаза 1] 10.178.18.132:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900ad)
+    [DEBUG tfortis] 10.178.18.195:23 -> Auth/CLI failed. Tail: [
+]
   [Фаза 1] 10.178.18.192:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a040a)
-  [Фаза 1] 10.178.18.133:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0336)
-    [DEBUG tfortis] 10.178.18.72:23 -> Timeout waiting for Password prompt. Tail: [FC:9F:FD:84:68:5A    9      Total Ent
-ries: 965    PSW-2G8F+Box>]
     [DEBUG tfortis] 10.178.18.80:23 -> Auth/CLI failed. Tail: [***************
 Login incorrect
 CRMP-21 login: ]
+  [Фаза 1] 10.178.18.133:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0336)
     [DEBUG tfortis] 10.178.18.81:23 -> Auth/CLI failed. Tail: [***************
 Login incorrect
 OKC-OTK login: ]
-  [Фаза 1] 10.178.18.93:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02ee)
-  [Фаза 1] 10.178.18.95:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a6042009)
+  [Фаза 1] 10.178.18.72:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02f4)
     [DEBUG tfortis] 10.178.18.82:23 -> Auth/CLI failed. Tail: [***************
 Login incorrect
 OKC-MACROLAB login: ]
-  [Фаза 1] 10.178.18.59:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0300)
+  [Фаза 1] 10.178.18.93:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02ee)
+  [Фаза 1] 10.178.18.95:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a6042009)
+    [DEBUG tfortis] 10.178.18.116:23 -> Auth/CLI failed. Tail: [
+]
     [DEBUG tfortis] 10.178.18.74:23 -> Auth/CLI failed. Tail: [***************
 Login incorrect
 Avtocex-Ugol login: ]
-    [DEBUG tfortis] 10.178.18.116:23 -> Auth/CLI failed. Tail: [
-]
   [Фаза 1] 10.178.18.165:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61603a7)
-    [DEBUG tfortis] 10.178.18.195:23 -> Auth/CLI failed. Tail: [
-]
     [DEBUG tfortis] 10.178.18.114:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.99:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.48:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [snr]: SSH=56, Telnet=0
-  [Фаза 1] 10.178.18.85:22 -> OK [snr] (snr, BaseMAC: 0xf8f082dafacf)
+  [Фаза 1] Раунд [snr]: SSH=57, Telnet=0
   [Фаза 1] 10.178.18.75:22 -> OK [snr] (snr, BaseMAC: 0xf8f082da2c0f)
+  [Фаза 1] 10.178.18.85:22 -> OK [snr] (snr, BaseMAC: 0xf8f082dafacf)
   [Фаза 1] 10.178.18.80:22 -> OK [snr] (snr, BaseMAC: 0xf8f082daf919)
-  [Фаза 1] 10.178.18.74:22 -> OK [snr] (snr, BaseMAC: 0xf8f082da08a5)
   [Фаза 1] 10.178.18.81:22 -> OK [snr] (snr, BaseMAC: 0xf8f082daf5a9)
+  [Фаза 1] 10.178.18.74:22 -> OK [snr] (snr, BaseMAC: 0xf8f082da08a5)
   [Фаза 1] 10.178.18.82:22 -> OK [snr] (snr, BaseMAC: 0xf8f082daf74f)
-  [Фаза 1] Раунд [eltex-esr]: SSH=50, Telnet=0
-  [Фаза 1] 10.178.18.1:22 -> OK [eltex-esr] (mes, BaseMAC: 0xecb1e0404300)
-  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=24
-    [DEBUG cisco] 10.178.18.216:23 -> Skipped TFortis for non-TFortis profile
+  [Фаза 1] Раунд [eltex-esr]: SSH=51, Telnet=0
+  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=17
     [DEBUG cisco] 10.178.18.196:23 -> Auth/CLI failed. Tail: [
+]
+    [DEBUG cisco] 10.178.18.160:23 -> Auth/CLI failed. Tail: [
 ]
     [DEBUG cisco] 10.178.18.194:23 -> Auth/CLI failed. Tail: [
 ]
     [DEBUG cisco] 10.178.18.161:23 -> Auth/CLI failed. Tail: [
 ]
-    [DEBUG cisco] 10.178.18.137:23 -> Skipped TFortis for non-TFortis profile
-    [DEBUG cisco] 10.178.18.54:23 -> Skipped TFortis for non-TFortis profile
-    [DEBUG cisco] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.62:23 -> Skipped TFortis for non-TFortis profile
-    [DEBUG cisco] 10.178.18.160:23 -> Auth/CLI failed. Tail: [
-]
-    [DEBUG cisco] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.38:23 -> Skipped TFortis for non-TFortis profile
-    [DEBUG cisco] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.72:23 -> Skipped TFortis for non-TFortis profile
+    [DEBUG cisco] 10.178.18.55:23 -> Skipped TFortis for non-TFortis profile
     [DEBUG cisco] 10.178.18.159:23 -> Auth/CLI failed. Tail: [
 ]
-    [DEBUG cisco] 10.178.18.189:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.221:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.1:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.61:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.197:23 -> Auth/CLI failed. Tail: [
-]
-    [DEBUG cisco] 10.178.18.116:23 -> Auth/CLI failed. Tail: [
 ]
     [DEBUG cisco] 10.178.18.195:23 -> Auth/CLI failed. Tail: [
 ]
+    [DEBUG cisco] 10.178.18.116:23 -> Auth/CLI failed. Tail: [
+]
+    [DEBUG cisco] 10.178.18.50:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.114:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.99:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.48:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [cisco-2]: SSH=0, Telnet=24
+  [Фаза 1] Раунд [cisco-2]: SSH=0, Telnet=17
   [Фаза 1] 10.178.18.194:23 -> OK [cisco-2] (cisco, BaseMAC: 0x70105c1bb280)
-  [Фаза 1] 10.178.18.196:23 -> OK [cisco-2] (cisco, BaseMAC: 0x1ce6c7a64200)
-  [Фаза 1] 10.178.18.161:23 -> OK [cisco-2] (cisco, BaseMAC: 0x5017ff2c6000)
   [Фаза 1] 10.178.18.160:23 -> OK [cisco-2] (cisco, BaseMAC: 0xa0cf5b99ab80)
+  [Фаза 1] 10.178.18.161:23 -> OK [cisco-2] (cisco, BaseMAC: 0x5017ff2c6000)
+  [Фаза 1] 10.178.18.196:23 -> OK [cisco-2] (cisco, BaseMAC: 0x1ce6c7a64200)
   [Фаза 1] 10.178.18.159:23 -> OK [cisco-2] (cisco, BaseMAC: 0x70105c1bb200)
   [Фаза 1] 10.178.18.197:23 -> OK [cisco-2] (cisco, BaseMAC: 0x1ce6c7a47300)
-  [Фаза 1] 10.178.18.116:23 -> OK [cisco-2] (cisco, BaseMAC: 0xdc7b94376080)
   [Фаза 1] 10.178.18.195:23 -> OK [cisco-2] (cisco, BaseMAC: 0x1ce6c7a47780)
- [WebReboot] 10.178.18.216 -> OK
- [WebReboot] 10.178.18.164 -> OK
- [WebReboot] 10.178.18.183 -> FAIL
- [WebReboot] 10.178.18.137 -> OK
- [WebReboot] 10.178.18.54 -> OK
- [WebReboot] 10.178.18.46 -> OK
- [WebReboot] 10.178.18.62 -> OK
- [WebReboot] 10.178.18.148 -> OK
- [WebReboot] 10.178.18.213 -> OK
- [WebReboot] 10.178.18.189 -> OK
- [WebReboot] 10.178.18.38 -> OK
- [WebReboot] 10.178.18.72 -> OK
- [WebReboot] Ждём 45 сек загрузки (11 шт.)...
-  [DEBUG Reboot ParseFail] 10.178.18.164 raw= [dtn0a0h
-User Password>
-ERROR: Incorrect Username or Password
-User Name>
-]raw_len=75
-  [Фаза 1 после Reboot] 10.178.18.137:23 -> OK (BaseMAC: 0xc011a61a0305)
-  [Фаза 1 после Reboot] 10.178.18.54:23 -> OK (BaseMAC: 0xc011a61a05d8)
-  [Фаза 1 после Reboot] 10.178.18.46:23 -> OK (BaseMAC: 0xc011a61a006a)
-  [Фаза 1 после Reboot] 10.178.18.62:23 -> OK (BaseMAC: 0xc011a61a02f5)
-  [Фаза 1 после Reboot] 10.178.18.148:23 -> OK (BaseMAC: 0xc011a61a0153)
-  [Фаза 1 после Reboot] 10.178.18.213:23 -> OK (BaseMAC: 0xc011a61a0574)
-  [Фаза 1 после Reboot] 10.178.18.189:23 -> OK (BaseMAC: 0xc011a61900ac)
-  [Фаза 1 после Reboot] 10.178.18.38:23 -> OK (BaseMAC: 0xc011a61900b0)
-  [DEBUG Reboot] 10.178.18.216 -> Timeout waiting for Password prompt. Tail: [C:9F:FD:84:67:60  9      Total Entries: 12
-53    PSW-2G8F+Box>]
-  [Фаза 1 после Reboot] 10.178.18.72:23 -> OK (BaseMAC: 0xc011a61a02f4)
+  [Фаза 1] 10.178.18.116:23 -> OK [cisco-2] (cisco, BaseMAC: 0xdc7b94376080)
+ [WebReboot] 10.178.18.55 -> OK
+ [WebReboot] 10.178.18.221 -> OK
+ [WebReboot] 10.178.18.61 -> OK
+ [WebReboot] 10.178.18.50 -> OK
+ [WebReboot] 10.178.18.114 -> OK
+ [WebReboot] 10.178.18.99 -> OK
+ [WebReboot] 10.178.18.48 -> OK
+ [WebReboot] 10.178.18.128 -> OK
+ [WebReboot] Ждём 45 сек загрузки (8 шт.)...
+  [Фаза 1 после Reboot] 10.178.18.55:23 -> OK (BaseMAC: 0xc011a61a0575)
+  [Фаза 1 после Reboot] 10.178.18.221:23 -> OK (BaseMAC: 0xc011a61a056c)
+  [Фаза 1 после Reboot] 10.178.18.50:23 -> OK (BaseMAC: 0xc011a6042001)
+  [Фаза 1 после Reboot] 10.178.18.61:23 -> OK (BaseMAC: 0xc011a6042016)
+  [Фаза 1 после Reboot] 10.178.18.114:23 -> OK (BaseMAC: 0xc011a61a0162)
+  [Фаза 1 после Reboot] 10.178.18.99:23 -> OK (BaseMAC: 0xc011a61a0309)
+  [Фаза 1 после Reboot] 10.178.18.128:23 -> OK (BaseMAC: 0xc011a61603ad)
+  [Фаза 1 после Reboot] 10.178.18.48:23 -> OK (BaseMAC: 0xc011a61a03fc)
   [Фаза 2] Повторный опрос 9 неответивших узлов...
   [Фаза 2] Повторный опрос 7 неответивших узлов...
-  [Фаза 2 WebReboot] 10.178.18.109 -> OK
-  [Фаза 2 WebReboot] 10.178.18.55 -> OK
-  [Фаза 2 WebReboot] 10.178.18.171 -> OK
-  [Фаза 2 WebReboot] 10.178.18.217 -> OK
-  [Фаза 2 WebReboot] 10.178.18.33 -> OK
-  [Фаза 2 WebReboot] 10.178.18.190 -> OK
-  [Фаза 2 WebReboot] 10.178.18.218 -> OK
+  [Фаза 2 WebReboot] 10.178.18.165 -> OK
+  [Фаза 2 WebReboot] 10.178.18.111 -> OK
+  [Фаза 2 WebReboot] 10.178.18.215 -> OK
+  [Фаза 2 WebReboot] 10.178.18.39 -> OK
+  [Фаза 2 WebReboot] 10.178.18.181 -> OK
+  [Фаза 2 WebReboot] 10.178.18.184 -> OK
+  [Фаза 2 WebReboot] 10.178.18.172 -> OK
   [Фаза 2 WebReboot] Ждём 45 сек загрузки...
-[Фаза 2] L2-домен 10.178.18.0: ответило 163/163 устройств.
-  -> Найдено валидных FDB-записей между коммутаторами: 5531
+[Фаза 2] L2-домен 10.178.18.0: ответило 167/167 устройств.
+  -> Найдено валидных FDB-записей между коммутаторами: 6063
 
-=== РАЗВЕДКА ЗАВЕРШЕНА ЗА 844 СЕК. ===
+=== РАЗВЕДКА ЗАВЕРШЕНА ЗА 837 СЕК. ===
