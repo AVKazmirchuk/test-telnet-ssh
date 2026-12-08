@@ -327,7 +327,7 @@ namespace net_discovery {
                 // Выдерживаем паузу 4 сек после сканирования портов, чтобы коммутаторы с 1 слотом CLI (например, TFortis)
                 // успели освободить сокет после сброса сканера и не сработала защита от частых подключений
                 asio::steady_timer settle_timer(executor_);
-                settle_timer.expires_after(std::chrono::milliseconds(4000));
+                settle_timer.expires_after(std::chrono::milliseconds(10000));
                 boost::system::error_code settle_ec;
                 co_await settle_timer.async_wait(asio::redirect_error(asio::use_awaitable, settle_ec));
 
