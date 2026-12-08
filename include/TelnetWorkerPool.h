@@ -252,9 +252,9 @@ namespace net_discovery
                     // Запускаем отсчёт таймера на вычисленное время
                     timer.expires_after(step_wait);
                 }
-                co_return true;
-            }
 
+            }
+            co_return true;
         }
             /**
              * @brief Скриптовый CLI-диалог с поддержкой прогрева FDB и нестандартных портов
@@ -437,7 +437,7 @@ namespace net_discovery
 
                     // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
                     // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
-                    co_await send_text_paced(socket, executor_, session, task.username, true);
+                    co_await send_text_paced(executor_, session, task.username, true);
 
                     //if (task.ip == "10.178.18.184") {
                     //std::cout << "[DEBUG 184] buf_after_input_user = [" << session_buffer << "]\n";
@@ -484,7 +484,7 @@ namespace net_discovery
 
                     // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
                     // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
-                    co_await send_text_paced(socket, executor_, session, task.password, true);
+                    co_await send_text_paced(executor_, session, task.password, true);
 
                     //if (task.ip == "10.178.18.184") {
                     //std::cout << "[DEBUG 184] buf_after_input_password = [" << session_buffer << "]\n";
@@ -568,7 +568,7 @@ namespace net_discovery
                             // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
                             // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
                             // Повторно отправляем логин (task.username) посимвольно
-                            co_await send_text_paced(socket, executor_, session, task.username, true);
+                            co_await send_text_paced(executor_, session, task.username, true);
 
                             // Выдерживаем паузу 200 мс, чтобы коммутатор успел обработать логин и выдать приглашение пароля
                             asio::steady_timer step_delay3(executor_);
@@ -591,7 +591,7 @@ namespace net_discovery
                                 co_await step_delay4.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec4));
 
                                 // Повторно отправляем пароль посимвольно
-                                co_await send_text_paced(socket, executor_, session, task.password, true);
+                                co_await send_text_paced(executor_, session, task.password, true);
 
                                 // Читаем ответ свитча до появления любого из маркеров (чтобы не ждать весь таймаут при неверном пароле);
                                 // возвращаемый bool не проверяем, так как содержимое буфера разберём ниже
@@ -624,7 +624,7 @@ namespace net_discovery
                         //std::string ping_payload = *task.warmup_command + "\r\n";
                         //send_text(session, *task.warmup_command + "\r\n");
                         // Посимвольно отправляем команду прогрева (например, ping на свободный IP-маяк)
-                        co_await send_text_paced(socket, executor_, session, *task.warmup_command, true);
+                        co_await send_text_paced(executor_, session, *task.warmup_command, true);
                         // Ждём завершения выполнения ping и возврата приглашения CLI ('#')
                         co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts,
                                                      timeout_ms);
@@ -673,7 +673,7 @@ namespace net_discovery
 
 
                             //Посимвольно вводим команду
-                            co_await send_text_paced(socket, executor_, session, single_cmd, true);
+                            co_await send_text_paced(executor_, session, single_cmd, true);
 
                             //Ждём её завершения (до 15 сек для длинных конфигов)
                             if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
@@ -743,7 +743,7 @@ namespace net_discovery
             // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
             // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
             asio::awaitable<void>
-            send_text_paced(tcp::socket& socket, asio::any_io_executor exec, telnetpp::session &session, std::string_view text,
+            send_text_paced(asio::any_io_executor exec, telnetpp::session &session, std::string_view text,
                             bool send_crlf = true)
             {
                 asio::steady_timer pace(exec);
@@ -759,8 +759,7 @@ namespace net_discovery
                 }
                 // Если требуется — завершаем ввод переводом строки (аналог нажатия Enter)
                 if (send_crlf) {
-                    boost::system::error_code ec;
-                    co_await asio::async_write(socket, asio::buffer("\r\n", 2), asio::redirect_error(asio::use_awaitable, ec));
+                    send_text(session, "\r\n");
                 }
 
             }

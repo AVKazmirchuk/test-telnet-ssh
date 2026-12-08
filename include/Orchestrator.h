@@ -61,7 +61,7 @@ namespace net_discovery {
         std::chrono::milliseconds fdb_warmup_delay{2500};
         size_t scanner_concurrency = 64; //128;
         size_t worker_concurrency = 16; //32;
-        size_t max_tfortis_reboots = 3; // 1 -> 3 -> 5 -> 10 -> 100 (0 = выключено)
+        size_t max_tfortis_reboots = 5; // 1 -> 3 -> 5 -> 10 -> 100 (0 = выключено)
     };
 
     // Результат разбора конфигурации одного устройства (выход парсера в Фазе 1)
@@ -616,10 +616,6 @@ namespace net_discovery {
                                     std::cout << " [DEBUG Reboot] " << res.ip << " -> " << res.error_message << "\n";
                                     continue;
                                 }
-                                else {
-                                    std::cout << " [DEBUG Reboot ParseFail] " << res.ip << " raw_len=" << res.raw_output.size() << "\n";
-                                }
-
                                 if (discovered_devices_.contains(res.ip)) continue;
                                 if (auto parsed_opt = parser_->parse_config_output(res.ip, res.raw_output)) {
                                     ParsedDeviceConfig& cfg = *parsed_opt;
@@ -631,6 +627,9 @@ namespace net_discovery {
                                     discovered_devices_[cfg.ip] = cfg;
                                     std::cout << " [Фаза 1 после Reboot] " << res.ip << ":23 -> OK (BaseMAC: 0x"
                                               << std::hex << cfg.base_mac << std::dec << ")\n";
+                                }
+                                else {
+                                    std::cout << " [DEBUG Reboot ParseFail] " << res.ip << " raw_len=" << res.raw_output.size() << "\n";
                                 }
                             }
 
