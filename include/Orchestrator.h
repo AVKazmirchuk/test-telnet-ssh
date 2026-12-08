@@ -61,7 +61,7 @@ namespace net_discovery {
         std::chrono::milliseconds fdb_warmup_delay{2500};
         size_t scanner_concurrency = 64; //128;
         size_t worker_concurrency = 16; //32;
-        size_t max_tfortis_reboots = 3; // 1 -> 3 -> 5 -> 10 -> 100 (0 = выключено)
+        size_t max_tfortis_reboots = 5; // 1 -> 3 -> 5 -> 10 -> 100 (0 = выключено)
     };
 
     // Результат разбора конфигурации одного устройства (выход парсера в Фазе 1)
