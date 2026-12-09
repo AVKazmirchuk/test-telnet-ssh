@@ -54,12 +54,12 @@ namespace net_discovery {
     // Настройки таймаутов и параметров пулов разведки
     struct DiscoveryConfig {
         std::chrono::milliseconds scan_timeout{800};
-        std::chrono::milliseconds phase1_timeout{12000};
+        std::chrono::milliseconds phase1_timeout{25000};
         std::chrono::milliseconds phase2_timeout{40000}; // Увеличенный запас 25 сек на ping + паузу + выгрузку FDB
         std::chrono::milliseconds fdb_warmup_delay{2500};
         size_t scanner_concurrency = 64; //128;
-        size_t worker_concurrency = 16; //32;
-        size_t max_tfortis_reboots = 12; // 1 -> 3 -> 5 -> 10 -> 100 (0 = выключено)
+        size_t worker_concurrency = 12; //32;
+        size_t max_tfortis_reboots = 20; // 1 -> 3 -> 5 -> 10 -> 100 (0 = выключено)
     };
 
     // Результат разбора конфигурации одного устройства (выход парсера в Фазе 1)
@@ -154,6 +154,8 @@ namespace net_discovery {
         //Настройки таймаутов и параметров пулов разведки
         DiscoveryConfig config_;
 
+        ExternalAppConfig app_cfg_;
+
         std::vector<uint16_t> scan_ports_;
 
         bool single_subnet_only_ = true;
@@ -242,6 +244,10 @@ namespace net_discovery {
             }
         }
 
+
+
+
+
     public:
         Orchestrator(
                 asio::any_io_executor exec,
@@ -249,18 +255,17 @@ namespace net_discovery {
                 std::shared_ptr<IDeviceWorkerPool> ssh_pool,
                 std::shared_ptr<IDeviceWorkerPool> telnet_pool,
                 std::shared_ptr<IDeviceOutputParser> parser,
-                std::vector<CredentialProfile> cred_profiles,
-                std::vector<uint16_t> scan_ports,
-                DiscoveryConfig config = DiscoveryConfig{})
+                ExternalAppConfig app_cfg,
+                DiscoveryConfig config = DiscoveryConfig{},
+                )
                 : executor_(exec)
                 , scanner_(std::move(scanner))
                 , ssh_pool_(std::move(ssh_pool))
                 , telnet_pool_(std::move(telnet_pool))
                 , parser_(std::move(parser))
-                , cred_profiles_(std::move(cred_profiles))
-                , scan_ports_(scan_ports)
-                , config_(config)
-        {}
+                , app_cfg_(std::move(app_cfg))
+                , scan_ports_(app_cfg_.scan_ports)
+                , config_(config) {}
 
         //Получить итоговую валидную запись для накопительной таблицы ConcentratorsFdbTable (с меткой времени)
         const std::vector<CollectedFdbRecord>& get_collected_fdb() const noexcept {
@@ -327,7 +332,7 @@ namespace net_discovery {
                 // Выдерживаем паузу 4 сек после сканирования портов, чтобы коммутаторы с 1 слотом CLI (например, TFortis)
                 // успели освободить сокет после сброса сканера и не сработала защита от частых подключений
                 asio::steady_timer settle_timer(executor_);
-                settle_timer.expires_after(std::chrono::milliseconds(10000));
+                settle_timer.expires_after(std::chrono::milliseconds(60000));
                 boost::system::error_code settle_ec;
                 co_await settle_timer.async_wait(asio::redirect_error(asio::use_awaitable, settle_ec));
 
@@ -414,6 +419,12 @@ namespace net_discovery {
                     }
                     //Если задача не пуста (для этого протокола есть коммутаторы)
                     if (!telnet_tasks.empty()) {
+
+                        asio::steady_timer tel_gap(executor_);
+                        tel_gap.expires_after(std::chrono::seconds(5));
+                        boost::system::error_code gap_ec;
+                        co_await tel_gap.async_wait(asio::redirect_error(asio::use_awaitable, gap_ec));
+
                         //Опрашиваем коммутаторы по протоколу Telnet параллельно
                         auto t_res = co_await telnet_pool_->execute_parallel_commands(telnet_tasks, config_.phase1_timeout, config_.worker_concurrency);
                         //Добавляем в результат опроса устройства
@@ -465,106 +476,6 @@ namespace net_discovery {
                     }
                 }
 
-                /*// 2. Формируем параллельные задачи для SSH и Telnet пулов
-                std::vector<DeviceTask> ssh_tasks;
-                std::vector<DeviceTask> telnet_tasks;
-
-                // Универсальная стартовая команда разведки (или определяется по баннеру)
-                dispatch_tasks_by_protocol(scan_res.alive_hosts, ssh_tasks, telnet_tasks);
-
-                //Унифицированный результат опроса устройства
-                std::vector<DeviceResult> all_results;
-
-                // 3. Параллельно опрашиваем SSH и Telnet устройства в текущем сегменте
-
-                //Если задача не пуста (для этого протокола есть коммутаторы)
-                if (!ssh_tasks.empty()) {
-                    //Опрашиваем коммутаторы по протоколу SSH параллельно
-                    auto ssh_res = co_await ssh_pool_->execute_parallel_commands(
-                            ssh_tasks, config_.phase1_timeout, config_.worker_concurrency);
-                    //Добавляем в результат опроса устройства
-                    all_results.insert(all_results.end(),
-                                       std::make_move_iterator(ssh_res.begin()), std::make_move_iterator(ssh_res.end()));
-                }
-                //Если задача не пуста (для этого протокола есть коммутаторы)
-                if (!telnet_tasks.empty()) {
-                    //Опрашиваем коммутаторы по протоколу Telnet параллельно
-                    auto tel_res = co_await telnet_pool_->execute_parallel_commands(
-                            telnet_tasks, config_.phase1_timeout, config_.worker_concurrency);
-                    //Добавляем в результат опроса устройства
-                    all_results.insert(all_results.end(),
-                                       std::make_move_iterator(tel_res.begin()), std::make_move_iterator(tel_res.end()));
-                }
-
-                // 4. Разбираем ответы, пополняем белый список MAC и расширяем очередь подсетей
-                // Временный накопитель данных для текущего L2-сегмента (подсеть + свободный IP-маяк + список ответивших свитчей);
-                // если в сегменте нашлись управляемые коммутаторы, в конце итерации переносится в общий список ready_domains
-                L2DomainBatch domain_batch;
-                domain_batch.subnet = current_subnet;
-                domain_batch.beacon_ip = scan_res.free_beacon_ip;
-
-                //Для каждого ответившего устройства
-                for (const auto& res : all_results) {
-                    std::cout << "  [Фаза 1] " << res.ip << ":" << res.port
-                              << " -> " << (res.success ? "OK (" + std::to_string(res.raw_output.size()) + " байт)"
-                                                          : "ОШИБКА: " + res.error_message) << "\n";
-                    // Не ответившие или чужие хосты пропускаем
-                    if (!res.success) {
-
-                        continue;
-                    }
-
-                    //Разбор конфигурации и интерфейсов (Фаза 1)
-                    auto parsed_opt = parser_->parse_config_output(res.ip, res.raw_output);
-
-                    //Если результата нет — переходим к следующему устройству
-                    if (!parsed_opt.has_value()) {
-                        continue;
-                    }
-
-                    //Результат разбора конфигурации одного устройства (выход парсера в Фазе 1)
-                    ParsedDeviceConfig& cfg = *parsed_opt;
-                    //Отмечаем признак использования SSH
-                    cfg.use_ssh = (res.port == 22 || res.port == 2222);
-                    cfg.access_port = res.port;
-
-                    //Если base_mac есть — добавляем в белый список собственных MAC-адресов всех найденных концентраторов
-                    if (cfg.base_mac != 0) {
-                        concentrator_white_macs_.insert(cfg.base_mac);
-                    }
-
-                    std::cout << "    -> Вендор: " << cfg.vendor_profile
-                              << ", BaseMAC: 0x" << std::hex << cfg.base_mac << std::dec
-                              << ", L3-роутер: " << (cfg.is_l3_router ? "ДА" : "НЕТ")
-                              << ", подсетей: " << cfg.connected_subnets.size() << "\n";
-
-                    //Добавляем коммутатор во временный накопитель данных для текущего L2-сегмента
-                    domain_batch.switch_ips.push_back(cfg.ip);
-                    //Добавляем в кэш разведанных устройств по IP
-                    discovered_devices_[cfg.ip] = cfg;
-
-                    // Если устройство является L3-границей (маршрутизатором),
-                    // добавляем его новые локальные подсети в очередь BFS
-                    // Если парсер определил устройство как L3-маршрутизатор (извлек из его конфига 2+ подсети или маршруты),
-                    // перебираем все найденные на его интерфейсах локальные подсети (cfg.connected_subnets) и ставим ещё не посещённые в очередь BFS
-                    if (cfg.is_l3_router) {
-                        //Для каждой новой подсети текущего маршрутизатора
-                        for (const auto& next_sub : cfg.connected_subnets) {
-                            //Если в контейнере посещённых сетей нет новой подсети текущего маршрутизатора
-                            if (visited_subnets_.insert(make_subnet_key(next_sub)).second) {
-                                std::cout << "      + Новая подсеть в очередь BFS: "
-                                          << asio::ip::address_v4(next_sub.net_ip).to_string()
-                                          << " / " << asio::ip::address_v4(next_sub.mask).to_string() << "\n";
-                                //Добавляем его новую локальные подсеть в очередь BFS
-                                if (!single_subnet_only_)
-                                {
-                                    subnet_queue.push_back(next_sub);
-                                }
-                            }
-                        }
-                    }
-                }
-*/
                 // Этап 1.5: Поиск зависших TFortis (порт 23 открыт, порт 22 закрыт), перезагрузка через Web (HTTP Digest)
                 // и повторный опрос по Telnet (см. полную логику обработки stuck_ips, таймера на 45 сек и парсинга в исходных файлах интеграции)
                 //Восстановление зависших коммутаторов TFortis через перезагрузку по web-интерфейсу и повторный опрос по Telnet
@@ -597,11 +508,11 @@ namespace net_discovery {
                         }
                         if (!rebooted.empty())
                         {
-                            std::cout << " [WebReboot] Ждём 45 сек загрузки (" << rebooted.size() << " шт.)...\n";
+                            std::cout << " [WebReboot] Ждём загрузки (" << rebooted.size() << " шт.)...\n";
 
                             // Выдерживаем паузу 65 сек на аппаратную перезагрузку и инициализацию Telnet-демона коммутаторов
                             asio::steady_timer boot_timer(executor_);
-                            boot_timer.expires_after(std::chrono::seconds(65));
+                            boot_timer.expires_after(std::chrono::seconds(90));
                             boost::system::error_code boot_ec;
                             co_await boot_timer.async_wait(asio::redirect_error(asio::use_awaitable, boot_ec));
 
@@ -793,7 +704,7 @@ namespace net_discovery {
                         // Выдерживаем паузу 6 сек между Фазой 1 и Фазой 2, чтобы коммутаторы с ограниченным числом сессий
                         // (например, TFortis с 1 слотом) успели освободить VTY-линии после выгрузки конфигов
                         asio::steady_timer retry_pause(executor_);
-                        retry_pause.expires_after(std::chrono::seconds(6));
+                        retry_pause.expires_after(std::chrono::seconds(15));
                         boost::system::error_code pause_ec;
                         co_await retry_pause.async_wait(asio::redirect_error(asio::use_awaitable, pause_ec));
 
@@ -809,9 +720,9 @@ namespace net_discovery {
                                 }
                             }
                             if (any_rebooted) {
-                                std::cout << "  [Фаза 2 WebReboot] Ждём 45 сек загрузки...\n";
+                                std::cout << "  [Фаза 2 WebReboot] Ждём загрузки...\n";
                                 asio::steady_timer rb_timer(executor_);
-                                rb_timer.expires_after(std::chrono::seconds(65));
+                                rb_timer.expires_after(std::chrono::seconds(90));
                                 boost::system::error_code rb_ec;
                                 co_await rb_timer.async_wait(asio::redirect_error(asio::use_awaitable, rb_ec));
                             }

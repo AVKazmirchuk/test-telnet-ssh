@@ -9,6 +9,7 @@
 
 #include <string>
 #include <vector>
+#include <optional>
 
 #include "DeviceWorkerTypes.h"
 #include <boost/property_tree/ptree.hpp>
@@ -17,6 +18,30 @@
 
 
 namespace net_discovery {
+
+    struct AuthCredential {
+        std::string id, username, password;
+        std::vector<std::string> protocols;
+    };
+
+    struct VendorProfile {
+        std::string id, display_name, protocol, config_command, ping_template, fdb_command;
+        std::vector<std::string> detect_keywords, error_markers;
+    };
+
+    struct DeviceOverride {
+        std::string ip, vendor_id, credential_id, protocol;
+    };
+
+    struct ExternalAppConfig {
+        std::vector<uint16_t> scan_ports = {22, 23};
+        uint32_t auth_retry_delay_ms = 2000;
+        std::string default_vendor = "mes";
+        std::vector<AuthCredential> credentials;
+        std::vector<DeviceOverride> overrides;
+        std::vector<VendorProfile> vendors;
+    };
+
     // Внешние настройки сканирования из JSON: список TCP-портов и упорядоченный список профилей доступа
     struct ExternalCredentialsConfig  {
         std::vector<uint16_t> scan_ports = { 22, 23, 2200 };
@@ -25,81 +50,43 @@ namespace net_discovery {
     class ConfigLoader {
     public:
 
-        static ExternalCredentialsConfig  load_from_json(const std::string& json_path) {
-
-            //Объект чтения из JSON-файла
-            ExternalCredentialsConfig  cfg;
-
-            // Создаём корневой узел дерева свойств Boost.PropertyTree и загружаем в него структуру JSON-файла
+        static ExternalAppConfig load_from_json(const std::string& path) {
+            ExternalAppConfig cfg;
             boost::property_tree::ptree root;
-            boost::property_tree::read_json(json_path, root);
+            boost::property_tree::read_json(path, root);
+            cfg.auth_retry_delay_ms = root.get<uint32_t>("auth_retry_delay_ms", 2000);
+            cfg.default_vendor = root.get<std::string>("default_vendor", "mes");
 
-            // Если в файле задан массив scan_ports, заменяем дефолтный набор {22, 23, 2200} на порты пользователя
-            if (auto ports_node = root.get_child_optional("scan_ports")) {
-                //Очистить поле со значениями по умолчанию
-                cfg.scan_ports.clear();
-                //Для каждого значения
-                for (const auto& p : *ports_node) {
-                    //Получить номер порта
-                    // Читаем значение порта как uint16_t (при ошибке парсинга вернётся значение по умолчанию 0, без выброса исключения)
-                    uint16_t port = p.second.get_value<uint16_t>(0);
-                    //Если номер приемлемый - добавить в структуру
-                    if (port > 0) cfg.scan_ports.push_back(port);
-                }
-            }
-
-            // Лямбда разбора одного JSON-объекта в CredentialProfile; флаг has_ip включает чтение целевого IP для исключений
-            auto parse_entry = [](const boost::property_tree::ptree& node, bool has_ip) {
-                //Профиль учёиных данных
-                CredentialProfile prof;
-                //Получить учётные данные текущего узла
-                prof.username = node.get<std::string>("username", "");
-                prof.password = node.get<std::string>("password", "");
-
-                //Если адрес указан (должен быть учитан)
-                if (has_ip) {
-                    //Получить адрес
-                    std::string ip_str = node.get<std::string>("ip", "");
-                    //Если адрес непустой - записать в профиль
-                    if (!ip_str.empty()) prof.target_ip = ip_str;
-                }
-                //Получить команду
-                prof.initial_command = node.get<std::string>("config_command", "");
-                //Получить имя. Если адрес указан - читать из единичных точных профилей. В противном случае - в общих
-                // Читаем отображаемое имя профиля из поля "name"; если оно не задано в JSON, ставим метку по умолчанию ("override" или "profile")
-                prof.profile_name = node.get<std::string>("name", has_ip ? "override" : "profile");
-                //Читать протокол
-                prof.protocol = node.get<std::string>("protocol", "");
-
-                // Загружаем фразы-маркеры ошибок CLI, по которым воркеры отличают отказ свитча от валидного ответа
-                if (auto err_node = node.get_child_optional("error_markers")) {
-                    //Для каждого маркера
-                    for (const auto& e : *err_node) {
-                        //Получить значение
-                        std::string marker = e.second.get_value<std::string>("");
-                        //Если значение не пустое - добавить в профиль
-                        if (!marker.empty()) prof.error_markers.push_back(marker);
-                    }
-                }
-                //Вернуть профиль
-                return prof;
+            auto read_str_list = [](const boost::property_tree::ptree& n, const std::string& key) {
+                std::vector<std::string> out;
+                if (auto ch = n.get_child_optional(key))
+                    for (const auto& item : *ch)
+                        if (auto s = item.second.get_value<std::string>(""); !s.empty()) out.push_back(s);
+                return out;
             };
 
-            // Сначала загружаем точечные переопределения (overrides), затем общие профили — это задаёт строгий приоритет проверки
-            if (auto ov = root.get_child_optional("overrides")) {
-                //Для каждого объекта
-                for (const auto& item : *ov) {
-                    //Заполнить профиль
-                    cfg.profiles.push_back(parse_entry(item.second, true));
-                }
+            if (auto p_node = root.get_child_optional("scan_ports")) {
+                cfg.scan_ports.clear();
+                for (const auto& p : *p_node)
+                    if (uint16_t v = p.second.get_value<uint16_t>(0); v > 0) cfg.scan_ports.push_back(v);
             }
-            if (auto pr = root.get_child_optional("profiles")) {
-                //Для каждого объекта
-                for (const auto& item : *pr) {
-                    //Заполнить профиль
-                    cfg.profiles.push_back(parse_entry(item.second, false));
-                }
-            }
+            if (auto c_node = root.get_child_optional("credentials"))
+                for (const auto& item : *c_node)
+                    cfg.credentials.push_back({item.second.get<std::string>("id", ""),
+                                               item.second.get<std::string>("username", ""), item.second.get<std::string>("password", ""),
+                                               read_str_list(item.second, "protocols")});
+            if (auto o_node = root.get_child_optional("overrides"))
+                for (const auto& item : *o_node)
+                    cfg.overrides.push_back({item.second.get<std::string>("ip", ""),
+                                             item.second.get<std::string>("vendor_id", ""), item.second.get<std::string>("credential_id", ""),
+                                             item.second.get<std::string>("protocol", "ssh")});
+            if (auto v_node = root.get_child_optional("vendors"))
+                for (const auto& item : *v_node)
+                    cfg.vendors.push_back({item.second.get<std::string>("id", ""),
+                                           item.second.get<std::string>("display_name", ""), item.second.get<std::string>("protocol", "ssh"),
+                                           item.second.get<std::string>("config_command", ""), item.second.get<std::string>("ping_template", "ping {IP} count 1"),
+                                           item.second.get<std::string>("fdb_command", "show mac address-table"),
+                                           read_str_list(item.second, "detect_keywords"), read_str_list(item.second, "error_markers")});
             return cfg;
         }
     };

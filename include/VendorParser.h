@@ -40,7 +40,9 @@ namespace net_discovery {
         // значение — структура VendorProfile с набором CLI-команд для этого производителя
         // Хеш-таблица профилей вендоров (ключ — идентификатор вендора, например "eltex", "tfortis"):
         // обеспечивает мгновенный поиск O(1) без лишних сравнений строк
+        std::vector<VendorProfile> ordered_profiles_;
         std::unordered_map<std::string, VendorProfile> profiles_;
+        std::string default_vendor_;
 
         //Перевести все буквы в нижний регистр
         static std::string to_lower(std::string s) {
@@ -119,59 +121,11 @@ namespace net_discovery {
         }
 
     public:
-        UniversalDeviceParser() {
-            // 1. Eltex MES (коммутаторы доступа и агрегации — 90% парка)
-            profiles_["mes"] = VendorProfile{
-                    "eltex_mes",
-                    "Eltex MES Series",
-                    "show system; show running-config",
-                    "ping {IP} count 1",
-                    "show mac address-table"
-            };
-
-            // 2. Eltex ESR (маршрутизаторы / межсетевые экраны)
-            profiles_["eltex_esr"] = VendorProfile{
-                    "eltex_esr",
-                    "Eltex ESR Router",
-                    "show version; show running-config",
-                    "ping {IP} packets 1",
-                    "show mac address-table"
-            };
-
-            // 3. TFortis PSW (уличные промышленные коммутаторы — Telnet)
-            profiles_["tfortis"] = VendorProfile{
-                    "tfortis",
-                    "TFortis PSW",
-                    "show switch",
-                    "ping {IP}",
-                    "show fdb"
-            };
-
-            // 4. SNR (коммутаторы)
-            profiles_["snr"] = VendorProfile{
-                    "snr",
-                    "SNR Switch",
-                    "show version; show running-config",
-                    "ping -c 1 {IP}",
-                    "show mac address-table"
-            };
-
-            // 5. UserGate NGFW / UTM (ядро маршрутизации и межсетевой экран)
-            profiles_["usergate"] = VendorProfile{
-                    "usergate",
-                    "UserGate NGFW",
-                    "show network interface",
-                    "ping {IP} count 1",
-                    "show network arp"
-            };
-
-            profiles_["cisco"] = VendorProfile{
-                    "cisco",
-                    "Cisco IOS",
-                    "terminal length 0; show version; show running-config",
-                    "ping {IP} repeat 1",
-                    "show mac address-table"
-            };
+        UniversalDeviceParser(std::vector<VendorProfile> profiles, std::string default_vendor = "mes")
+                : ordered_profiles_(std::move(profiles)), default_vendor_(std::move(default_vendor)) {
+            for (const auto& p : ordered_profiles_) {
+                profiles_[p.id] = p;
+            }
         }
 
         // Позволяет добавлять или переопределять профили вендоров из JSON / Qt GUI

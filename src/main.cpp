@@ -25,7 +25,7 @@ std::string u32_to_ip_str(uint32_t ip) {
     return asio::ip::address_v4(ip).to_string();
 }
 
-asio::awaitable<void> run_factory_discovery_test( ExternalCredentialsConfig ext_cfg) {
+asio::awaitable<void> run_factory_discovery_test( ExternalCredentialsConfig app_cfg) {
     auto exec = co_await asio::this_coro::executor;
 
     // 1. Формируем стартовую точку разведки
@@ -63,7 +63,9 @@ asio::awaitable<void> run_factory_discovery_test( ExternalCredentialsConfig ext_
     auto scanner     = std::make_shared<TcpScanner>(exec);
     auto ssh_pool    = std::make_shared<SshWorkerPool>(exec);
     auto telnet_pool = std::make_shared<TelnetWorkerPool>(exec);
-    auto parser      = std::make_shared<UniversalDeviceParser>();
+    //auto parser      = std::make_shared<UniversalDeviceParser>();
+    auto parser = std::make_shared<net_discovery::UniversalDeviceParser>(
+            app_cfg.vendors, app_cfg.default_vendor);
 
     //std::string json_path = (argc > 1) ? argv[1] : "C:\secret\credentials.json";
     //auto ext_cfg = ConfigLoader::load_from_json(json_path);
@@ -71,7 +73,8 @@ asio::awaitable<void> run_factory_discovery_test( ExternalCredentialsConfig ext_
 
 
     // 3. Создаём Оркестратор и запускаем полный цикл (Фаза 1: BFS -> Фаза 2: FDB)
-    Orchestrator orchestrator(exec, scanner, ssh_pool, telnet_pool, parser, ext_cfg.profiles, ext_cfg.scan_ports);
+    //Orchestrator orchestrator(exec, scanner, ssh_pool, telnet_pool, parser, ext_cfg.profiles, ext_cfg.scan_ports);
+    Orchestrator orchestrator(exec, scanner, ssh_pool, telnet_pool, parser, app_cfg);
 
     auto t_start = std::chrono::steady_clock::now();
     co_await orchestrator.run_discovery(initial_subnets);
@@ -93,10 +96,11 @@ int main(int argc, char* argv[]) {
 
     try {
         std::string json_path = (argc > 1) ? argv[1] : "C:\\secret\\credentials.json";
-        auto ext_cfg = ConfigLoader::load_from_json(json_path);
+        //auto ext_cfg = ConfigLoader::load_from_json(json_path);
+        auto app_cfg = net_discovery::ConfigLoader::load_from_json("credentials.json");
 
         asio::io_context io_ctx;
-        asio::co_spawn(io_ctx, run_factory_discovery_test(ext_cfg), asio::detached);
+        asio::co_spawn(io_ctx, run_factory_discovery_test(app_cfg), asio::detached);
         io_ctx.run();
     }
     catch (const std::exception& e) {
