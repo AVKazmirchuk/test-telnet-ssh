@@ -35,6 +35,11 @@ namespace net_discovery {
         //Время ожидания после прогрева до выполнения основной команды
         std::chrono::milliseconds warmup_delay{2500};
         std::vector<std::string> error_markers;
+        std::string prompt_user;
+        std::string prompt_password;
+        std::string error_auth;
+        std::vector<std::string> prompts;
+        std::string pager_off_command;
     };
 
 // Унифицированный результат опроса устройства
@@ -55,6 +60,7 @@ namespace net_discovery {
         std::string profile_name = "default";
         std::vector<std::string> error_markers;
         std::string protocol = "";
+
     };
 
 // Единый интерфейс пула воркеров для Orchestrator

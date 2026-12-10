@@ -22,13 +22,13 @@
 namespace net_discovery {
 
 // Профиль CLI-команд для конкретного производителя (легко сериализуется в JSON для Qt GUI)
-    struct VendorProfile {
-        std::string id;                 // "eltex_mes", "eltex_esr", "snr", "tfortis"
-        std::string display_name;
-        std::string config_command;     // Команда чтения конфига и собственного MAC (Фаза 1)
-        std::string ping_template;      // Шаблон пинга с плейсхолдером {IP} (Фаза 2)
-        std::string fdb_command;        // Команда чтения MAC-таблицы (Фаза 2)
-    };
+    //struct VendorProfile {
+    //    std::string id;                 // "eltex_mes", "eltex_esr", "snr", "tfortis"
+    //    std::string display_name;
+    //    std::string config_command;     // Команда чтения конфига и собственного MAC (Фаза 1)
+    //    std::string ping_template;      // Шаблон пинга с плейсхолдером {IP} (Фаза 2)
+    //    std::string fdb_command;        // Команда чтения MAC-таблицы (Фаза 2)
+    //};
 
     // Универсальный парсер вывода CLI и менеджер профилей вендоров (Eltex, TFortis, SNR, UserGate).
     // Автоматически распознаёт производителя по тексту ответа, формирует вендор-зависимые команды
@@ -91,33 +91,25 @@ namespace net_discovery {
         }
 
         // Определение вендора по характерным маркерам в ответе CLI
+        //TODO пересмотреть логику определения. Сейчас считается количество встретившихся ключевых слов
         std::string detect_vendor(const std::string& raw_output) const {
             std::string lower = to_lower(raw_output);
+            std::string best_id = default_vendor_;
+            size_t best_score = 0;
 
-            if (lower.find("usergate") != std::string::npos || lower.find("ugos") != std::string::npos) {
-                return "usergate";
-            }
-            if (lower.find("eltex") != std::string::npos || lower.find("mes2") != std::string::npos ||
-                lower.find("mes3") != std::string::npos || lower.find("mes5") != std::string::npos) {
-                if (lower.find("esr-") != std::string::npos || lower.find("security gateway") != std::string::npos) {
-                    return "eltex_esr";
+            for (const auto& prof : ordered_profiles_) {
+                size_t score = 0;
+                for (const auto& kw : prof.detect_keywords) {
+                    if (!kw.empty() && lower.find(to_lower(kw)) != std::string::npos) {
+                        ++score;
+                    }
                 }
-                return "mes";
+                if (score > best_score) {
+                    best_score = score;
+                    best_id = prof.id;
+                }
             }
-            if (lower.find("tfortis") != std::string::npos || lower.find("fort-telecom") != std::string::npos) { return "tfortis"; }
-
-            if (lower.find("snr-") != std::string::npos || lower.find("ethernet1/0/") != std::string::npos || lower.find("snr switch") != std::string::npos ||
-                    lower.find("enos software") != std::string::npos) {
-                return "snr";
-            }
-            if (lower.find("esr-") != std::string::npos || lower.find("eltex") != std::string::npos && lower.find("security gateway") != std::string::npos) {
-                return "eltex_esr";
-            }
-            if (lower.find("cisco") != std::string::npos || lower.find("base ethernet mac address") != std::string::npos) {
-                return "cisco";
-            }
-            // По умолчанию для вашего парка (90%) — коммутаторы Eltex MES
-            return "mes";
+            return best_id;
         }
 
     public:

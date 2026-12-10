@@ -19,34 +19,47 @@
 
 namespace net_discovery {
 
+    struct ProtocolConfig {
+        std::string name;
+        std::vector<uint16_t> ports;
+    };
+
     struct AuthCredential {
         std::string id, username, password;
-        std::vector<std::string> protocols;
     };
 
     struct VendorProfile {
-        std::string id, display_name, protocol, config_command, ping_template, fdb_command;
-        std::vector<std::string> detect_keywords, error_markers;
+        std::string id, display_name, prompt_user_for_telnet, prompt_password_for_telnet, error_auth_for_telnet;
+        std::string pager_off_command, general_info_command, config_command, ping_template, fdb_command;
+        std::vector<std::string> detect_keywords, prompts, error_markers;
     };
+
+    // Внешние настройки сканирования из JSON: список TCP-портов и упорядоченный список профилей доступа
+    //struct ExternalCredentialsConfig  {
+    //    std::vector<uint16_t> scan_ports = { 22, 23, 2200 };
+    //    std::vector<CredentialProfile> profiles;
+    //};
 
     struct DeviceOverride {
         std::string ip, vendor_id, credential_id, protocol;
     };
 
     struct ExternalAppConfig {
-        std::vector<uint16_t> scan_ports = {22, 23};
         uint32_t auth_retry_delay_ms = 2000;
         std::string default_vendor = "mes";
+        std::vector<ProtocolConfig> protocols;
         std::vector<AuthCredential> credentials;
         std::vector<DeviceOverride> overrides;
         std::vector<VendorProfile> vendors;
+
+        std::vector<uint16_t> get_all_ports() const {
+            std::vector<uint16_t> out;
+            for (const auto& pr : protocols)
+                for (uint16_t p : pr.ports) out.push_back(p);
+            return out.empty() ? std::vector<uint16_t>{22, 23} : out;
+        }
     };
 
-    // Внешние настройки сканирования из JSON: список TCP-портов и упорядоченный список профилей доступа
-    struct ExternalCredentialsConfig  {
-        std::vector<uint16_t> scan_ports = { 22, 23, 2200 };
-        std::vector<CredentialProfile> profiles;
-    };
     class ConfigLoader {
     public:
 
@@ -57,38 +70,63 @@ namespace net_discovery {
             cfg.auth_retry_delay_ms = root.get<uint32_t>("auth_retry_delay_ms", 2000);
             cfg.default_vendor = root.get<std::string>("default_vendor", "mes");
 
-            auto read_str_list = [](const boost::property_tree::ptree& n, const std::string& key) {
-                std::vector<std::string> out;
-                if (auto ch = n.get_child_optional(key))
-                    for (const auto& item : *ch)
-                        if (auto s = item.second.get_value<std::string>(""); !s.empty()) out.push_back(s);
-                return out;
+            if (auto pr_node = root.get_child_optional("protocols")) {
+                for (const auto& item : *pr_node) {
+                    ProtocolConfig p;
+                    p.name = item.second.get<std::string>("name", "");
+                    if (auto ports_n = item.second.get_child_optional("ports"))
+                        for (const auto& port_el : *ports_n)
+                            if (uint16_t v = port_el.second.get_value<uint16_t>(0); v > 0) p.ports.push_back(v);
+                    cfg.protocols.push_back(std::move(p));
+                }
+            }
+
+            auto read_arr = [](const auto& node, const std::string& key) {
+                std::vector<std::string> res;
+                if (auto child = node.get_child_optional(key))
+                    for (const auto& entry : *child)
+                        if (auto val = entry.second.get_value<std::string>(""); !val.empty()) res.push_back(val);
+                return res;
             };
 
-            if (auto p_node = root.get_child_optional("scan_ports")) {
-                cfg.scan_ports.clear();
-                for (const auto& p : *p_node)
-                    if (uint16_t v = p.second.get_value<uint16_t>(0); v > 0) cfg.scan_ports.push_back(v);
+            if (auto c_node = root.get_child_optional("credentials")) {
+                for (const auto& item : *c_node) {
+                    cfg.credentials.push_back({
+                                                      item.second.get<std::string>("id", ""),
+                                                      item.second.get<std::string>("username", ""),
+                                                      item.second.get<std::string>("password", "")
+                                              });
+                }
             }
-            if (auto c_node = root.get_child_optional("credentials"))
-                for (const auto& item : *c_node)
-                    cfg.credentials.push_back({item.second.get<std::string>("id", ""),
-                                               item.second.get<std::string>("username", ""), item.second.get<std::string>("password", ""),
-                                               read_str_list(item.second, "protocols")});
-            if (auto o_node = root.get_child_optional("overrides"))
-                for (const auto& item : *o_node)
-                    cfg.overrides.push_back({item.second.get<std::string>("ip", ""),
-                                             item.second.get<std::string>("vendor_id", ""), item.second.get<std::string>("credential_id", ""),
-                                             item.second.get<std::string>("protocol", "ssh")});
-            if (auto v_node = root.get_child_optional("vendors"))
-                for (const auto& item : *v_node)
-                    cfg.vendors.push_back({item.second.get<std::string>("id", ""),
-                                           item.second.get<std::string>("display_name", ""), item.second.get<std::string>("protocol", "ssh"),
-                                           item.second.get<std::string>("config_command", ""), item.second.get<std::string>("ping_template", "ping {IP} count 1"),
-                                           item.second.get<std::string>("fdb_command", "show mac address-table"),
-                                           read_str_list(item.second, "detect_keywords"), read_str_list(item.second, "error_markers")});
+
+            if (auto o_node = root.get_child_optional("overrides")) {
+                for (const auto& item : *o_node) {
+                    cfg.overrides.push_back({
+                                                    item.second.get<std::string>("ip", ""),
+                                                    item.second.get<std::string>("vendor_id", ""),
+                                                    item.second.get<std::string>("credential_id", ""),
+                                                    item.second.get<std::string>("protocol", "")
+                                            });
+                }
+            }
+
+            if (auto v_node = root.get_child_optional("vendors")) {
+                for (const auto& item : *v_node) {
+                    const auto& n = item.second;
+                    cfg.vendors.push_back({
+                                                  n.get<std::string>("id", ""), n.get<std::string>("display_name", ""),
+                                                  n.get<std::string>("prompt_user_for_telnet", ""), n.get<std::string>("prompt_password_for_telnet", ""),
+                                                  n.get<std::string>("error_auth_for_telnet", ""), n.get<std::string>("pager_off_command", ""),
+                                                  n.get<std::string>("general_info_command", ""), n.get<std::string>("config_command", ""),
+                                                  n.get<std::string>("ping_template", "ping {IP} count 1"), n.get<std::string>("fdb_command", "show mac address-table"),
+                                                  read_arr(n, "detect_keywords"), read_arr(n, "prompts"), read_arr(n, "error_markers")
+                                          });
+                }
+            }
+
             return cfg;
         }
     };
+
 } // namespace net_discovery
 #endif //TEST_TELNET_SSH_SOLUTION_CONFIGLOADER_H

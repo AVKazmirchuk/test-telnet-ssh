@@ -25,7 +25,7 @@ std::string u32_to_ip_str(uint32_t ip) {
     return asio::ip::address_v4(ip).to_string();
 }
 
-asio::awaitable<void> run_factory_discovery_test( ExternalCredentialsConfig app_cfg) {
+asio::awaitable<void> run_factory_discovery_test( ExternalAppConfig app_cfg) {
     auto exec = co_await asio::this_coro::executor;
 
     // 1. Формируем стартовую точку разведки
@@ -97,7 +97,7 @@ int main(int argc, char* argv[]) {
     try {
         std::string json_path = (argc > 1) ? argv[1] : "C:\\secret\\credentials.json";
         //auto ext_cfg = ConfigLoader::load_from_json(json_path);
-        auto app_cfg = net_discovery::ConfigLoader::load_from_json("credentials.json");
+        auto app_cfg = net_discovery::ConfigLoader::load_from_json(json_path);
 
         asio::io_context io_ctx;
         asio::co_spawn(io_ctx, run_factory_discovery_test(app_cfg), asio::detached);

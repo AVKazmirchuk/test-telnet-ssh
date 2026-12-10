@@ -366,52 +366,68 @@ namespace net_discovery
                     //// Максимальный таймаут ожидания ответа коммутатора на каждом шаге диалога авторизации (Login -> Password -> CLI)
                     auto auth_step_timeout = std::chrono::milliseconds(5000);
 
-                    // Варианты приглашения ввода логина разных вендоров (например, "User Name>" у Eltex, "login:" у TFortis/Linux, "Username:" у Cisco)
-                    const std::vector<std::string> login_prompts = {"user name>", "username:", "login:", "user:"};
-                    // Варианты приглашения ввода пароля разных вендоров ("User Password>" у Eltex, "Password:" у Cisco/TFortis/SNR)
-                    const std::vector<std::string> pass_prompts = {"user password>", "password:", "pass:"};
-                    // Признак успешного входа в привилегированный режим командной строки (CLI prompt)
-                    const std::vector<std::string> cli_prompts = {"#", ">"};
+                    const std::vector<std::string> login_prompts = task.prompt_user.empty()
+                                                                   ? std::vector<std::string>{"user name>", "username:", "login:", "user:"}
+                                                                   : std::vector<std::string>{task.prompt_user};
+                    const std::vector<std::string> pass_prompts = task.prompt_password.empty()
+                                                                  ? std::vector<std::string>{"user password>", "password:", "pass:"}
+                                                                  : std::vector<std::string>{task.prompt_password};
+                    const std::vector<std::string> cli_prompts = task.prompts.empty()
+                                                                 ? std::vector<std::string>{"#", ">"}
+                                                                 : task.prompts;
 
 
                     // 1. Ждём приглашения логина
 
-                    // Если коммутатор после паузы ничего не прислал сам — отправляем "\r\n", чтобы вызвать приглашение входа
-                    if (session_buffer.empty())
-                    {
-                        //Будем его
+                    bool already_logged_in = false;
+                    std::vector<std::string> init_prompts = login_prompts;
+                    init_prompts.insert(init_prompts.end(), cli_prompts.begin(), cli_prompts.end());
+
+                    if (session_buffer.empty()) send_text(session, "\r\n");
+
+                    if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, init_prompts, auth_step_timeout)) {
                         send_text(session, "\r\n");
-                    }
-
-                    // Ждём приглашение логина; если за 5 сек ответа нет (первый Enter мог потеряться при инициализации), пробуем разбудить свитч повторно
-                    if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, login_prompts,
-                                                      auth_step_timeout))
-                    {
-
-                        //Ещё раз будем его
-                        send_text(session, "\r\n");
-
-                        //Если и во второй раз он не прислал ничего
-                        if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
-                                                          login_prompts, auth_step_timeout))
-                        {
+                        if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, init_prompts, auth_step_timeout)) {
                             result.error_message = "Timeout waiting for Login prompt";
-                            //Выходим из функции
                             co_return result;
                         }
                     }
+
+                    if (!contains_any_prompt_icase(session_buffer, login_prompts) && contains_cli_prompt(session_buffer, cli_prompts)) {
+                        already_logged_in = true;
+                    }
+
+                    // Если коммутатор после паузы ничего не прислал сам — отправляем "\r\n", чтобы вызвать приглашение входа
+                    //if (session_buffer.empty())
+                    //{
+                    //    //Будем его
+                    //    send_text(session, "\r\n");
+                    //}
+
+                    // Ждём приглашение логина; если за 5 сек ответа нет (первый Enter мог потеряться при инициализации), пробуем разбудить свитч повторно
+                    //if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, login_prompts,
+                    //                                  auth_step_timeout))
+                    //
+
+                        //Ещё раз будем его
+                    //    send_text(session, "\r\n");
+
+                        //Если и во второй раз он не прислал ничего
+                    //    if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
+                    //                                      login_prompts, auth_step_timeout))
+                    //    {
+                    //        result.error_message = "Timeout waiting for Login prompt";
+                            //Выходим из функции
+                    //        co_return result;
+                    //    }
+                    //}
 
                     // Если в приветственном баннере опознан TFortis, но текущая задача запущена с профилем другого вендора (не содержит команд switch/mac/fdb) —
                     // досрочно прерываем сессию до ввода пароля, чтобы не тратить время и не занимать единственный Telnet-слот свитча
                     // ВРЕМЕННЫЙ ФИЛЬТР (TODO: вынести идентификацию вендора в конфиг):
                     // досрочно прерываем сессию, если по баннеру виден TFortis, а задача запущена с командой другого профиля,
                     // чтобы не блокировать единственный Telnet-слот свитча перебором чужих паролей
-                    if (contains_any_prompt_icase(session_buffer, {"tfortis"}) &&
-                        !contains_any_prompt_icase(task.command, {"switch", "mac", "fdb"}))
-                    {
-                        result.error_message = "Skipped TFortis for non-TFortis profile";
-                        co_return result;
-                    }
+
 
                     // Небольшая пауза (250 мс) перед вводом логина: страховка, чтобы медленный контроллер свитча гарантированно дослал хвост баннера и открыл буфер ввода
                     asio::steady_timer step_delay1(executor_);
@@ -431,196 +447,210 @@ namespace net_discovery
                     //}
                     //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
 
-
-                    //Очистить буфер, чтобы не мешало ждать следующий ответ (приглашение пароля)
-                    session_buffer.clear();
-
-                    // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
-                    // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
-                    co_await send_text_paced(executor_, session, task.username, true);
-
-                    //if (task.ip == "10.178.18.184") {
-                    //std::cout << "[DEBUG 184] buf_after_input_user = [" << session_buffer << "]\n";
-                    //}
-                    //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
-
-                    /*{
-                        std::string p = task.username + std::string("\r\n", 2);
-                        boost::system::error_code wec;
-                        asio::write(socket, asio::buffer(p), wec);
-                    }*/
-
-                    // 2. Ждём приглашения пароля
-                    // Ждём приглашения ввода пароля (из списка pass_prompts) в течение auth_step_timeout
-                    if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, pass_prompts,
-                                                      auth_step_timeout))
+                    if (!already_logged_in)
                     {
-                        // Берём последние 60 символов буфера ("хвост" ответа свитча) для диагностики причины сбоя в логе
-                        std::string tail =
-                                session_buffer.size() > 60 ? session_buffer.substr(session_buffer.size() - 60)
-                                                           : session_buffer;
-                        // Заменяем переводы строк (\r, \n) на пробелы, чтобы сообщение об ошибке в консоли не разрывалось на несколько строк
-                        for (char &c: tail)
+                        //Очистить буфер, чтобы не мешало ждать следующий ответ (приглашение пароля)
+                        session_buffer.clear();
+
+                        // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
+                        // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
+                        co_await send_text_paced(executor_, session, task.username, true);
+
+                        //if (task.ip == "10.178.18.184") {
+                        //std::cout << "[DEBUG 184] buf_after_input_user = [" << session_buffer << "]\n";
+                        //}
+                        //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
+
+                        /*{
+                            std::string p = task.username + std::string("\r\n", 2);
+                            boost::system::error_code wec;
+                            asio::write(socket, asio::buffer(p), wec);
+                        }*/
+
+                        // 2. Ждём приглашения пароля
+                        // Ждём приглашения ввода пароля (из списка pass_prompts) в течение auth_step_timeout
+                        if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, pass_prompts,
+                                                          auth_step_timeout))
                         {
-                            if (c == '\r' || c == '\n') c = ' ';
+                            // Берём последние 60 символов буфера ("хвост" ответа свитча) для диагностики причины сбоя в логе
+                            std::string tail =
+                                    session_buffer.size() > 60 ? session_buffer.substr(session_buffer.size() - 60)
+                                                               : session_buffer;
+                            // Заменяем переводы строк (\r, \n) на пробелы, чтобы сообщение об ошибке в консоли не разрывалось на несколько строк
+                            for (char &c: tail)
+                            {
+                                if (c == '\r' || c == '\n') c = ' ';
+                            }
+                            result.error_message = "Timeout waiting for Password prompt. Tail: [" + tail + "]";
+                            co_return result;
                         }
-                        result.error_message = "Timeout waiting for Password prompt. Tail: [" + tail + "]";
-                        co_return result;
-                    }
 
-                    // Небольшая пауза (150 мс) после приглашения пароля: даём коммутатору время переключить консоль в режим ввода пароля
-                    asio::steady_timer step_delay2(executor_);
-                    step_delay2.expires_after(std::chrono::milliseconds(350));
-                    boost::system::error_code delay_ec2;
-                    co_await step_delay2.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec2));
+                        // Небольшая пауза (150 мс) после приглашения пароля: даём коммутатору время переключить консоль в режим ввода пароля
+                        asio::steady_timer step_delay2(executor_);
+                        step_delay2.expires_after(std::chrono::milliseconds(350));
+                        boost::system::error_code delay_ec2;
+                        co_await step_delay2.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec2));
 
-                    //if (task.ip == "10.178.18.184") {
-                    //std::cout << "[DEBUG 184] buf_before_input_password = [" << session_buffer << "]\n";
-                    //}
-                    //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
+                        //if (task.ip == "10.178.18.184") {
+                        //std::cout << "[DEBUG 184] buf_before_input_password = [" << session_buffer << "]\n";
+                        //}
+                        //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
 
-                    //Очистить буфер, чтобы не мешало ждать следующий ответ (приглашение пароля)
-                    session_buffer.clear();
+                        //Очистить буфер, чтобы не мешало ждать следующий ответ (приглашение пароля)
+                        session_buffer.clear();
 
-                    // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
-                    // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
-                    co_await send_text_paced(executor_, session, task.password, true);
+                        // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
+                        // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
+                        co_await send_text_paced(executor_, session, task.password, true);
 
-                    //if (task.ip == "10.178.18.184") {
-                    //std::cout << "[DEBUG 184] buf_after_input_password = [" << session_buffer << "]\n";
-                    //}
-                    //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
+                        //if (task.ip == "10.178.18.184") {
+                        //std::cout << "[DEBUG 184] buf_after_input_password = [" << session_buffer << "]\n";
+                        //}
+                        //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
 
-                    /*{
-                        std::string p = task.password + "\r";
-                        boost::system::error_code wec;
-                        asio::write(socket, asio::buffer(p), wec);
-                    }*/
+                        /*{
+                            std::string p = task.password + "\r";
+                            boost::system::error_code wec;
+                            asio::write(socket, asio::buffer(p), wec);
+                        }*/
 
-                    /*{
-                        std::string full_pass = task.password + std::string("\r\n", 2);
-                        asio::steady_timer byte_timer(executor_);
-                        boost::system::error_code wec;
-                        for (char ch : full_pass) {
-                            asio::write(socket, asio::buffer(&ch, 1), wec);
-                            byte_timer.expires_after(std::chrono::milliseconds(15));
-                            co_await byte_timer.async_wait(asio::redirect_error(asio::use_awaitable, wec));
-                        }
-                    }*/
+                        /*{
+                            std::string full_pass = task.password + std::string("\r\n", 2);
+                            asio::steady_timer byte_timer(executor_);
+                            boost::system::error_code wec;
+                            for (char ch : full_pass) {
+                                asio::write(socket, asio::buffer(&ch, 1), wec);
+                                byte_timer.expires_after(std::chrono::milliseconds(15));
+                                co_await byte_timer.async_wait(asio::redirect_error(asio::use_awaitable, wec));
+                            }
+                        }*/
 
-                    // Маркеры завершения проверки пароля: либо успешный вход в CLI ("#"), либо явный отказ/повторный запрос логина
-                    const std::vector<std::string> auth_or_cli_prompts = {
-                            "#", ">", "incorrect username", "authentication failed", "login invalid", "bad password"
-                    };
-                    // Читаем ответ свитча до появления любого из маркеров (чтобы не ждать весь таймаут при неверном пароле);
-                    // возвращаемый bool не проверяем, так как содержимое буфера разберём ниже
-                    co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, auth_or_cli_prompts,
-                                                 auth_step_timeout, true);
-
+                        // Маркеры завершения проверки пароля: либо успешный вход в CLI ("#"), либо явный отказ/повторный запрос логина
+                        std::vector<std::string> auth_or_cli_prompts = cli_prompts;
+                        if (!task.error_auth.empty()) auth_or_cli_prompts.push_back(task.error_auth);
+                        auth_or_cli_prompts.insert(auth_or_cli_prompts.end(),
+                                                   {"incorrect", "failed", "invalid", "bad password"});
+                        // Читаем ответ свитча до появления любого из маркеров (чтобы не ждать весь таймаут при неверном пароле);
+                        // возвращаемый bool не проверяем, так как содержимое буфера разберём ниже
+                        co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
+                                                     auth_or_cli_prompts,
+                                                     auth_step_timeout, true);
 
 
-                    //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194 AFTER_PASS] buf=[" << session_buffer << "]\n";
 
-                    // Ждём оперативного приглашения CLI ("#" или ">")
-                    /*if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true)) {
-                        if (contains_any_prompt_icase(session_buffer, login_prompts)) {
-                            session_buffer.clear();
-                            send_text(session, task.username + "\r\n");
-                            if (co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, pass_prompts, auth_step_timeout)) {
+                        //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194 AFTER_PASS] buf=[" << session_buffer << "]\n";
+
+                        // Ждём оперативного приглашения CLI ("#" или ">")
+                        /*if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true)) {
+                            if (contains_any_prompt_icase(session_buffer, login_prompts)) {
                                 session_buffer.clear();
-                                send_text(session, task.password + "\r\n");
-                                if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true)) {
-                                    result.error_message = "Auth/CLI failed on retry. Tail: [" + session_buffer + "]";
+                                send_text(session, task.username + "\r\n");
+                                if (co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, pass_prompts, auth_step_timeout)) {
+                                    session_buffer.clear();
+                                    send_text(session, task.password + "\r\n");
+                                    if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true)) {
+                                        result.error_message = "Auth/CLI failed on retry. Tail: [" + session_buffer + "]";
+                                        co_return result;
+                                    }
+                                } else {
+                                    result.error_message = "Timeout waiting for Password prompt on retry";
                                     co_return result;
                                 }
                             } else {
-                                result.error_message = "Timeout waiting for Password prompt on retry";
+                                result.error_message = "Auth/CLI failed. Tail: [" + session_buffer + "]";
                                 co_return result;
                             }
-                        } else {
-                            result.error_message = "Auth/CLI failed. Tail: [" + session_buffer + "]";
-                            co_return result;
-                        }
-                    }*/
+                        }*/
 
-                    //if (task.ip == "10.178.18.184") {
-                    //std::cout << "[DEBUG 184] after_1st_pass = [" << session_buffer << "]\n";
-                    //}
+                        //if (task.ip == "10.178.18.184") {
+                        //std::cout << "[DEBUG 184] after_1st_pass = [" << session_buffer << "]\n";
+                        //}
 
-                    // 3. Если пароль не прошёл - пробуем ещё раз ввести логин и пароль.
-                    // Результат ввода пароля (есть ли символ #, пароль подошёл)
-                    // Проверяем, появился ли в самом конце буфера (хвосте) знак '#' — признак успешного входа в консоль
-                    bool auth_rejected = contains_any_prompt_icase(session_buffer, {
-                            "incorrect", "failed", "invalid", "bad password", "login:", "password:", "user name>"
-                    });
-                    bool auth_ok = contains_cli_prompt(session_buffer, cli_prompts) ||
-                                   (!auth_rejected && session_buffer.size() > task.password.size() + 2);
+                        // 3. Если пароль не прошёл - пробуем ещё раз ввести логин и пароль.
+                        // Результат ввода пароля (есть ли символ #, пароль подошёл)
+                        // Проверяем, появился ли в самом конце буфера (хвосте) знак '#' — признак успешного входа в консоль
+                        bool auth_rejected = (!task.error_auth.empty() &&
+                                              contains_any_prompt_icase(session_buffer, {task.error_auth})) ||
+                                             contains_any_prompt_icase(session_buffer, {
+                                                     "incorrect", "failed", "invalid", "bad password", "login:",
+                                                     "password:", "user name>"
+                                             });
 
-                    // Если с первого раза войти не удалось, но свитч снова ждёт логин — делаем повторную попытку входа
-                    if (!auth_ok)
-                    {
-                        // Если знак '#' не получен — проверяем, не предложил ли свитч ввести логин повторно
-                        if (contains_any_prompt_icase(session_buffer, login_prompts))
+                        bool auth_ok = contains_cli_prompt(session_buffer, cli_prompts) ||
+                                       (!auth_rejected && session_buffer.size() > task.password.size() + 2);
+
+                        // Если с первого раза войти не удалось, но свитч снова ждёт логин — делаем повторную попытку входа
+                        if (!auth_ok)
                         {
-                            //Очистить буфер, чтобы не мешало ждать следующий ответ (приглашение пароля)
-                            session_buffer.clear();
-                            //send_text(session, task.username + "\r\n");
-                            // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
-                            // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
-                            // Повторно отправляем логин (task.username) посимвольно
-                            co_await send_text_paced(executor_, session, task.username, true);
-
-                            // Выдерживаем паузу 200 мс, чтобы коммутатор успел обработать логин и выдать приглашение пароля
-                            asio::steady_timer step_delay3(executor_);
-                            step_delay3.expires_after(std::chrono::milliseconds(200));
-                            boost::system::error_code delay_ec3;
-                            co_await step_delay3.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec3));
-
-                            // Ждём появления приглашения пароля (pass_prompts) в течение auth_step_timeout
-                            if (co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
-                                                             pass_prompts, auth_step_timeout))
+                            // Если знак '#' не получен — проверяем, не предложил ли свитч ввести логин повторно
+                            if (contains_any_prompt_icase(session_buffer, login_prompts))
                             {
-                                // Очищаем буфер от текста приглашения пароля
+                                //Очистить буфер, чтобы не мешало ждать следующий ответ (приглашение пароля)
                                 session_buffer.clear();
-                                //send_text(session, task.password + "\r\n");
+                                //send_text(session, task.username + "\r\n");
+                                // Корутина «человеческого» ввода текста: отправляет строку посимвольно с паузой 20 мс,
+                                // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
+                                // Повторно отправляем логин (task.username) посимвольно
+                                co_await send_text_paced(executor_, session, task.username, true);
 
-                                // Пауза 150 мс: даём коммутатору переключить буфер в режим приёма пароля
-                                asio::steady_timer step_delay4(executor_);
-                                step_delay4.expires_after(std::chrono::milliseconds(150));
-                                boost::system::error_code delay_ec4;
-                                co_await step_delay4.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec4));
+                                // Выдерживаем паузу 200 мс, чтобы коммутатор успел обработать логин и выдать приглашение пароля
+                                asio::steady_timer step_delay3(executor_);
+                                step_delay3.expires_after(std::chrono::milliseconds(200));
+                                boost::system::error_code delay_ec3;
+                                co_await step_delay3.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec3));
 
-                                // Повторно отправляем пароль посимвольно
-                                co_await send_text_paced(executor_, session, task.password, true);
+                                // Ждём появления приглашения пароля (pass_prompts) в течение auth_step_timeout
+                                if (co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
+                                                                 pass_prompts, auth_step_timeout))
+                                {
+                                    // Очищаем буфер от текста приглашения пароля
+                                    session_buffer.clear();
+                                    //send_text(session, task.password + "\r\n");
 
-                                // Читаем ответ свитча до появления любого из маркеров (чтобы не ждать весь таймаут при неверном пароле);
-                                // возвращаемый bool не проверяем, так как содержимое буфера разберём ниже
-                                co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
-                                                             auth_or_cli_prompts, auth_step_timeout, true);
-                                //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194 AFTER_PASS] buf=[" << session_buffer << "]\n";
-                                // Проверяем, появился ли в самом конце буфера (хвосте) знак '#' — признак успешного входа в консоль
-                                auth_ok = contains_cli_prompt(session_buffer, cli_prompts);
+                                    // Пауза 150 мс: даём коммутатору переключить буфер в режим приёма пароля
+                                    asio::steady_timer step_delay4(executor_);
+                                    step_delay4.expires_after(std::chrono::milliseconds(150));
+                                    boost::system::error_code delay_ec4;
+                                    co_await step_delay4.async_wait(
+                                            asio::redirect_error(asio::use_awaitable, delay_ec4));
+
+                                    // Повторно отправляем пароль посимвольно
+                                    co_await send_text_paced(executor_, session, task.password, true);
+
+                                    // Читаем ответ свитча до появления любого из маркеров (чтобы не ждать весь таймаут при неверном пароле);
+                                    // возвращаемый bool не проверяем, так как содержимое буфера разберём ниже
+                                    co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
+                                                                 auth_or_cli_prompts, auth_step_timeout, true);
+                                    //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194 AFTER_PASS] buf=[" << session_buffer << "]\n";
+                                    // Проверяем, появился ли в самом конце буфера (хвосте) знак '#' — признак успешного входа в консоль
+                                    auth_ok = contains_cli_prompt(session_buffer, cli_prompts);
+                                }
                             }
                         }
+
+                        // Если второй раз войти не удалось
+                        if (!auth_ok)
+                        {
+                            result.error_message = "Auth/CLI failed. Tail: [" + session_buffer + "]";
+                            //завершаем работу с устройством
+                            co_return result;
+                        }
+
+                        // Очищаем буфер от текста
+                        session_buffer.clear();
+
                     }
-
-                    // Если второй раз войти не удалось
-                    if (!auth_ok)
-                    {
-                        result.error_message = "Auth/CLI failed. Tail: [" + session_buffer + "]";
-                        //завершаем работу с устройством
-                        co_return result;
-                    }
-
-                    // Очищаем буфер от текста
-                    session_buffer.clear();
-
-
 
                     // 4. Если задана команда прогрева FDB (Фаза 2: ping + пауза в той же сессии)
                     // Проверяем, что команда прогрева задана (не nullopt) и сама строка команды не пустая ("")
                     if (task.warmup_command.has_value() && !task.warmup_command->empty())
                     {
+                        if (!task.pager_off_command.empty()) {
+                            session_buffer.clear();
+                            co_await send_text_paced(executor_, session, task.pager_off_command, true);
+                            co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true);
+                        }
+
                         //std::string ping_payload = *task.warmup_command + "\r\n";
                         //send_text(session, *task.warmup_command + "\r\n");
                         // Посимвольно отправляем команду прогрева (например, ping на свободный IP-маяк)
@@ -670,7 +700,11 @@ namespace net_discovery
                             //send_text(session, single_cmd + "\r\n");
 
 
-
+                            if (!task.pager_off_command.empty()) {
+                                session_buffer.clear();
+                                co_await send_text_paced(executor_, session, task.pager_off_command, true);
+                                co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true);
+                            }
 
                             //Посимвольно вводим команду
                             co_await send_text_paced(executor_, session, single_cmd, true);
