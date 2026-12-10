@@ -81,7 +81,7 @@ namespace net_discovery {
                 }
             }
 
-            auto read_arr = [](const auto& node, const std::string& key) {
+            auto read_arr = [](const boost::property_tree::ptree& node, const std::string& key) {
                 std::vector<std::string> res;
                 if (auto child = node.get_child_optional(key))
                     for (const auto& entry : *child)

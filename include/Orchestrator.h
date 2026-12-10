@@ -308,6 +308,19 @@ namespace net_discovery {
             // Список замкнутых L2-доменов для последующего прогрева и снятия FDB
             std::vector<L2DomainBatch> ready_domains;
 
+            auto fill_vendor_prompts = [&](const std::string& vendor_id, DeviceTask& t) {
+                for (const auto& vp : app_cfg_.vendors) {
+                    if (vp.id == vendor_id) {
+                        t.pager_off_command = vp.pager_off_command;
+                        t.prompt_user = vp.prompt_user_for_telnet;
+                        t.prompt_password = vp.prompt_password_for_telnet;
+                        t.error_auth = vp.error_auth_for_telnet;
+                        t.prompts = vp.prompts;
+                        break;
+                    }
+                }
+            };
+
             //Пока очередь (FIFO) subnet_queue подсетей, ожидающих сканирования в рамках алгоритма поиска в ширину (BFS) не пустая
             while (!subnet_queue.empty()) {
 
@@ -356,6 +369,20 @@ namespace net_discovery {
                 domain_batch.subnet = current_subnet;
                 domain_batch.beacon_ip = scan_res.free_beacon_ip;
 
+                auto build_p1_cmd = [](const VendorProfile& v) {
+                    std::string cmd;
+                    for (const auto& part : {v.pager_off_command, v.general_info_command, v.config_command}) {
+                        if (!part.empty()) {
+                            if (!cmd.empty()) cmd += "; ";
+                            cmd += part;
+                        }
+                    }
+                    return cmd;
+                };
+
+
+                std::unordered_set<std::string> bad_auths;
+
                 auto run_round = [&](const VendorProfile& v, const ProtocolConfig& pr,
                                      const AuthCredential& c, std::optional<std::string> only_ip) -> asio::awaitable<void>
                 {
@@ -366,6 +393,7 @@ namespace net_discovery {
                     for (const auto& host : scan_res.alive_hosts) {
                         if (host.open_ports.empty() || discovered_devices_.count(host.ip)) continue;
                         if (only_ip.has_value() && *only_ip != host.ip) continue;
+                        if (bad_auths.contains(host.ip + "|" + pr.name + "|" + c.id)) continue;
                         for (uint16_t p : host.open_ports) {
                             if (std::find(pr.ports.begin(), pr.ports.end(), p) == pr.ports.end()) continue;
                             DeviceTask t{host.ip, p, c.username, c.password, full_cmd, std::nullopt, std::chrono::milliseconds(0), v.error_markers};
@@ -374,7 +402,7 @@ namespace net_discovery {
                             t.prompt_password = v.prompt_password_for_telnet;
                             t.error_auth = v.error_auth_for_telnet;
                             t.prompts = v.prompts;
-                            if (pr.name == "telnet") telnet_tasks.push_back(std::move(t));
+                            if (pr.name == "telnet" && v.prompt_user_for_telnet.empty()) co_return;
                             else ssh_tasks.push_back(std::move(t));
                         }
                     }
@@ -382,7 +410,7 @@ namespace net_discovery {
                         //Если все задачи пусты - переходим к следующему профилю
                         if (ssh_tasks.empty() && telnet_tasks.empty()) co_return;
 
-                        std::cout << "  [Фаза 1] Раунд [" << r_name << "]: SSH=" << ssh_tasks.size()
+                        std::cout << "  [Фаза 1] Раунд [" << v.id << "]: SSH=" << ssh_tasks.size()
                                   << ", Telnet=" << telnet_tasks.size() << "\n";
 
                         //Унифицированный результат опроса устройства
@@ -423,8 +451,14 @@ namespace net_discovery {
 
                             if (!res.success)
                             {
-                                std::cout << "    [DEBUG " << r_name << "] " << res.ip << ":" << res.port
+                                std::cout << "    [DEBUG " << v.id << "] " << res.ip << ":" << res.port
                                           << " -> " << res.error_message << "\n";
+
+                                if (res.error_message.find("authentication failed") != std::string::npos ||
+                                    res.error_message.find("Auth/CLI failed") != std::string::npos ||
+                                    (!v.error_auth_for_telnet.empty() && res.error_message.find(v.error_auth_for_telnet) != std::string::npos)) {
+                                    bad_auths.insert(res.ip + "|" + pr.name + "|" + c.id);
+                                }
                             }
                             //Если результат не успешный или вывод пустой - переходим к следующему устройству
                             if (!res.success || res.raw_output.empty()) continue;
@@ -441,13 +475,13 @@ namespace net_discovery {
                                 cfg.access_port = res.port;
 
                                 CredentialProfile mp;
-                                mp.username = user;
-                                mp.password = pass;
-                                mp.initial_command = cmd;
+                                mp.username = c.username;
+                                mp.password = c.password;
+                                mp.initial_command = full_cmd;
                                 mp.target_ip = only_ip;
-                                mp.profile_name = r_name;
-                                mp.protocol = proto;
-                                mp.error_markers = err_m;
+                                mp.profile_name = v.id;
+                                mp.protocol = pr.name;
+                                mp.error_markers = v.error_markers;
                                 cfg.matched_profile = std::move(mp);
 
                                 //Если основной мас-адрес есть - добавляем в белый список
@@ -459,7 +493,7 @@ namespace net_discovery {
                                 discovered_devices_[cfg.ip] = cfg;
 
                                 std::cout << "  [Фаза 1] " << res.ip << ":" << res.port << " -> OK ["
-                                          << r_name << "] (" << cfg.vendor_profile << ", BaseMAC: 0x"
+                                          << v.id << "] (" << cfg.vendor_profile << ", BaseMAC: 0x"
                                           << std::hex << cfg.base_mac << std::dec << ")\n";
 
                                 //Если устройство - маршрутизатор
@@ -478,7 +512,13 @@ namespace net_discovery {
                                     }
                                 }
                             }
+                            else {
+                                std::cout << " [DEBUG ParseFail] " << res.ip << ":" << res.port
+                                          << " len=" << res.raw_output.size()
+                                          << " head=[" << res.raw_output.substr(0, std::min<size_t>(120, res.raw_output.size())) << "]\n";
+                            }
                         }
+
                     };
 
 
@@ -566,6 +606,8 @@ namespace net_discovery {
                             boost::system::error_code boot_ec;
                             co_await boot_timer.async_wait(asio::redirect_error(asio::use_awaitable, boot_ec));
 
+
+
                             std::vector<DeviceTask> retry_tasks;
                             for (const auto &ip: rebooted)
                             {
@@ -576,10 +618,7 @@ namespace net_discovery {
                                 t.password = tf_prof->password;
                                 t.command = tf_prof->initial_command;
                                 t.error_markers = tf_prof->error_markers;
-                                t.prompt_user = v.prompt_user_for_telnet;
-                                t.prompt_password = v.prompt_password_for_telnet;
-                                t.error_auth = v.error_auth_for_telnet;
-                                t.prompts = v.prompts;
+                                fill_vendor_prompts("tfortis", t);
                                 retry_tasks.push_back(std::move(t));
                             }
 
@@ -697,7 +736,7 @@ namespace net_discovery {
                     task.port = dev.access_port;
                     task.username = cred.username;
                     task.password = cred.password;
-                    
+                    fill_vendor_prompts(dev.vendor_profile, task);
                     //Сгенерировать команду на получение таблицы FDB
                     task.command = parser_->build_fdb_command(dev.vendor_profile);
 

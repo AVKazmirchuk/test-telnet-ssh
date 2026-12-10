@@ -192,68 +192,27 @@ namespace net_discovery {
             size_t start = 0;
 
             //Пока команды не все прочитаны
-            while (start <= command.size()) {
-
-                //Разбиваем строку команд на текущую команду
-                size_t sep = command.find(';', start);
-                std::string single_cmd = (sep == std::string::npos)
-                                         ? command.substr(start)
-                                         : command.substr(start, sep - start);
-
-                // Убираем ведущие и хвостовые пробелы
-                size_t first = single_cmd.find_first_not_of(" \t\r\n");
-                if (first != std::string::npos) {
-                    size_t last = single_cmd.find_last_not_of(" \t\r\n");
-                    single_cmd = single_cmd.substr(first, last - first + 1);
-
-                    // Сливаем из канала возможные остаточные байты (запоздалые переводы строк или ANSI-коды от предыдущей команды),
-                    // чтобы вывод новой команды начался с чистого листа
-                    char drain_buf[1024];
-                    while (libssh2_channel_read(channel, drain_buf, sizeof(drain_buf)) > 0) {}
-
-                    *stage = "cmd: " + single_cmd;
-
-                    //Если команда не послана
-                    if (!co_await send_line(single_cmd)) {
-                        //Выходим с ошибкой
-                        out_error = "Failed sending command: " + single_cmd;
-                        co_return std::make_pair(false, full_output);
-                    }
-
-                    //Читаем вывод после команды
-                    auto [cmd_ok, cmd_out] = co_await read_until_prompt();
-
-                    //для каждого маркера ошибок
-                    for (const auto& marker : error_markers) {
-                        //Если в выводе команды есть ошибка (маркер)
-                        if (!marker.empty() && cmd_out.find(marker) != std::string::npos) {
-                            //Выходим по ошибке
-                            out_error = "CLI rejected [" + single_cmd + "] with: " + marker;
-                            co_return std::make_pair(false, full_output);
-                        }
-                    }
-
-                    //Если вывод не прочитан
-                    if (!cmd_ok) {
-                        //Выходим по ошибке
-                        out_error = "Failed reading output for: " + single_cmd;
-                        co_return std::make_pair(false, full_output);
-                    }
-
-                    //Добавляем в общий вывод результат
-                    full_output += cmd_out;
-                    full_output += "\n";
+            bool ok_any = false;
+            std::string last_err;
+            for (size_t p = 0; p <= command.size(); ) {
+                size_t q = command.find(';', p);
+                std::string item = (q == std::string::npos) ? command.substr(p) : command.substr(p, q - p);
+                auto a = item.find_first_not_of(" \t\r\n");
+                if (a != std::string::npos) {
+                    item = item.substr(a, item.find_last_not_of(" \t\r\n") - a + 1);
+                    *stage = "cmd: " + item;
+                    if (!co_await send_line(item)) { out_error = "Send fail: " + item; co_return std::make_pair(false, full_output); }
+                    auto [ok, out] = co_await read_until_prompt();
+                    bool bad = !ok;
+                    for (const auto& m : error_markers)
+                        if (!m.empty() && out.find(m) != std::string::npos) { bad = true; last_err = "Rejected: " + item; }
+                    if (!bad) { ok_any = true; full_output += out + "\n"; }
                 }
-
-                //Если разделитель не найден - команды обработаны - завершаем
-                if (sep == std::string::npos) break;
-                //В противном случае - переходим на следующий символ
-                start = sep + 1;
+                if (q == std::string::npos) break;
+                p = q + 1;
             }
-
-            //Все команды выполнены и прочитаны выводы успешно
+            if (!ok_any) { out_error = last_err; co_return std::make_pair(false, full_output); }
             co_return std::make_pair(true, std::move(full_output));
-
         }
 
         // Основная логика одной SSH-транзакции (без внешнего таймера)
