@@ -402,8 +402,11 @@ namespace net_discovery {
                             t.prompt_password = v.prompt_password_for_telnet;
                             t.error_auth = v.error_auth_for_telnet;
                             t.prompts = v.prompts;
-                            if (pr.name == "telnet" && v.prompt_user_for_telnet.empty()) co_return;
-                            else ssh_tasks.push_back(std::move(t));
+                            if (pr.name == "telnet") {
+                                if (!v.prompt_user_for_telnet.empty()) telnet_tasks.push_back(std::move(t));
+                            } else {
+                                ssh_tasks.push_back(std::move(t));
+                            }
                         }
                     }
 
@@ -551,61 +554,62 @@ namespace net_discovery {
                     }
                 }
 
+                auto try_reboot_host = [&](const std::string& ip, const std::string& rb_id,
+                                           const std::string& user, const std::string& pass) -> asio::awaitable<uint32_t> {
+                    for (const auto& rp : app_cfg_.reboot_profiles) {
+                        if (rp.id != rb_id) continue;
+                        for (const auto& m : rp.methods) {
+                            bool ok = false;
+                            if (m == "http_digest") ok = co_await TFortisWebClient::reboot_single(executor_, ip, user, pass);
+                            if (ok) co_return rp.boot_wait_sec;
+                        }
+                    }
+                    co_return 0u;
+                };
+
+
                 // Этап 1.5: Поиск зависших TFortis (порт 23 открыт, порт 22 закрыт), перезагрузка через Web (HTTP Digest)
                 // и повторный опрос по Telnet (см. полную логику обработки stuck_ips, таймера на 45 сек и парсинга в исходных файлах интеграции)
                 //Восстановление зависших коммутаторов TFortis через перезагрузку по web-интерфейсу и повторный опрос по Telnet
-                if (config_.max_tfortis_reboots > 0) {
-
-                    // Ищем профиль учётных данных TFortis для авторизации в web-интерфейсе и последующего опроса по Telnet
-                    std::optional<CredentialProfile> tf_prof;
-                    for (const auto& v : app_cfg_.vendors) {
-                        if (v.id != "tfortis") continue;
-                        const AuthCredential* best_c = nullptr;
-                        for (const auto& c : app_cfg_.credentials) {
-                            if (c.id == "tfortis_admin" || !best_c) best_c = &c;
+                while (std::getline(ss, line)) {
+                    std::smatch m;
+                    if (std::regex_search(line, m, re_arp)) {
+                        if (auto mac = parse_mac_to_u64(m[2].str())) {
+                            std::string iface = m[4].str();
+                            uint16_t vlan = 0;
+                            if (auto dot = iface.find('.'); dot != std::string::npos)
+                                try { vlan = static_cast<uint16_t>(std::stoul(iface.substr(dot + 1))); } catch (...) {}
+                            out.push_back({vlan, iface, *mac});
                         }
-                        if (best_c) {
-                            CredentialProfile tmp;
-                            tmp.username = best_c->username;
-                            tmp.password = best_c->password;
-                            tmp.initial_command = build_p1_cmd(v);
-                            tmp.profile_name = v.id;
-                            tmp.protocol = "telnet";
-                            tmp.error_markers = v.error_markers;
-                            tf_prof = std::move(tmp);
+                    } else if (std::regex_search(line, m, re_std)) {
+                        if (auto mac = parse_mac_to_u64(m[2].str())) {
+                            std::string p3 = m[5].str(), p4 = m[6].matched ? m[6].str() : "", low3 = to_lower(p3);
+                            std::string port = ((low3 == "dynamic" || low3 == "static" || low3 == "secure") && !p4.empty()) ? p4 : p3;
+                            std::string low_p = to_lower(port);
+                            if (low_p != "cpu" && low_p != "self" && low_p != "0")
+                                out.push_back({static_cast<uint16_t>(std::stoul(m[1].str())), port, *mac});
                         }
-                        break;
-                    }
-
-                    // Отбираем неопознанные хосты с открытым только портом 23 (Telnet) и закрытым 22 (признак зависшего TFortis), не превышая лимит перезагрузок
-                    std::vector<std::string> stuck_ips;
-                    for (const auto& host : scan_res.alive_hosts) {
-                        if (discovered_devices_.count(host.ip)) continue;
-                        bool has_23 = std::find(host.open_ports.begin(), host.open_ports.end(), 23) != host.open_ports.end();
-                        bool has_22 = std::find(host.open_ports.begin(), host.open_ports.end(), 22) != host.open_ports.end();
-                        if (has_23 && !has_22 && stuck_ips.size() < config_.max_tfortis_reboots) {
-                            stuck_ips.push_back(host.ip);
+                    } else if (std::regex_search(line, m, re_novlan)) {
+                        if (auto mac = parse_mac_to_u64(m[1].str())) {
+                            std::string port = m[3].str();
+                            if (auto last = port.find_last_not_of(" \t\r\n"); last != std::string::npos) port.erase(last + 1);
+                            std::string low_p = to_lower(port);
+                            if (low_p != "cpu" && low_p != "self" && low_p != "0")
+                                out.push_back({0, port, *mac});
                         }
                     }
-                    if (tf_prof && !stuck_ips.empty()) {
-                        std::vector<std::string> rebooted;
-                        for (const auto& ip : stuck_ips) {
-
-                            // Отправляем HTTP Digest-запрос на перезагрузку каждого зависшего устройства и запоминаем успешно перезагруженные
-                            bool ok = co_await TFortisWebClient::reboot_single(executor_, ip, tf_prof->username, tf_prof->password);
-                            std::cout << " [WebReboot] " << ip << " -> " << (ok ? "OK" : "FAIL") << "\n";
-                            if (ok) rebooted.push_back(ip);
-                        }
+                }
+                return out;
+            }
                         if (!rebooted.empty())
                         {
                             std::cout << " [WebReboot] Ждём загрузки (" << rebooted.size() << " шт.)...\n";
 
                             // Выдерживаем паузу 65 сек на аппаратную перезагрузку и инициализацию Telnet-демона коммутаторов
                             asio::steady_timer boot_timer(executor_);
-                            boot_timer.expires_after(std::chrono::seconds(90));
+                            boot_timer.expires_after(std::chrono::seconds(120));
                             boost::system::error_code boot_ec;
                             co_await boot_timer.async_wait(asio::redirect_error(asio::use_awaitable, boot_ec));
-
 
 
                             std::vector<DeviceTask> retry_tasks;
@@ -643,8 +647,10 @@ namespace net_discovery {
                                 {
                                     ParsedDeviceConfig &cfg = *parsed_opt;
 
-                                    for (const auto& ov : app_cfg_.overrides) {
-                                        if (ov.ip == res.ip && !ov.vendor_id.empty()) {
+                                    for (const auto &ov: app_cfg_.overrides)
+                                    {
+                                        if (ov.ip == res.ip && !ov.vendor_id.empty())
+                                        {
                                             cfg.vendor_profile = ov.vendor_id;
                                             break;
                                         }
@@ -660,7 +666,8 @@ namespace net_discovery {
                                               << std::hex << cfg.base_mac << std::dec << ")\n";
                                 } else
                                 {
-                                    std::cout << "  [DEBUG Reboot ParseFail] " << res.ip << " raw= [" << res.raw_output << "]" <<  "raw_len=" << res.raw_output.size() << "\n";
+                                    std::cout << "  [DEBUG Reboot ParseFail] " << res.ip << " raw= [" << res.raw_output
+                                              << "]" << "raw_len=" << res.raw_output.size() << "\n";
                                 }
                             }
 

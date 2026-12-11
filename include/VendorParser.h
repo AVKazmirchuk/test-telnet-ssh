@@ -320,7 +320,7 @@ namespace net_discovery {
         /**
          * @brief Фаза 2: Универсальный построчный парсер MAC-таблиц (Eltex / SNR / TFortis)
          */
-        std::vector<ParsedFdbEntry> parse_fdb_output(
+        /*std::vector<ParsedFdbEntry> parse_fdb_output(
                 const std::string& vendor,
                 const std::string& raw_output) override
         {
@@ -450,6 +450,49 @@ namespace net_discovery {
             }
             return entries;
         }
+         */
+
+        std::vector<ParsedFdbEntry> parse_fdb_output(const std::string&, const std::string& raw) override {
+            std::vector<ParsedFdbEntry> out;
+            std::istringstream ss(raw);
+            std::string line;
+            std::regex re_arp(R"((\d+\.\d+\.\d+\.\d+)\s+(([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2})\s+(\S+))");
+            std::regex re_std(R"(^\s*(\d{1,4})\s+(([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}|([0-9a-fA-F]{4}\.){2}[0-9a-fA-F]{4})\s+(\S+)(?:\s+(\S+))?)");
+            std::regex re_novlan(R"(^\s*\d+\s+(([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2})\s+([^\r\n]+))");
+
+
+
+            while (std::getline(ss, line)) {
+                std::smatch m;
+                if (std::regex_search(line, m, re_arp)) {
+                    if (auto mac = parse_mac_to_u64(m[2].str())) {
+                        std::string iface = m[4].str();
+                        uint16_t vlan = 0;
+                        if (auto dot = iface.find('.'); dot != std::string::npos)
+                            try { vlan = static_cast<uint16_t>(std::stoul(iface.substr(dot + 1))); } catch (...) {}
+                        out.push_back({vlan, iface, *mac});
+                    }
+                } else if (std::regex_search(line, m, re_std)) {
+                    if (auto mac = parse_mac_to_u64(m[2].str())) {
+                        std::string p3 = m[5].str(), p4 = m[6].matched ? m[6].str() : "", low3 = to_lower(p3);
+                        std::string port = ((low3 == "dynamic" || low3 == "static" || low3 == "secure") && !p4.empty()) ? p4 : p3;
+                        std::string low_p = to_lower(port);
+                        if (low_p != "cpu" && low_p != "self" && low_p != "0")
+                            out.push_back({static_cast<uint16_t>(std::stoul(m[1].str())), port, *mac});
+                    }
+                } else if (std::regex_search(line, m, re_novlan)) {
+                    if (auto mac = parse_mac_to_u64(m[1].str())) {
+                        std::string port = m[3].str();
+                        if (auto last = port.find_last_not_of(" \t\r\n"); last != std::string::npos) port.erase(last + 1);
+                        std::string low_p = to_lower(port);
+                        if (low_p != "cpu" && low_p != "self" && low_p != "0")
+                            out.push_back({0, port, *mac});
+                    }
+                }
+            }
+            return out;
+        }
+
     };
 } // namespace net_discovery
 

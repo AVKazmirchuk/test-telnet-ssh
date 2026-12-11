@@ -32,6 +32,15 @@ namespace net_discovery {
         std::string id, display_name, prompt_user_for_telnet, prompt_password_for_telnet, error_auth_for_telnet;
         std::string pager_off_command, general_info_command, config_command, ping_template, fdb_command;
         std::vector<std::string> detect_keywords, prompts, error_markers;
+        std::vector<std::string> reboot_methods;
+        uint32_t reboot_boot_wait_sec = 120;
+        std::string reboot_profile_id;
+    };
+
+    struct RebootProfile {
+        std::string id;
+        std::vector<std::string> methods;
+        uint32_t boot_wait_sec = 90;
     };
 
     // Внешние настройки сканирования из JSON: список TCP-портов и упорядоченный список профилей доступа
@@ -44,6 +53,15 @@ namespace net_discovery {
         std::string ip, vendor_id, credential_id, protocol;
     };
 
+    struct TimeoutsConfig {
+        uint32_t post_scan_settle_ms = 5000;
+        uint32_t telnet_round_gap_ms = 5000;
+        uint32_t phase1_to_phase2_settle_ms = 6000;
+        uint32_t phase2_retry_pause_ms = 15000;
+        uint32_t auth_step_ms = 5000;
+        uint32_t cli_cmd_ms = 15000;
+    };
+
     struct ExternalAppConfig {
         uint32_t auth_retry_delay_ms = 2000;
         std::string default_vendor = "mes";
@@ -51,6 +69,10 @@ namespace net_discovery {
         std::vector<AuthCredential> credentials;
         std::vector<DeviceOverride> overrides;
         std::vector<VendorProfile> vendors;
+        std::vector<RebootProfile> reboot_profiles;
+        TimeoutsConfig timeouts;
+
+        TimeoutsConfig timeouts;
 
         std::vector<uint16_t> get_all_ports() const {
             std::vector<uint16_t> out;
@@ -99,6 +121,25 @@ namespace net_discovery {
                 }
             }
 
+            if (auto rb_node = root.get_child_optional("reboot_profiles")) {
+                for (const auto& item : *rb_node) {
+                    cfg.reboot_profiles.push_back({
+                                                          item.second.get<std::string>("id", ""),
+                                                          read_arr(item.second, "methods"),
+                                                          item.second.get<uint32_t>("boot_wait_sec", 90)
+                                                  });
+                }
+            }
+
+            if (auto tm_node = root.get_child_optional("timeouts")) {
+                cfg.timeouts.post_scan_settle_ms = tm_node->get<uint32_t>("post_scan_settle_ms", 5000);
+                cfg.timeouts.telnet_round_gap_ms = tm_node->get<uint32_t>("telnet_round_gap_ms", 5000);
+                cfg.timeouts.phase1_to_phase2_settle_ms = tm_node->get<uint32_t>("phase1_to_phase2_settle_ms", 6000);
+                cfg.timeouts.phase2_retry_pause_ms = tm_node->get<uint32_t>("phase2_retry_pause_ms", 15000);
+                cfg.timeouts.auth_step_ms = tm_node->get<uint32_t>("auth_step_ms", 5000);
+                cfg.timeouts.cli_cmd_ms = tm_node->get<uint32_t>("cli_cmd_ms", 15000);
+            }
+
             if (auto o_node = root.get_child_optional("overrides")) {
                 for (const auto& item : *o_node) {
                     cfg.overrides.push_back({
@@ -119,6 +160,7 @@ namespace net_discovery {
                                                   n.get<std::string>("error_auth_for_telnet", ""), n.get<std::string>("pager_off_command", ""),
                                                   n.get<std::string>("general_info_command", ""), n.get<std::string>("config_command", ""),
                                                   n.get<std::string>("ping_template", "ping {IP} count 1"), n.get<std::string>("fdb_command", "show mac address-table"),
+                                                  n.get<std::string>("reboot_profile_id", ""),
                                                   read_arr(n, "detect_keywords"), read_arr(n, "prompts"), read_arr(n, "error_markers")
                                           });
                 }

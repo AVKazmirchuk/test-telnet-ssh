@@ -239,9 +239,24 @@ namespace net_discovery {
                 *stage = "tcp_connect";
 
                 // Формируем целевую точку (IP + порт) и асинхронно устанавливаем TCP-соединение
-                tcp::endpoint ep(asio::ip::make_address(task.ip), task.port);
                 //Текущая корутина приостанавливается на co_await до завершения рукопожатия TCP, уступая CPU другим воркерам
-                co_await socket.async_connect(ep, asio::use_awaitable);
+                tcp::endpoint ep(asio::ip::make_address(task.ip), task.port);
+                boost::system::error_code conn_ec;
+                for (int try_idx = 0; try_idx < 2; ++try_idx) {
+                    co_await socket.async_connect(ep, asio::redirect_error(asio::use_awaitable, conn_ec));
+                    if (!conn_ec) break;
+                    socket.close(conn_ec);
+                    if (try_idx == 0) {
+                        asio::steady_timer retry_t(executor_);
+                        retry_t.expires_after(std::chrono::milliseconds(1500));
+                        boost::system::error_code tec;
+                        co_await retry_t.async_wait(asio::redirect_error(asio::use_awaitable, tec));
+                    }
+                }
+                if (conn_ec) {
+                    result.error_message = "SSH connect failed: " + conn_ec.message();
+                    co_return result;
+                }
 
                 // Создаём объект SSH-сессии и переводим её в неблокирующий режим (0):
                 // вместо заморозки потока при ожидании сети функции будут возвращать EAGAIN для передачи управления корутине
