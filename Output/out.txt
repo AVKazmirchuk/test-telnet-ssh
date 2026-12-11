@@ -1,84 +1,71 @@
 === СТАРТ РАЗВЕДКИ ТОПОЛОГИИ ЗАВОДА ===
 Стартовая подсеть: 10.178.18.0 / маска 255.255.254.0 (Manual Start Subnet)
-[TcpScanner] Подсеть 10.178.18.0: живых хостов = 220, маяк = 10.178.19.254
+[TcpScanner] Подсеть 10.178.18.0: живых хостов = 219, маяк = 10.178.19.254
   [Фаза 1] Раунд [mes]: SSH=1, Telnet=0
   [Фаза 1] 10.178.18.1:22 -> OK [mes] (mes, BaseMAC: 0xecb1e0404300)
-  [Фаза 1] Раунд [mes]: SSH=162, Telnet=0
-  [Фаза 1] 10.178.18.198:22 -> OK [mes] (mes, BaseMAC: 0xecb1e0647100)
+  [Фаза 1] Раунд [mes]: SSH=163, Telnet=0
   [Фаза 1] 10.178.18.206:22 -> OK [mes] (mes, BaseMAC: 0x9054b7b25600)
-  [Фаза 1] 10.178.18.185:22 -> OK [mes] (mes, BaseMAC: 0x9054b7663700)
-  [Фаза 1] 10.178.18.188:22 -> OK [mes] (mes, BaseMAC: 0x9054b765e9c0)
-  [Фаза 1] 10.178.18.205:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668fc0)
   [Фаза 1] 10.178.18.186:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668980)
   [Фаза 1] 10.178.18.179:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668400)
-  [Фаза 1] 10.178.18.204:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e0f40)
+  [Фаза 1] 10.178.18.188:22 -> OK [mes] (mes, BaseMAC: 0x9054b765e9c0)
   [Фаза 1] 10.178.18.210:22 -> OK [mes] (mes, BaseMAC: 0xecb1e0634a80)
+  [Фаза 1] 10.178.18.204:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e0f40)
+  [Фаза 1] 10.178.18.185:22 -> OK [mes] (mes, BaseMAC: 0x9054b7663700)
+  [Фаза 1] 10.178.18.205:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668fc0)
+  [Фаза 1] 10.178.18.198:22 -> OK [mes] (mes, BaseMAC: 0xecb1e0647100)
   [Фаза 1] 10.178.18.219:22 -> OK [mes] (mes, BaseMAC: 0x9054b7666d40)
   [Фаза 1] 10.178.18.178:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668ec0)
-  [Фаза 1] 10.178.18.169:22 -> OK [mes] (mes, BaseMAC: 0x9054b7667ac0)
-  [Фаза 1] 10.178.18.201:22 -> OK [mes] (mes, BaseMAC: 0xecb1e066b040)
-  [Фаза 1] 10.178.18.157:22 -> OK [mes] (mes, BaseMAC: 0x9054b7336740)
   [Фаза 1] 10.178.18.163:22 -> OK [mes] (mes, BaseMAC: 0x9054b70fae40)
-  [Фаза 1] 10.178.18.146:22 -> OK [mes] (mes, BaseMAC: 0x9054b7669100)
-  [Фаза 1] 10.178.18.214:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8ba00)
+  [Фаза 1] 10.178.18.201:22 -> OK [mes] (mes, BaseMAC: 0xecb1e066b040)
   [Фаза 1] 10.178.18.150:22 -> OK [mes] (mes, BaseMAC: 0x9054b7660b00)
   [Фаза 1] 10.178.18.168:22 -> OK [mes] (mes, BaseMAC: 0x9054b7655f40)
-  [Фаза 1] 10.178.18.147:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e6700)
   [Фаза 1] 10.178.18.156:22 -> OK [mes] (mes, BaseMAC: 0x9054b7307340)
-  [Фаза 1] 10.178.18.207:22 -> OK [mes] (mes, BaseMAC: 0xecb1e074db80)
-  [Фаза 1] 10.178.18.153:22 -> OK [mes] (mes, BaseMAC: 0xe45ad4826d10)
-  [Фаза 1] 10.178.18.175:22 -> OK [mes] (mes, BaseMAC: 0xecb1e069d040)
-  [Фаза 1] 10.178.18.174:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8e140)
   [Фаза 1] 10.178.18.154:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8f3c0)
-  [Фаза 1] 10.178.18.177:22 -> OK [mes] (mes, BaseMAC: 0x9054b7654ac0)
+  [Фаза 1] 10.178.18.157:22 -> OK [mes] (mes, BaseMAC: 0x9054b7336740)
+  [Фаза 1] 10.178.18.153:22 -> OK [mes] (mes, BaseMAC: 0xe45ad4826d10)
+  [Фаза 1] 10.178.18.207:22 -> OK [mes] (mes, BaseMAC: 0xecb1e074db80)
+  [Фаза 1] 10.178.18.174:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8e140)
+  [Фаза 1] 10.178.18.175:22 -> OK [mes] (mes, BaseMAC: 0xecb1e069d040)
+  [Фаза 1] 10.178.18.146:22 -> OK [mes] (mes, BaseMAC: 0x9054b7669100)
   [Фаза 1] 10.178.18.158:22 -> OK [mes] (mes, BaseMAC: 0x9054b70fe700)
+  [Фаза 1] 10.178.18.134:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668d80)
   [Фаза 1] 10.178.18.140:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e7780)
-  [Фаза 1] 10.178.18.139:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e0880)
-  [Фаза 1] 10.178.18.136:22 -> OK [mes] (mes, BaseMAC: 0x9054b7335380)
+  [Фаза 1] 10.178.18.177:22 -> OK [mes] (mes, BaseMAC: 0x9054b7654ac0)
   [Фаза 1] 10.178.18.138:22 -> OK [mes] (mes, BaseMAC: 0xecb1e069cfc0)
-  [Фаза 1] 10.178.18.151:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668c80)
-  [Фаза 1] 10.178.18.57:22 -> OK [mes] (mes, BaseMAC: 0x9054b7335480)
-  [Фаза 1] 10.178.18.53:22 -> OK [mes] (mes, BaseMAC: 0x9054b73366c0)
-  [Фаза 1] 10.178.18.135:22 -> OK [mes] (mes, BaseMAC: 0xecb1e069e480)
-  [Фаза 1] 10.178.18.166:22 -> OK [mes] (mes, BaseMAC: 0x9054b76675c0)
+  [Фаза 1] 10.178.18.136:22 -> OK [mes] (mes, BaseMAC: 0x9054b7335380)
+  [Фаза 1] 10.178.18.131:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e7c00)
   [Фаза 1] 10.178.18.149:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e92c40)
+  [Фаза 1] 10.178.18.135:22 -> OK [mes] (mes, BaseMAC: 0xecb1e069e480)
+  [Фаза 1] 10.178.18.127:22 -> OK [mes] (mes, BaseMAC: 0x9054b7667880)
+  [Фаза 1] 10.178.18.57:22 -> OK [mes] (mes, BaseMAC: 0x9054b7335480)
+  [Фаза 1] 10.178.18.151:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668c80)
+  [Фаза 1] 10.178.18.169:22 -> OK [mes] (mes, BaseMAC: 0x9054b7667ac0)
+  [Фаза 1] 10.178.18.166:22 -> OK [mes] (mes, BaseMAC: 0x9054b76675c0)
   [Фаза 1] 10.178.18.152:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8ee40)
   [Фаза 1] 10.178.18.49:22 -> OK [mes] (mes, BaseMAC: 0x9054b730c580)
-  [Фаза 1] 10.178.18.125:22 -> OK [mes] (mes, BaseMAC: 0x9054b7070840)
+  [Фаза 1] 10.178.18.53:22 -> OK [mes] (mes, BaseMAC: 0x9054b73366c0)
   [Фаза 1] 10.178.18.129:22 -> OK [mes] (mes, BaseMAC: 0xecb1e04c6a40)
-  [Фаза 1] 10.178.18.58:22 -> OK [mes] (mes, BaseMAC: 0xecb1e04c6d40)
-  [Фаза 1] 10.178.18.12:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e3fc00)
-  [Фаза 1] 10.178.18.67:22 -> OK [mes] (mes, BaseMAC: 0x9054b7307c40)
   [Фаза 1] 10.178.18.211:22 -> OK [mes] (mes, BaseMAC: 0x9054b730b3c0)
-  [Фаза 1] 10.178.18.87:22 -> OK [mes] (mes, BaseMAC: 0x9054b7112300)
+  [Фаза 1] 10.178.18.67:22 -> OK [mes] (mes, BaseMAC: 0x9054b7307c40)
+  [Фаза 1] 10.178.18.147:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e6700)
   [Фаза 1] 10.178.18.212:22 -> OK [mes] (mes, BaseMAC: 0x9054b72fa5c0)
-  [Фаза 1] 10.178.18.131:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e7c00)
+  [Фаза 1] 10.178.18.87:22 -> OK [mes] (mes, BaseMAC: 0x9054b7112300)
   [Фаза 1] 10.178.18.41:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e2f00)
-  [Фаза 1] 10.178.18.121:22 -> OK [mes] (mes, BaseMAC: 0x9054b7666f80)
-  [Фаза 1] 10.178.18.103:22 -> OK [mes] (mes, BaseMAC: 0x9054b765f480)
+  [Фаза 1] 10.178.18.12:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e3fc00)
+  [Фаза 1] 10.178.18.139:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e0880)
   [Фаза 1] 10.178.18.6:22 -> OK [mes] (mes, BaseMAC: 0xecb1e0747f80)
-  [Фаза 1] 10.178.18.56:22 -> OK [mes] (mes, BaseMAC: 0x9054b7335940)
-  [Фаза 1] 10.178.18.145:22 -> OK [mes] (mes, BaseMAC: 0x9054b7073a40)
+  [Фаза 1] 10.178.18.103:22 -> OK [mes] (mes, BaseMAC: 0x9054b765f480)
   [Фаза 1] 10.178.18.40:22 -> OK [mes] (mes, BaseMAC: 0x9054b7074880)
-  [Фаза 1] 10.178.18.30:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e91e00)
+  [Фаза 1] 10.178.18.20:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e89880)
   [Фаза 1] 10.178.18.47:22 -> OK [mes] (mes, BaseMAC: 0x9054b7065a00)
-  [Фаза 1] 10.178.18.21:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e89400)
-  [Фаза 1] 10.178.18.25:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e41a40)
-  [Фаза 1] 10.178.18.2:22 -> OK [mes] (mes, BaseMAC: 0xecb1e074e840)
   [Фаза 1] 10.178.18.13:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e32140)
-  [Фаза 1] 10.178.18.182:22 -> OK [mes] (mes, BaseMAC: 0x9054b765eac0)
-  [Фаза 1] 10.178.18.51:22 -> OK [mes] (mes, BaseMAC: 0x9054b730bc00)
-  [Фаза 1] 10.178.18.14:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e2f480)
-  [Фаза 1] 10.178.18.130:22 -> OK [mes] (mes, BaseMAC: 0x9054b7070800)
-  [Фаза 1] 10.178.18.10:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8df80)
-  [Фаза 1] 10.178.18.127:22 -> OK [mes] (mes, BaseMAC: 0x9054b7667880)
-  [Фаза 1] 10.178.18.122:22 -> OK [mes] (mes, BaseMAC: 0x9054b7072e80)
-  [Фаза 1] 10.178.18.200:22 -> OK [mes] (mes, BaseMAC: 0x9054b7b266c0)
-  [Фаза 1] 10.178.18.8:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e2da00)
-  [Фаза 1] 10.178.18.23:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e38b00)
   [Фаза 1] 10.178.18.88:22 -> OK [mes] (mes, BaseMAC: 0x9054b7311280)
-  [Фаза 1] 10.178.18.15:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e89100)
-  [Фаза 1] 10.178.18.11:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e31c80)
+  [Фаза 1] 10.178.18.25:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e41a40)
+  [Фаза 1] 10.178.18.121:22 -> OK [mes] (mes, BaseMAC: 0x9054b7666f80)
+  [Фаза 1] 10.178.18.21:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e89400)
+  [Фаза 1] 10.178.18.2:22 -> OK [mes] (mes, BaseMAC: 0xecb1e074e840)
+  [Фаза 1] 10.178.18.191:22 -> OK [mes] (mes, BaseMAC: 0x9054b7100300)
+  [Фаза 1] 10.178.18.182:22 -> OK [mes] (mes, BaseMAC: 0x9054b765eac0)
  [DEBUG ParseFail] 10.178.18.83:22 len=195 head=[terminal datadump
                            ^
 % Invalid input detected at '^' marker.
@@ -86,72 +73,84 @@
 OKC-3FL-TEHNOLOGI#
 
 OKC-3]
-  [Фаза 1] 10.178.18.191:22 -> OK [mes] (mes, BaseMAC: 0x9054b7100300)
-  [Фаза 1] 10.178.18.90:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e3040)
+  [Фаза 1] 10.178.18.7:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e3b580)
+  [Фаза 1] 10.178.18.200:22 -> OK [mes] (mes, BaseMAC: 0x9054b7b266c0)
+  [Фаза 1] 10.178.18.51:22 -> OK [mes] (mes, BaseMAC: 0x9054b730bc00)
+  [Фаза 1] 10.178.18.15:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e89100)
+  [Фаза 1] 10.178.18.8:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e2da00)
+  [Фаза 1] 10.178.18.130:22 -> OK [mes] (mes, BaseMAC: 0x9054b7070800)
+  [Фаза 1] 10.178.18.23:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e38b00)
+  [Фаза 1] 10.178.18.10:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8df80)
+  [Фаза 1] 10.178.18.122:22 -> OK [mes] (mes, BaseMAC: 0x9054b7072e80)
+  [Фаза 1] 10.178.18.11:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e31c80)
+  [Фаза 1] 10.178.18.102:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668f80)
   [Фаза 1] 10.178.18.42:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668d00)
   [Фаза 1] 10.178.18.32:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668880)
-  [Фаза 1] 10.178.18.102:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668f80)
-  [Фаза 1] 10.178.18.7:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e3b580)
   [Фаза 1] 10.178.18.43:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e39c0)
+  [Фаза 1] 10.178.18.3:22 -> OK [mes] (mes, BaseMAC: 0x9054b7311740)
+  [Фаза 1] 10.178.18.14:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e2f480)
   [Фаза 1] 10.178.18.141:22 -> OK [mes] (mes, BaseMAC: 0x9054b75eb340)
-  [Фаза 1] 10.178.18.97:22 -> OK [mes] (mes, BaseMAC: 0xecb1e073c700)
-  [Фаза 1] 10.178.18.28:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e36d80)
-  [Фаза 1] 10.178.18.29:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e2c280)
+  [Фаза 1] 10.178.18.94:22 -> OK [mes] (mes, BaseMAC: 0x9054b7652f80)
+  [Фаза 1] 10.178.18.84:22 -> OK [mes] (mes, BaseMAC: 0x9054b7801390)
   [Фаза 1] 10.178.18.18:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e838c0)
+  [Фаза 1] 10.178.18.97:22 -> OK [mes] (mes, BaseMAC: 0xecb1e073c700)
   [Фаза 1] 10.178.18.16:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8e040)
-  [Фаза 1] 10.178.18.52:22 -> OK [mes] (mes, BaseMAC: 0x9054b730be00)
-  [Фаза 1] 10.178.18.199:22 -> OK [mes] (mes, BaseMAC: 0xecb1e0750880)
- [DEBUG ParseFail] 10.178.18.75:22 len=4646 head=[terminal datadump
+ [DEBUG ParseFail] 10.178.18.75:22 len=163 head=[terminal datadump
                    ^
 % Invalid input detected at '^' marker.
 
 Priemnaya#
+
 Priemnaya#
-show system]
-  [Фаза 1] 10.178.18.84:22 -> OK [mes] (mes, BaseMAC: 0x9054b7801390)
-  [Фаза 1] 10.178.18.20:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e89880)
+show syste]
+  [Фаза 1] 10.178.18.199:22 -> OK [mes] (mes, BaseMAC: 0xecb1e0750880)
   [Фаза 1] 10.178.18.187:22 -> OK [mes] (mes, BaseMAC: 0x9054b7663d80)
-  [Фаза 1] 10.178.18.65:22 -> OK [mes] (mes, BaseMAC: 0x9054b730cb00)
-  [Фаза 1] 10.178.18.108:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668900)
+  [Фаза 1] 10.178.18.90:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e3040)
   [Фаза 1] 10.178.18.22:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e92b00)
-  [Фаза 1] 10.178.18.19:22 -> OK [mes] (mes, BaseMAC: 0xecb1e069db00)
-  [Фаза 1] 10.178.18.85:22 -> OK [mes] (mes, BaseMAC: 0x6813e2c99ac7)
-  [Фаза 1] 10.178.18.208:22 -> OK [mes] (mes, BaseMAC: 0x9054b7b2e400)
-  [Фаза 1] 10.178.18.35:22 -> OK [mes] (mes, BaseMAC: 0xecb1e069cf80)
-  [Фаза 1] 10.178.18.36:22 -> OK [mes] (mes, BaseMAC: 0x9054b70659c0)
-  [Фаза 1] 10.178.18.24:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e38d40)
-  [Фаза 1] 10.178.18.9:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8d640)
-  [Фаза 1] 10.178.18.64:22 -> OK [mes] (mes, BaseMAC: 0x9054b765df80)
-  [Фаза 1] 10.178.18.203:22 -> OK [mes] (mes, BaseMAC: 0x9054b7b2e080)
-  [Фаза 1] 10.178.18.3:22 -> OK [mes] (mes, BaseMAC: 0x9054b7311740)
-  [Фаза 1] 10.178.18.94:22 -> OK [mes] (mes, BaseMAC: 0x9054b7652f80)
-  [Фаза 1] 10.178.18.4:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e42480)
-  [Фаза 1] 10.178.18.31:22 -> OK [mes] (mes, BaseMAC: 0x9054b7075180)
-  [Фаза 1] 10.178.18.66:22 -> OK [mes] (mes, BaseMAC: 0x9054b730c4c0)
-  [Фаза 1] 10.178.18.123:22 -> OK [mes] (mes, BaseMAC: 0x9054b7114100)
-  [Фаза 1] 10.178.18.110:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e7b80)
-  [Фаза 1] 10.178.18.34:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e91880)
-  [Фаза 1] 10.178.18.68:22 -> OK [mes] (mes, BaseMAC: 0x9054b7311f40)
-  [Фаза 1] 10.178.18.107:22 -> OK [mes] (mes, BaseMAC: 0x9054b70635c0)
-  [Фаза 1] 10.178.18.115:22 -> OK [mes] (mes, BaseMAC: 0x9054b7667100)
-  [Фаза 1] 10.178.18.113:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668c00)
-  [Фаза 1] 10.178.18.105:22 -> OK [mes] (mes, BaseMAC: 0x9054b765f580)
-  [Фаза 1] 10.178.18.77:22 -> OK [mes] (mes, BaseMAC: 0x9054b7107d80)
-  [Фаза 1] 10.178.18.70:22 -> OK [mes] (mes, BaseMAC: 0x9054b7114580)
-  [Фаза 1] 10.178.18.79:22 -> OK [mes] (mes, BaseMAC: 0x9054b7800db0)
+  [Фаза 1] 10.178.18.108:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668900)
   [Фаза 1] 10.178.18.176:22 -> OK [mes] (mes, BaseMAC: 0x9054b7667780)
-  [Фаза 1] 10.178.18.92:22 -> OK [mes] (mes, BaseMAC: 0x9054b7653800)
-  [Фаза 1] 10.178.18.167:22 -> OK [mes] (mes, BaseMAC: 0x9054b76677c0)
- [DEBUG ParseFail] 10.178.18.81:22 len=163 head=[terminal datadump
-                 ^
+  [Фаза 1] 10.178.18.214:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8ba00)
+  [Фаза 1] 10.178.18.36:22 -> OK [mes] (mes, BaseMAC: 0x9054b70659c0)
+  [Фаза 1] 10.178.18.52:22 -> OK [mes] (mes, BaseMAC: 0x9054b730be00)
+  [Фаза 1] 10.178.18.35:22 -> OK [mes] (mes, BaseMAC: 0xecb1e069cf80)
+  [Фаза 1] 10.178.18.56:22 -> OK [mes] (mes, BaseMAC: 0x9054b7335940)
+  [Фаза 1] 10.178.18.24:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e38d40)
+  [Фаза 1] 10.178.18.19:22 -> OK [mes] (mes, BaseMAC: 0xecb1e069db00)
+ [DEBUG ParseFail] 10.178.18.85:22 len=143 head=[terminal datadump
+             ^
 % Invalid input detected at '^' marker.
 
-OKC-OTK#
-OKC-OTK#
+ASS#
+ASS#
 show system
-% I]
-  [Фаза 1] 10.178.18.104:22 -> OK [mes] (mes, BaseMAC: 0x9054b7661a40)
+% Incomplete co]
+  [Фаза 1] 10.178.18.28:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e36d80)
+  [Фаза 1] 10.178.18.29:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e2c280)
+  [Фаза 1] 10.178.18.30:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e91e00)
+  [Фаза 1] 10.178.18.9:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8d640)
+  [Фаза 1] 10.178.18.145:22 -> OK [mes] (mes, BaseMAC: 0x9054b7073a40)
+  [Фаза 1] 10.178.18.4:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e42480)
+  [Фаза 1] 10.178.18.64:22 -> OK [mes] (mes, BaseMAC: 0x9054b765df80)
+  [Фаза 1] 10.178.18.31:22 -> OK [mes] (mes, BaseMAC: 0x9054b7075180)
+  [Фаза 1] 10.178.18.203:22 -> OK [mes] (mes, BaseMAC: 0x9054b7b2e080)
+  [Фаза 1] 10.178.18.123:22 -> OK [mes] (mes, BaseMAC: 0x9054b7114100)
+  [Фаза 1] 10.178.18.58:22 -> OK [mes] (mes, BaseMAC: 0xecb1e04c6d40)
+  [Фаза 1] 10.178.18.34:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e91880)
+  [Фаза 1] 10.178.18.66:22 -> OK [mes] (mes, BaseMAC: 0x9054b730c4c0)
+  [Фаза 1] 10.178.18.68:22 -> OK [mes] (mes, BaseMAC: 0x9054b7311f40)
+  [Фаза 1] 10.178.18.115:22 -> OK [mes] (mes, BaseMAC: 0x9054b7667100)
+  [Фаза 1] 10.178.18.107:22 -> OK [mes] (mes, BaseMAC: 0x9054b70635c0)
+  [Фаза 1] 10.178.18.65:22 -> OK [mes] (mes, BaseMAC: 0x9054b730cb00)
+  [Фаза 1] 10.178.18.125:22 -> OK [mes] (mes, BaseMAC: 0x9054b7070840)
+  [Фаза 1] 10.178.18.78:22 -> OK [mes] (mes, BaseMAC: 0x9054b70f3b80)
+  [Фаза 1] 10.178.18.79:22 -> OK [mes] (mes, BaseMAC: 0x9054b7800db0)
+  [Фаза 1] 10.178.18.100:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668840)
+  [Фаза 1] 10.178.18.70:22 -> OK [mes] (mes, BaseMAC: 0x9054b7114580)
+  [Фаза 1] 10.178.18.105:22 -> OK [mes] (mes, BaseMAC: 0x9054b765f580)
   [Фаза 1] 10.178.18.27:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e31780)
+  [Фаза 1] 10.178.18.76:22 -> OK [mes] (mes, BaseMAC: 0xe45ad4825b30)
+  [Фаза 1] 10.178.18.110:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e7b80)
+  [Фаза 1] 10.178.18.92:22 -> OK [mes] (mes, BaseMAC: 0x9054b7653800)
  [DEBUG ParseFail] 10.178.18.80:22 len=4676 head=[terminal datadump
                  ^
 % Invalid input detected at '^' marker.
@@ -160,79 +159,91 @@ CRMP-21#
 CRMP-21#
 show system
 % I]
+  [Фаза 1] 10.178.18.167:22 -> OK [mes] (mes, BaseMAC: 0x9054b76677c0)
+  [Фаза 1] 10.178.18.208:22 -> OK [mes] (mes, BaseMAC: 0x9054b7b2e400)
   [Фаза 1] 10.178.18.73:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e86a40)
- [DEBUG ParseFail] 10.178.18.82:22 len=4729 head=[terminal datadump
-                      ^
+  [Фаза 1] 10.178.18.104:22 -> OK [mes] (mes, BaseMAC: 0x9054b7661a40)
+ [DEBUG ParseFail] 10.178.18.81:22 len=4525 head=[terminal datadump
+                 ^
 % Invalid input detected at '^' marker.
 
-OKC-MACROLAB#
-OKC-MACROLAB#
-sh]
+OKC-OTK#
+OKC-OTK#
+show system
+% I]
   [Фаза 1] 10.178.18.44:22 -> OK [mes] (mes, BaseMAC: 0x9054b7b2c940)
   [Фаза 1] 10.178.18.96:22 -> OK [mes] (mes, BaseMAC: 0x9054b7661cc0)
-  [Фаза 1] 10.178.18.76:22 -> OK [mes] (mes, BaseMAC: 0xe45ad4825b30)
-  [Фаза 1] 10.178.18.86:22 -> OK [mes] (mes, BaseMAC: 0xecb1e0668100)
   [Фаза 1] 10.178.18.98:22 -> OK [mes] (mes, BaseMAC: 0x9054b7112500)
- [DEBUG ParseFail] 10.178.18.74:22 len=4130 head=[terminal datadump
+ [DEBUG ParseFail] 10.178.18.82:22 len=175 head=[terminal datadump
+                      ^
+% Invalid input detected at '^' marker.
+
+OKC-MACROLAB#
+
+OKC-MACROLAB#
+s]
+  [Фаза 1] 10.178.18.86:22 -> OK [mes] (mes, BaseMAC: 0xecb1e0668100)
+  [Фаза 1] 10.178.18.101:22 -> OK [mes] (mes, BaseMAC: 0x9054b7660f80)
+  [Фаза 1] 10.178.18.89:22 -> OK [mes] (mes, BaseMAC: 0x9054b7063f00)
+  [Фаза 1] 10.178.18.69:22 -> OK [mes] (mes, BaseMAC: 0xecb1e073b9c0)
+  [Фаза 1] 10.178.18.209:22 -> OK [mes] (mes, BaseMAC: 0x9054b765f900)
+ [DEBUG ParseFail] 10.178.18.74:22 len=4033 head=[terminal datadump
                       ^
 % Invalid input detected at '^' marker.
 
 Avtocex-Ugol#
 Avtocex-Ugol#
 sh]
-  [Фаза 1] 10.178.18.101:22 -> OK [mes] (mes, BaseMAC: 0x9054b7660f80)
-  [Фаза 1] 10.178.18.69:22 -> OK [mes] (mes, BaseMAC: 0xecb1e073b9c0)
-  [Фаза 1] 10.178.18.89:22 -> OK [mes] (mes, BaseMAC: 0x9054b7063f00)
   [Фаза 1] 10.178.18.91:22 -> OK [mes] (mes, BaseMAC: 0x9054b70707c0)
   [Фаза 1] 10.178.18.5:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8e180)
+  [Фаза 1] 10.178.18.113:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668c00)
   [Фаза 1] 10.178.18.106:22 -> OK [mes] (mes, BaseMAC: 0x9054b765f500)
-  [Фаза 1] 10.178.18.209:22 -> OK [mes] (mes, BaseMAC: 0x9054b765f900)
-  [Фаза 1] 10.178.18.63:22 -> OK [mes] (mes, BaseMAC: 0x9054b7666840)
-  [Фаза 1] 10.178.18.119:22 -> OK [mes] (mes, BaseMAC: 0x9054b7654400)
+  [Фаза 1] 10.178.18.77:22 -> OK [mes] (mes, BaseMAC: 0x9054b7107d80)
   [Фаза 1] 10.178.18.112:22 -> OK [mes] (mes, BaseMAC: 0x9054b7666240)
-  [Фаза 1] 10.178.18.180:22 -> OK [mes] (mes, BaseMAC: 0x9054b7664240)
-  [Фаза 1] 10.178.18.45:22 -> OK [mes] (mes, BaseMAC: 0x9054b7073ac0)
-  [Фаза 1] 10.178.18.100:22 -> OK [mes] (mes, BaseMAC: 0x9054b7668840)
-  [Фаза 1] 10.178.18.124:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e3b00)
-  [Фаза 1] 10.178.18.202:22 -> OK [mes] (mes, BaseMAC: 0x6813e29a0980)
-  [Фаза 1] 10.178.18.162:22 -> OK [mes] (mes, BaseMAC: 0x9054b7107840)
-  [Фаза 1] 10.178.18.126:22 -> OK [mes] (mes, BaseMAC: 0x9054b7666340)
   [Фаза 1] 10.178.18.117:22 -> OK [mes] (mes, BaseMAC: 0x9054b730b380)
-  [Фаза 1] 10.178.18.26:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e3dcc0)
-  [Фаза 1] 10.178.18.78:22 -> OK [mes] (mes, BaseMAC: 0x9054b70f3b80)
- [DEBUG ParseFail] 10.178.18.224:22 len=179 head=[terminal datadump
+  [Фаза 1] 10.178.18.119:22 -> OK [mes] (mes, BaseMAC: 0x9054b7654400)
+  [Фаза 1] 10.178.18.63:22 -> OK [mes] (mes, BaseMAC: 0x9054b7666840)
+  [Фаза 1] 10.178.18.124:22 -> OK [mes] (mes, BaseMAC: 0x9054b75e3b00)
+  [Фаза 1] 10.178.18.45:22 -> OK [mes] (mes, BaseMAC: 0x9054b7073ac0)
+ [DEBUG ParseFail] 10.178.18.224:22 len=4515 head=[terminal datadump
                        ^
 % Invalid input detected at '^' marker.
 
 espc2-osushka#
-
-espc2-osushka]
-  [Фаза 1] 10.178.18.120:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8d740)
+espc2-osushka#]
+  [Фаза 1] 10.178.18.180:22 -> OK [mes] (mes, BaseMAC: 0x9054b7664240)
+  [Фаза 1] 10.178.18.202:22 -> OK [mes] (mes, BaseMAC: 0x6813e29a0980)
+  [Фаза 1] 10.178.18.162:22 -> OK [mes] (mes, BaseMAC: 0x9054b7107840)
   [Фаза 1] 10.178.18.17:22 -> OK [mes] (mes, BaseMAC: 0xecb1e0670600)
+  [Фаза 1] 10.178.18.120:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e8d740)
+  [Фаза 1] 10.178.18.126:22 -> OK [mes] (mes, BaseMAC: 0x9054b7666340)
   [Фаза 1] 10.178.18.118:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e89380)
-  [Фаза 1] Раунд [mes]: SSH=7, Telnet=0
+  [Фаза 1] 10.178.18.26:22 -> OK [mes] (mes, BaseMAC: 0x6813e2e3dcc0)
+  [Фаза 1] Раунд [mes]: SSH=8, Telnet=0
     [DEBUG mes] 10.178.18.224:22 -> SSH authentication failed
     [DEBUG mes] 10.178.18.74:22 -> SSH authentication failed
-    [DEBUG mes] 10.178.18.80:22 -> SSH authentication failed
     [DEBUG mes] 10.178.18.75:22 -> SSH authentication failed
+    [DEBUG mes] 10.178.18.80:22 -> SSH authentication failed
+    [DEBUG mes] 10.178.18.85:22 -> SSH authentication failed
     [DEBUG mes] 10.178.18.81:22 -> SSH authentication failed
-    [DEBUG mes] 10.178.18.82:22 -> SSH authentication failed
     [DEBUG mes] 10.178.18.83:22 -> SSH authentication failed
-  [Фаза 1] Раунд [mes]: SSH=7, Telnet=0
+    [DEBUG mes] 10.178.18.82:22 -> SSH authentication failed
+  [Фаза 1] Раунд [mes]: SSH=8, Telnet=0
     [DEBUG mes] 10.178.18.224:22 -> SSH authentication failed
     [DEBUG mes] 10.178.18.74:22 -> SSH authentication failed
-    [DEBUG mes] 10.178.18.82:22 -> SSH authentication failed
-    [DEBUG mes] 10.178.18.80:22 -> SSH authentication failed
+    [DEBUG mes] 10.178.18.85:22 -> SSH authentication failed
     [DEBUG mes] 10.178.18.83:22 -> SSH authentication failed
-    [DEBUG mes] 10.178.18.75:22 -> SSH authentication failed
     [DEBUG mes] 10.178.18.81:22 -> SSH authentication failed
-  [Фаза 1] Раунд [tfortis]: SSH=7, Telnet=0
- [DEBUG ParseFail] 10.178.18.224:22 len=112 head=[show switch
+    [DEBUG mes] 10.178.18.82:22 -> SSH authentication failed
+    [DEBUG mes] 10.178.18.75:22 -> SSH authentication failed
+    [DEBUG mes] 10.178.18.80:22 -> SSH authentication failed
+  [Фаза 1] Раунд [tfortis]: SSH=8, Telnet=0
+ [DEBUG ParseFail] 10.178.18.224:22 len=98 head=[show switch
                     ^
 % Invalid input detected at '^' marker.
 
 espc2-osushka#
-espc2-osushka#
+
 ]
  [DEBUG ParseFail] 10.178.18.74:22 len=109 head=[show switch
                    ^
@@ -241,32 +252,19 @@ espc2-osushka#
 Avtocex-Ugol#
 Avtocex-Ugol#
 ]
- [DEBUG ParseFail] 10.178.18.82:22 len=109 head=[show switch
-                   ^
+ [DEBUG ParseFail] 10.178.18.85:22 len=78 head=[show switch
+          ^
 % Invalid input detected at '^' marker.
 
-OKC-MACROLAB#
-OKC-MACROLAB#
+ASS#
+
 ]
- [DEBUG ParseFail] 10.178.18.83:22 len=124 head=[show switch
-                        ^
-% Invalid input detected at '^' marker.
-
-OKC-3FL-TEHNOLOGI#
-OKC-3FL-TEHNOLO]
- [DEBUG ParseFail] 10.178.18.75:22 len=100 head=[show switch
-                ^
-% Invalid input detected at '^' marker.
-
-Priemnaya#
-Priemnaya#
-]
- [DEBUG ParseFail] 10.178.18.80:22 len=94 head=[show switch
+ [DEBUG ParseFail] 10.178.18.80:22 len=86 head=[show switch
               ^
 % Invalid input detected at '^' marker.
 
 CRMP-21#
-CRMP-21#
+
 ]
  [DEBUG ParseFail] 10.178.18.81:22 len=94 head=[show switch
               ^
@@ -275,205 +273,226 @@ CRMP-21#
 OKC-OTK#
 OKC-OTK#
 ]
-  [Фаза 1] Раунд [snr]: SSH=7, Telnet=0
+ [DEBUG ParseFail] 10.178.18.83:22 len=106 head=[show switch
+                        ^
+% Invalid input detected at '^' marker.
+
+OKC-3FL-TEHNOLOGI#
+
+]
+ [DEBUG ParseFail] 10.178.18.82:22 len=109 head=[show switch
+                   ^
+% Invalid input detected at '^' marker.
+
+OKC-MACROLAB#
+OKC-MACROLAB#
+]
+ [DEBUG ParseFail] 10.178.18.75:22 len=100 head=[show switch
+                ^
+% Invalid input detected at '^' marker.
+
+Priemnaya#
+Priemnaya#
+]
+  [Фаза 1] Раунд [snr]: SSH=8, Telnet=0
   [Фаза 1] 10.178.18.224:22 -> OK [snr] (snr, BaseMAC: 0xf8f082daf4c9)
   [Фаза 1] 10.178.18.74:22 -> OK [snr] (snr, BaseMAC: 0xf8f082da08a5)
   [Фаза 1] 10.178.18.82:22 -> OK [snr] (snr, BaseMAC: 0xf8f082daf74f)
-  [Фаза 1] 10.178.18.81:22 -> OK [snr] (snr, BaseMAC: 0xf8f082daf5a9)
-  [Фаза 1] 10.178.18.80:22 -> OK [snr] (snr, BaseMAC: 0xf8f082daf919)
   [Фаза 1] 10.178.18.83:22 -> OK [snr] (snr, BaseMAC: 0xf8f082daf95f)
+  [Фаза 1] 10.178.18.80:22 -> OK [snr] (snr, BaseMAC: 0xf8f082daf919)
+  [Фаза 1] 10.178.18.85:22 -> OK [snr] (snr, BaseMAC: 0xf8f082dafacf)
+  [Фаза 1] 10.178.18.81:22 -> OK [snr] (snr, BaseMAC: 0xf8f082daf5a9)
   [Фаза 1] 10.178.18.75:22 -> OK [snr] (snr, BaseMAC: 0xf8f082da2c0f)
-  [Фаза 1] Раунд [mes]: SSH=0, Telnet=57
+  [Фаза 1] Раунд [mes]: SSH=0, Telnet=55
     [DEBUG mes] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.217:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.196:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.217:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.193:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.194:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.196:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.184:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.181:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.171:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.164:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.216:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.164:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.171:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.173:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.170:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.161:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.155:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.144:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.143:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.142:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.183:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.160:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.137:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.60:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.71:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.62:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.54:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.46:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.39:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.37:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.148:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.190:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.159:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.109:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.221:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.38:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.197:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.50:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.172:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.33:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.213:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.55:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.189:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.111:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.59:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.195:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.132:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.133:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.93:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.95:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.116:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.99:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.114:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.48:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.128:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [mes]: SSH=0, Telnet=55
+    [DEBUG mes] 10.178.18.220:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.218:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.217:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.216:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.194:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.193:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.196:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.164:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.184:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.181:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.173:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.171:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.170:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.155:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.161:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.144:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.143:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.142:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.160:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.137:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.54:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.60:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.71:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.62:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.46:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.39:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.37:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.189:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.190:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.61:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.109:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.159:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.221:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.38:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.172:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.215:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.197:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.50:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.172:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.33:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.159:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.213:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.189:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.111:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.59:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.195:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.132:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.192:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.133:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.72:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.93:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.95:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.116:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.165:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.48:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.99:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [mes]: SSH=0, Telnet=57
+    [DEBUG mes] 10.178.18.48:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [mes]: SSH=0, Telnet=55
     [DEBUG mes] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.217:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.218:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.217:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.216:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.196:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.194:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.196:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.164:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.184:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.181:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.173:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.171:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.161:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.155:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.161:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.144:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.143:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.142:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.160:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.137:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.160:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.60:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.54:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.71:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.62:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.46:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.39:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.46:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.37:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.148:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.190:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.159:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.109:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.221:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.109:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.38:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.50:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.197:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.50:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.172:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.33:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.213:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.189:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.159:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.59:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.132:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.195:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.133:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.93:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.116:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.165:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.48:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [mes]: SSH=0, Telnet=57
-    [DEBUG mes] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.217:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.216:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.194:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.196:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.184:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.181:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.171:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.161:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.144:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.143:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.142:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.160:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.137:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.54:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.62:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.38:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.197:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.159:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.59:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.132:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.195:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.192:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.133:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.93:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.72:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.116:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.165:23 -> Timeout waiting for Login prompt
-    [DEBUG mes] 10.178.18.48:23 -> Timeout waiting for Login prompt
+    [DEBUG mes] 10.178.18.116:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.99:23 -> Timeout waiting for Login prompt
     [DEBUG mes] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=57
-    [DEBUG tfortis] 10.178.18.217:23 -> Auth/CLI failed. Tail: [
+    [DEBUG mes] 10.178.18.48:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=55
+    [DEBUG tfortis] 10.178.18.218:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.218:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.217:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.216:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.220:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.193:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
     [DEBUG tfortis] 10.178.18.194:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.196:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.164:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
     [DEBUG tfortis] 10.178.18.184:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.193:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.181:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
@@ -486,72 +505,94 @@ User Name>]
     [DEBUG tfortis] 10.178.18.170:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.164:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.155:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.144:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.161:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.143:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
+    [DEBUG tfortis] 10.178.18.161:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.142:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.183:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.137:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.137:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.60:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.160:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.54:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.60:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.71:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
     [DEBUG tfortis] 10.178.18.62:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.189:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.46:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.39:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.37:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.148:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.190:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
     [DEBUG tfortis] 10.178.18.109:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
+    [DEBUG tfortis] 10.178.18.159:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.221:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.61:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.38:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.50:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.197:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.172:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.33:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.197:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.50:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.55:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.213:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.189:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
     [DEBUG tfortis] 10.178.18.111:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.159:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.61:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.59:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.132:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.195:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.133:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.192:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.195:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.72:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.93:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.95:23 -> Timeout waiting for Login prompt
@@ -559,11 +600,10 @@ User Name>]
     [DEBUG tfortis] 10.178.18.48:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.165:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.114:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.99:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=57
+  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=55
     [DEBUG tfortis] 10.178.18.218:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
@@ -574,593 +614,365 @@ User Name>]
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.220:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.193:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.164:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.196:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.194:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.184:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.194:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.196:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.193:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.181:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.173:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.170:23 -> Auth/CLI failed. Tail: [
-ERROR: Incorrect Username or Password
-User Name>]
     [DEBUG tfortis] 10.178.18.171:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.164:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.170:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.155:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.144:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.161:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.143:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
+    [DEBUG tfortis] 10.178.18.161:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.142:23 -> Auth/CLI failed. Tail: [
-ERROR: Incorrect Username or Password
-User Name>]
-    [DEBUG tfortis] 10.178.18.183:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.137:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.160:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.60:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.60:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
     [DEBUG tfortis] 10.178.18.54:23 -> Auth/CLI failed. Tail: [
-admin
-]
-    [DEBUG tfortis] 10.178.18.71:23 -> Timeout waiting for Login prompt
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.71:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
     [DEBUG tfortis] 10.178.18.62:23 -> Auth/CLI failed. Tail: [
-admin
-]
-    [DEBUG tfortis] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.38:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.46:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.39:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.37:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.148:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.190:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.109:23 -> Auth/CLI failed. Tail: [
-admin
-]
-    [DEBUG tfortis] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.33:23 -> Auth/CLI failed. Tail: [
-admin
-]
-    [DEBUG tfortis] 10.178.18.197:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.111:23 -> Auth/CLI failed. Tail: [
-admin
-]
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.221:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
     [DEBUG tfortis] 10.178.18.159:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.132:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.38:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.50:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.197:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.172:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.33:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.55:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.213:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.189:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.111:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.59:23 -> Auth/CLI failed. Tail: [
-admin
-]
-    [DEBUG tfortis] 10.178.18.195:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.192:23 -> Timeout waiting for Login prompt
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.132:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
     [DEBUG tfortis] 10.178.18.133:23 -> Auth/CLI failed. Tail: [
-admin
-]
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.195:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.72:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.93:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.95:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.116:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.165:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.48:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
-User Name>admin
-]
+User Name>]
     [DEBUG tfortis] 10.178.18.114:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.99:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=57
-  [Фаза 1] 10.178.18.218:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0402)
+  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=55
   [Фаза 1] 10.178.18.217:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0569)
   [Фаза 1] 10.178.18.216:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a006d)
+  [Фаза 1] 10.178.18.218:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0402)
     [DEBUG tfortis] 10.178.18.220:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.193:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a030a)
+    [DEBUG tfortis] 10.178.18.196:23 -> Timeout waiting for Login prompt
   [Фаза 1] 10.178.18.184:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0304)
     [DEBUG tfortis] 10.178.18.194:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.196:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.193:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.164:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900ae)
   [Фаза 1] 10.178.18.181:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02ec)
+  [Фаза 1] 10.178.18.170:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02f6)
   [Фаза 1] 10.178.18.173:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0155)
   [Фаза 1] 10.178.18.171:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a604200d)
-  [Фаза 1] 10.178.18.170:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02f6)
-  [Фаза 1] 10.178.18.164:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900ae)
+  [Фаза 1] 10.178.18.155:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0400)
   [Фаза 1] 10.178.18.144:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61603c0)
   [Фаза 1] 10.178.18.143:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05c9)
-  [Фаза 1] 10.178.18.142:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02fe)
     [DEBUG tfortis] 10.178.18.161:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.155:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.183:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900af)
+  [Фаза 1] 10.178.18.142:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02fe)
   [Фаза 1] 10.178.18.137:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0305)
-    [DEBUG tfortis] 10.178.18.54:23 -> Timeout waiting for Password prompt. Tail: [  Admin  ]
+  [Фаза 1] 10.178.18.60:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02ea)
+  [Фаза 1] 10.178.18.54:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05d8)
     [DEBUG tfortis] 10.178.18.160:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.62:23 -> Timeout waiting for Password prompt. Tail: [  Admin  ]
-    [DEBUG tfortis] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.213:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.38:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900b0)
-    [DEBUG tfortis] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.109:23 -> Timeout waiting for Password prompt. Tail: [  Admin  ]
-    [DEBUG tfortis] 10.178.18.33:23 -> Timeout waiting for Password prompt. Tail: [  Admin  ]
-    [DEBUG tfortis] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.197:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.111:23 -> Timeout waiting for Password prompt. Tail: [  Admin  ]
-    [DEBUG tfortis] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.61:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.71:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05d1)
+  [Фаза 1] 10.178.18.62:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02f5)
+  [Фаза 1] 10.178.18.46:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a006a)
+  [Фаза 1] 10.178.18.39:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61603a8)
+  [Фаза 1] 10.178.18.37:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a6042005)
+  [Фаза 1] 10.178.18.148:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0153)
+  [Фаза 1] 10.178.18.190:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05cf)
+  [Фаза 1] 10.178.18.109:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05d0)
+  [Фаза 1] 10.178.18.221:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a056c)
     [DEBUG tfortis] 10.178.18.159:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.59:23 -> Timeout waiting for Password prompt. Tail: [  Admin  ]
+    [DEBUG tfortis] 10.178.18.61:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.38:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900b0)
+  [Фаза 1] 10.178.18.50:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a6042001)
+  [Фаза 1] 10.178.18.172:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0573)
+    [DEBUG tfortis] 10.178.18.215:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.33:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a030e)
+    [DEBUG tfortis] 10.178.18.197:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.213:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0574)
+  [Фаза 1] 10.178.18.55:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0575)
+  [Фаза 1] 10.178.18.189:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900ac)
+  [Фаза 1] 10.178.18.111:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a056a)
+  [Фаза 1] 10.178.18.59:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0300)
   [Фаза 1] 10.178.18.132:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900ad)
+  [Фаза 1] 10.178.18.133:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0336)
     [DEBUG tfortis] 10.178.18.195:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.133:23 -> Timeout waiting for Password prompt. Tail: [  Admin  ]
-    [DEBUG tfortis] 10.178.18.192:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.72:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.93:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.95:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.116:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.48:23 -> Timeout waiting for Password prompt. Tail: [  Admin  ]
-    [DEBUG tfortis] 10.178.18.165:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.48:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a03fc)
     [DEBUG tfortis] 10.178.18.114:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.99:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [snr]: SSH=0, Telnet=33
+  [Фаза 1] Раунд [snr]: SSH=0, Telnet=17
     [DEBUG snr] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.193:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.161:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.196:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.194:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.60:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.160:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.159:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.197:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.195:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.93:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.95:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.114:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.99:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.116:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.128:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [snr]: SSH=0, Telnet=17
+    [DEBUG snr] 10.178.18.220:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.196:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.194:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.161:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.160:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.197:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.55:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.215:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.159:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.197:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.195:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.192:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.93:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.95:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.114:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.116:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.99:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.128:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [snr]: SSH=0, Telnet=17
+    [DEBUG snr] 10.178.18.220:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.161:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.194:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.196:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.160:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.159:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.197:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.195:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.72:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.93:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.95:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.116:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.165:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.114:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.99:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [snr]: SSH=0, Telnet=33
-    [DEBUG snr] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.194:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.196:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.161:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.160:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.197:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.159:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.195:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.93:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.165:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.116:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [snr]: SSH=0, Telnet=41
-    [DEBUG snr] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.196:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.194:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.161:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.160:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.54:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.62:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.197:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.159:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.59:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.195:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.133:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.93:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.116:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.165:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.48:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=33
+  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=17
   [Фаза 1] 10.178.18.194:23 -> OK [cisco] (cisco, BaseMAC: 0x70105c1bb280)
   [Фаза 1] 10.178.18.196:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a64200)
-    [DEBUG cisco] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.193:23 -> Timeout waiting for Login prompt
   [Фаза 1] 10.178.18.161:23 -> OK [cisco] (cisco, BaseMAC: 0x5017ff2c6000)
+    [DEBUG cisco] 10.178.18.220:23 -> Timeout waiting for Login prompt
   [Фаза 1] 10.178.18.160:23 -> OK [cisco] (cisco, BaseMAC: 0xa0cf5b99ab80)
-    [DEBUG cisco] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.189:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.197:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a47300)
-    [DEBUG cisco] 10.178.18.172:23 -> Timeout waiting for Login prompt
   [Фаза 1] 10.178.18.159:23 -> OK [cisco] (cisco, BaseMAC: 0x70105c1bb200)
-    [DEBUG cisco] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.55:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.61:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.197:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a47300)
   [Фаза 1] 10.178.18.195:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a47780)
-    [DEBUG cisco] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.192:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.215:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.93:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.95:23 -> Timeout waiting for Login prompt
   [Фаза 1] 10.178.18.116:23 -> OK [cisco] (cisco, BaseMAC: 0xdc7b94376080)
-    [DEBUG cisco] 10.178.18.165:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=25
-    [DEBUG cisco] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.72:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.93:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.95:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.165:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.99:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=33
+  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=9
     [DEBUG cisco] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.54:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.62:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.55:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.59:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.133:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.215:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.93:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.165:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.114:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.48:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [eltex_esr]: SSH=0, Telnet=25
+  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=9
+    [DEBUG cisco] 10.178.18.220:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.93:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.95:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.114:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.99:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.128:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [eltex_esr]: SSH=0, Telnet=9
     [DEBUG eltex_esr] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.55:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.192:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.215:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.93:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.165:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.114:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.99:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [eltex_esr]: SSH=0, Telnet=25
+  [Фаза 1] Раунд [eltex_esr]: SSH=0, Telnet=9
     [DEBUG eltex_esr] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.55:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.192:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.215:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.93:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.165:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.114:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.128:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.99:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [eltex_esr]: SSH=0, Telnet=9
+    [DEBUG eltex_esr] 10.178.18.220:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.93:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.95:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.114:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.99:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [eltex_esr]: SSH=0, Telnet=33
-    [DEBUG eltex_esr] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.54:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.62:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.59:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.133:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.93:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.165:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.48:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [usergate]: SSH=0, Telnet=25
+  [Фаза 1] Раунд [usergate]: SSH=0, Telnet=9
     [DEBUG usergate] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.55:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.192:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.215:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.93:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.165:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.114:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.99:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [usergate]: SSH=0, Telnet=25
+  [Фаза 1] Раунд [usergate]: SSH=0, Telnet=9
     [DEBUG usergate] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.55:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.192:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.215:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.93:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.165:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.114:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.99:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [usergate]: SSH=0, Telnet=33
+  [Фаза 1] Раунд [usergate]: SSH=0, Telnet=9
     [DEBUG usergate] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.54:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.62:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.55:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.59:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.192:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.133:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.215:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.93:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.165:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.114:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.48:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.128:23 -> Timeout waiting for Login prompt
  [WebReboot] 10.178.18.220 -> FAIL
- [WebReboot] 10.178.18.193 -> OK
- [WebReboot] 10.178.18.155 -> OK
- [WebReboot] 10.178.18.60 -> OK
- [WebReboot] 10.178.18.54 -> OK
- [WebReboot] 10.178.18.71 -> OK
- [WebReboot] 10.178.18.62 -> OK
- [WebReboot] 10.178.18.46 -> OK
- [WebReboot] 10.178.18.39 -> OK
- [WebReboot] 10.178.18.37 -> OK
- [WebReboot] 10.178.18.148 -> OK
+ [WebReboot] 10.178.18.61 -> OK
  [WebReboot] 10.178.18.215 -> FAIL
- [WebReboot] 10.178.18.221 -> OK
- [WebReboot] 10.178.18.213 -> OK
- [WebReboot] 10.178.18.189 -> OK
- [WebReboot] 10.178.18.109 -> OK
- [WebReboot] 10.178.18.172 -> OK
- [WebReboot] 10.178.18.50 -> OK
- [WebReboot] 10.178.18.33 -> OK
- [WebReboot] 10.178.18.55 -> OK
- [WebReboot] Ждём загрузки (18 шт.)...
-  [Фаза 1 после Reboot] 10.178.18.193:23 -> OK (BaseMAC: 0xc011a61a030a)
-  [Фаза 1 после Reboot] 10.178.18.60:23 -> OK (BaseMAC: 0xc011a61a02ea)
-  [Фаза 1 после Reboot] 10.178.18.155:23 -> OK (BaseMAC: 0xc011a61a0400)
-  [Фаза 1 после Reboot] 10.178.18.54:23 -> OK (BaseMAC: 0xc011a61a05d8)
-  [Фаза 1 после Reboot] 10.178.18.71:23 -> OK (BaseMAC: 0xc011a61a05d1)
-  [Фаза 1 после Reboot] 10.178.18.62:23 -> OK (BaseMAC: 0xc011a61a02f5)
-  [Фаза 1 после Reboot] 10.178.18.39:23 -> OK (BaseMAC: 0xc011a61603a8)
-  [Фаза 1 после Reboot] 10.178.18.46:23 -> OK (BaseMAC: 0xc011a61a006a)
-  [Фаза 1 после Reboot] 10.178.18.37:23 -> OK (BaseMAC: 0xc011a6042005)
-  [Фаза 1 после Reboot] 10.178.18.213:23 -> OK (BaseMAC: 0xc011a61a0574)
-  [Фаза 1 после Reboot] 10.178.18.221:23 -> OK (BaseMAC: 0xc011a61a056c)
-  [Фаза 1 после Reboot] 10.178.18.148:23 -> OK (BaseMAC: 0xc011a61a0153)
-  [Фаза 1 после Reboot] 10.178.18.189:23 -> OK (BaseMAC: 0xc011a61900ac)
-  [Фаза 1 после Reboot] 10.178.18.109:23 -> OK (BaseMAC: 0xc011a61a05d0)
-  [Фаза 1 после Reboot] 10.178.18.172:23 -> OK (BaseMAC: 0xc011a61a0573)
-  [Фаза 1 после Reboot] 10.178.18.50:23 -> OK (BaseMAC: 0xc011a6042001)
-  [Фаза 1 после Reboot] 10.178.18.33:23 -> OK (BaseMAC: 0xc011a61a030e)
-  [Фаза 1 после Reboot] 10.178.18.55:23 -> OK (BaseMAC: 0xc011a61a0575)
+ [WebReboot] 10.178.18.72 -> OK
+ [WebReboot] 10.178.18.93 -> OK
+ [WebReboot] 10.178.18.95 -> OK
+ [WebReboot] 10.178.18.114 -> OK
+ [WebReboot] 10.178.18.99 -> OK
+ [WebReboot] 10.178.18.128 -> OK
+ [WebReboot] Ждём загрузки (7 шт.)...
+  [Фаза 1 после Reboot] 10.178.18.61:23 -> OK (BaseMAC: 0xc011a6042016)
+  [Фаза 1 после Reboot] 10.178.18.93:23 -> OK (BaseMAC: 0xc011a61a02ee)
+  [Фаза 1 после Reboot] 10.178.18.72:23 -> OK (BaseMAC: 0xc011a61a02f4)
+  [Фаза 1 после Reboot] 10.178.18.95:23 -> OK (BaseMAC: 0xc011a6042009)
+  [Фаза 1 после Reboot] 10.178.18.128:23 -> OK (BaseMAC: 0xc011a61603ad)
+  [Фаза 1 после Reboot] 10.178.18.114:23 -> OK (BaseMAC: 0xc011a61a0162)
+  [Фаза 1 после Reboot] 10.178.18.99:23 -> OK (BaseMAC: 0xc011a61a0309)
  [MISSED] 10.178.18.220 ports=[23]
  [MISSED] 10.178.18.215 ports=[23]
- [MISSED] 10.178.18.61 ports=[23]
- [MISSED] 10.178.18.111 ports=[23]
- [MISSED] 10.178.18.59 ports=[23]
- [MISSED] 10.178.18.192 ports=[23]
- [MISSED] 10.178.18.133 ports=[23]
- [MISSED] 10.178.18.72 ports=[23]
- [MISSED] 10.178.18.93 ports=[23]
- [MISSED] 10.178.18.95 ports=[23]
- [MISSED] 10.178.18.165 ports=[23]
- [MISSED] 10.178.18.114 ports=[23]
- [MISSED] 10.178.18.48 ports=[23]
- [MISSED] 10.178.18.99 ports=[23]
- [MISSED] 10.178.18.128 ports=[23]
-[Фаза 1 ИТОГ] Опознано: 205 из 220 (не опознано: 15)
-  [Фаза 2] Повторный опрос 1 неответивших узлов...
-[Фаза 2] L2-домен 10.178.18.0: ответило 205/205 устройств.
-  -> Найдено валидных FDB-записей между коммутаторами: 5673
+[Фаза 1 ИТОГ] Опознано: 217 из 219 (не опознано: 2)
+  [Фаза 2] Повторный опрос 6 неответивших узлов...
+  [Фаза 2] Повторный опрос 2 неответивших узлов...
+  [Фаза 2 WebReboot] 10.178.18.171 -> OK
+  [Фаза 2 WebReboot] Ждём загрузки...
+  [!] Обрыв при снятии FDB на узле 10.178.18.22: SSH exception: ������� ���������� ���������� ���� �����������, �.�. ��
+������� ���������� �� ��������� ����� �� ������� ������ ������, ��� ���� ��������� ��� ������������� ���������� ��-�� ��
+������� ������� ��� ������������� ���������� [system:10060 at C:/boost_1_87_0/boost/asio/detail/win_iocp_socket_connect_
+op.hpp:104:5 in function 'static void boost::asio::detail::win_iocp_socket_connect_op<Handler, IoExecutor>::do_complete(
+void*, boost::asio::detail::operation*, const boost::system::error_code&, std::size_t)']
+[Фаза 2] L2-домен 10.178.18.0: ответило 216/217 устройств.
+  [!] Снимок домена неполный — пересчёт линков для этого сегмента отложен.
 
-=== РАЗВЕДКА ЗАВЕРШЕНА ЗА 2582 СЕК. ===
+=== РАЗВЕДКА ЗАВЕРШЕНА ЗА 2133 СЕК. ===
