@@ -594,7 +594,8 @@ namespace net_discovery {
                             if (c.id != ov.credential_id) continue;
                             for (const auto& pr : app_cfg_.protocols) {
                                 if (!ov.protocol.empty() && ov.protocol != pr.name) continue;
-                                co_await run_round(v, pr, c, {ov.ip});
+                                std::unordered_set<std::string> single_ip_set{ov.ip};
+                                co_await run_round(v, pr, c, single_ip_set);
                             }
                         }
                     }
@@ -611,26 +612,27 @@ namespace net_discovery {
                                 co_await delay.async_wait(asio::redirect_error(asio::use_awaitable, ec));
                             }
                             first_cred = false;
-                            co_await run_round(v, pr, c, {});
+                            std::unordered_set<std::string> empty_ip_set;
+                            co_await run_round(v, pr, c, empty_ip_set);
                         }
                     }
                 }
 
 
 
-                uint32_t max_wait = 0;
-                std::vector<std::string> rebooted;
-                for (const auto& h : scan_res.alive_hosts) {
-                    if (discovered_devices_.count(h.ip) || rebooted.size() >= config_.max_tfortis_reboots) continue;
-                    for (const auto& v : app_cfg_.vendors) {
-                        if (v.reboot_profile_id.empty()) continue;
-                        for (const auto& c : app_cfg_.credentials) {
-                            uint32_t w = co_await try_reboot_host(h.ip, v.reboot_profile_id, c.username, c.password);
-                            if (w > 0) { rebooted.push_back(h.ip); max_wait = std::max(max_wait, w); break; }
-                        }
-                        if (!rebooted.empty() && rebooted.back() == h.ip) break;
-                    }
-                }
+                //uint32_t max_wait = 0;
+                //std::vector<std::string> rebooted;
+                //for (const auto& h : scan_res.alive_hosts) {
+                //    if (discovered_devices_.count(h.ip) || rebooted.size() >= config_.max_tfortis_reboots) continue;
+                //    for (const auto& v : app_cfg_.vendors) {
+                //        if (v.reboot_profile_id.empty()) continue;
+                //        for (const auto& c : app_cfg_.credentials) {
+                //            uint32_t w = co_await try_reboot_host(h.ip, v.reboot_profile_id, c.username, c.password);
+                //            if (w > 0) { rebooted.push_back(h.ip); max_wait = std::max(max_wait, w); break; }
+                //        }
+                //        if (!rebooted.empty() && rebooted.back() == h.ip) break;
+                //    }
+                //}
 
                 //if (!rebooted.empty()) {
                 //    asio::steady_timer bt(executor_);
@@ -646,7 +648,9 @@ namespace net_discovery {
 
 
                 if (config_.max_tfortis_reboots > 0) {
-                    auto [rebooted, max_wait] = co_await recover_fragile_devices(scan_res.alive_hosts);
+                    auto rb_res = co_await recover_fragile_devices(scan_res.alive_hosts);
+                    auto& rebooted = rb_res.first;
+                    uint32_t max_wait = rb_res.second;
                     if (!rebooted.empty()) {
                         std::cout << " [WebReboot] Ждём загрузки (" << rebooted.size() << " шт., " << max_wait << " сек.)...\n";
                         asio::steady_timer bt(executor_);
