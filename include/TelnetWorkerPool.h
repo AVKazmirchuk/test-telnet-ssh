@@ -383,6 +383,8 @@ namespace net_discovery
                     std::vector<std::string> init_prompts = login_prompts;
                     init_prompts.insert(init_prompts.end(), cli_prompts.begin(), cli_prompts.end());
 
+                    //if (!contains_any_prompt_icase(session_buffer, init_prompts)) send_text(session, "\r\n");
+
                     if (session_buffer.empty()) send_text(session, "\r\n");
 
                     if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, init_prompts, auth_step_timeout)) {

@@ -35,6 +35,7 @@ namespace net_discovery {
         std::vector<std::string> reboot_methods;
         uint32_t reboot_boot_wait_sec = 120;
         std::string reboot_profile_id;
+        bool fragile_cli = false;
     };
 
     struct RebootProfile {
@@ -54,7 +55,7 @@ namespace net_discovery {
     };
 
     struct TimeoutsConfig {
-        uint32_t post_scan_settle_ms = 5000;
+        uint32_t post_scan_settle_ms = 60000;
         uint32_t telnet_round_gap_ms = 5000;
         uint32_t phase1_to_phase2_settle_ms = 6000;
         uint32_t phase2_retry_pause_ms = 15000;
@@ -72,7 +73,7 @@ namespace net_discovery {
         std::vector<RebootProfile> reboot_profiles;
         TimeoutsConfig timeouts;
 
-        TimeoutsConfig timeouts;
+
 
         std::vector<uint16_t> get_all_ports() const {
             std::vector<uint16_t> out;
@@ -154,15 +155,23 @@ namespace net_discovery {
             if (auto v_node = root.get_child_optional("vendors")) {
                 for (const auto& item : *v_node) {
                     const auto& n = item.second;
-                    cfg.vendors.push_back({
-                                                  n.get<std::string>("id", ""), n.get<std::string>("display_name", ""),
-                                                  n.get<std::string>("prompt_user_for_telnet", ""), n.get<std::string>("prompt_password_for_telnet", ""),
-                                                  n.get<std::string>("error_auth_for_telnet", ""), n.get<std::string>("pager_off_command", ""),
-                                                  n.get<std::string>("general_info_command", ""), n.get<std::string>("config_command", ""),
-                                                  n.get<std::string>("ping_template", "ping {IP} count 1"), n.get<std::string>("fdb_command", "show mac address-table"),
-                                                  n.get<std::string>("reboot_profile_id", ""),
-                                                  read_arr(n, "detect_keywords"), read_arr(n, "prompts"), read_arr(n, "error_markers")
-                                          });
+                    VendorProfile vp;
+                    vp.id = n.get<std::string>("id", "");
+                    vp.display_name = n.get<std::string>("display_name", "");
+                    vp.prompt_user_for_telnet = n.get<std::string>("prompt_user_for_telnet", "");
+                    vp.prompt_password_for_telnet = n.get<std::string>("prompt_password_for_telnet", "");
+                    vp.error_auth_for_telnet = n.get<std::string>("error_auth_for_telnet", "");
+                    vp.pager_off_command = n.get<std::string>("pager_off_command", "");
+                    vp.general_info_command = n.get<std::string>("general_info_command", "");
+                    vp.config_command = n.get<std::string>("config_command", "");
+                    vp.ping_template = n.get<std::string>("ping_template", "ping {IP} count 1");
+                    vp.fdb_command = n.get<std::string>("fdb_command", "show mac address-table");
+                    vp.detect_keywords = read_arr(n, "detect_keywords");
+                    vp.prompts = read_arr(n, "prompts");
+                    vp.error_markers = read_arr(n, "error_markers");
+                    vp.reboot_profile_id = n.get<std::string>("reboot_profile_id", "");
+                    vp.fragile_cli = n.get<bool>("fragile_cli", false);
+                    cfg.vendors.push_back(std::move(vp));
                 }
             }
 
