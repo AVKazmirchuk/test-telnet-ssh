@@ -178,7 +178,7 @@ namespace net_discovery
             asio::steady_timer timer(socket.get_executor());
 
             // По умолчанию задаём полный таймаут, переданный снаружи (например, 5 сек для авторизации или 15 сек для команды)
-            auto step_wait = timeout_ms;
+            std::chrono::milliseconds step_wait = timeout_ms;
             // Адаптивная оптимизация для режима CLI: если мы уже получили более 30 байт ответа,
             // сокращаем таймаут тишины до 1.5 сек (чтобы не ждать все 15 сек, если у свитча нестандартное приглашение вместо '#')
             if (is_cli_step && session_buffer.size() > 30)
@@ -364,7 +364,7 @@ namespace net_discovery
 
 
                     //// Максимальный таймаут ожидания ответа коммутатора на каждом шаге диалога авторизации (Login -> Password -> CLI)
-                    auto auth_step_timeout = std::chrono::milliseconds(5000);
+                    std::chrono::milliseconds auth_step_timeout = std::chrono::milliseconds(5000);
 
                     const std::vector<std::string> login_prompts = task.prompt_user.empty()
                                                                    ? std::vector<std::string>{"user name>", "username:", "login:", "user:"}

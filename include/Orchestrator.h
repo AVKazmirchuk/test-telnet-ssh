@@ -407,15 +407,6 @@ namespace net_discovery {
                     continue;
                 }
 
-                // Гарантируем порядок приоритета: сначала точечные профили с привязкой к IP (overrides), затем общие (profiles)
-                //std::vector<CredentialProfile> ordered_profiles;
-                //for (const auto& p : cred_profiles_)
-                //    if (p.target_ip.has_value())
-                //        ordered_profiles.push_back(p);
-                //for (const auto& p : cred_profiles_)
-                //    if (!p.target_ip.has_value())
-                //        ordered_profiles.push_back(p);
-
                 // Временный накопитель данных для текущего L2-сегмента (подсеть + свободный IP-маяк + список ответивших свитчей);
                 // если в сегменте нашлись управляемые коммутаторы, в конце итерации переносится в общий список ready_domains
                 L2DomainBatch domain_batch;
@@ -617,35 +608,6 @@ namespace net_discovery {
                         }
                     }
                 }
-
-
-
-                //uint32_t max_wait = 0;
-                //std::vector<std::string> rebooted;
-                //for (const auto& h : scan_res.alive_hosts) {
-                //    if (discovered_devices_.count(h.ip) || rebooted.size() >= config_.max_tfortis_reboots) continue;
-                //    for (const auto& v : app_cfg_.vendors) {
-                //        if (v.reboot_profile_id.empty()) continue;
-                //        for (const auto& c : app_cfg_.credentials) {
-                //            uint32_t w = co_await try_reboot_host(h.ip, v.reboot_profile_id, c.username, c.password);
-                //            if (w > 0) { rebooted.push_back(h.ip); max_wait = std::max(max_wait, w); break; }
-                //        }
-                //        if (!rebooted.empty() && rebooted.back() == h.ip) break;
-                //    }
-                //}
-
-                //if (!rebooted.empty()) {
-                //    asio::steady_timer bt(executor_);
-                //    bt.expires_after(std::chrono::seconds(max_wait));
-                //    boost::system::error_code ec;
-                //    co_await bt.async_wait(asio::redirect_error(asio::use_awaitable, ec));
-                //    for (const auto& ip : rebooted)
-                //        for (const auto& pr : app_cfg_.protocols)
-                //            for (const auto& v : app_cfg_.vendors)
-                //                for (const auto& c : app_cfg_.credentials)
-                //                    co_await run_round(v, pr, c, ip);
-                //}
-
 
                 if (config_.max_tfortis_reboots > 0) {
                     auto rb_res = co_await recover_fragile_devices(scan_res.alive_hosts);
@@ -942,7 +904,7 @@ namespace net_discovery {
                     //Получить ссылку на устройство
                     const auto& dev = discovered_devices_.at(r.ip);
                     //Прочитать MAC-таблицу
-                    auto entries = parser_->parse_fdb_output(dev.vendor_profile, r.raw_output);
+                    std::vector<ParsedFdbEntry> entries = parser_->parse_fdb_output(dev.vendor_profile, r.raw_output);
                     //Для каждой записи в таблице
                     for (const auto& entry : entries) {
                         //Если мас-адрес есть в белом списке собственных MAC-адресов всех найденных концентраторов и не является его собственным

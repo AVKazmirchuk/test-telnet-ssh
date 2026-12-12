@@ -262,7 +262,7 @@ namespace net_discovery {
             for (size_t i = ip_addresses.size(); i > 0; --i) {
                 size_t idx = i - 1;
 
-                const auto& candidate_ip = ip_addresses[idx];
+                const std::string& candidate_ip = ip_addresses[idx];
 
                 if (!responsive_ips.contains(candidate_ip)) {
                     // Запоминаем самый последний тихий IP как запасной вариант (на случай узких подсетей /29, /30)

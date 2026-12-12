@@ -44,12 +44,6 @@ namespace net_discovery {
         uint32_t boot_wait_sec = 90;
     };
 
-    // Внешние настройки сканирования из JSON: список TCP-портов и упорядоченный список профилей доступа
-    //struct ExternalCredentialsConfig  {
-    //    std::vector<uint16_t> scan_ports = { 22, 23, 2200 };
-    //    std::vector<CredentialProfile> profiles;
-    //};
-
     struct DeviceOverride {
         std::string ip, vendor_id, credential_id, protocol;
     };
@@ -99,7 +93,11 @@ namespace net_discovery {
                     p.name = item.second.get<std::string>("name", "");
                     if (auto ports_n = item.second.get_child_optional("ports"))
                         for (const auto& port_el : *ports_n)
-                            if (uint16_t v = port_el.second.get_value<uint16_t>(0); v > 0) p.ports.push_back(v);
+                        {
+                            uint16_t v = port_el.second.get_value<uint16_t>(0);
+                            if ( v > 0) p.ports.push_back(v);
+                        }
+
                     cfg.protocols.push_back(std::move(p));
                 }
             }
@@ -108,7 +106,11 @@ namespace net_discovery {
                 std::vector<std::string> res;
                 if (auto child = node.get_child_optional(key))
                     for (const auto& entry : *child)
-                        if (auto val = entry.second.get_value<std::string>(""); !val.empty()) res.push_back(val);
+                    {
+                        auto val = entry.second.get_value<std::string>("");
+                        if ( !val.empty()) res.push_back(val);
+                    }
+
                 return res;
             };
 
