@@ -53,13 +53,13 @@ namespace net_discovery {
 
     // Настройки таймаутов и параметров пулов разведки
     struct DiscoveryConfig {
-        std::chrono::milliseconds scan_timeout{800};
-        std::chrono::milliseconds phase1_timeout{25000};
-        std::chrono::milliseconds phase2_timeout{40000}; // Увеличенный запас 25 сек на ping + паузу + выгрузку FDB
-        std::chrono::milliseconds fdb_warmup_delay{2500};
-        size_t scanner_concurrency = 64; //128;
-        size_t worker_concurrency = 12; //32;
-        size_t max_tfortis_reboots = 60; // 1 -> 3 -> 5 -> 10 -> 100 (0 = выключено)
+        std::chrono::milliseconds scan_timeout{800};//TODO вынести значение во внешний конфиг
+        std::chrono::milliseconds phase1_timeout{25000};//TODO вынести значение во внешний конфиг
+        std::chrono::milliseconds phase2_timeout{40000}; // Увеличенный запас 25 сек на ping + паузу + выгрузку FDB //TODO вынести значение во внешний конфиг
+        std::chrono::milliseconds fdb_warmup_delay{2500};//TODO вынести значение во внешний конфиг
+        size_t scanner_concurrency = 64; //128;//TODO вынести значение во внешний конфиг
+        size_t worker_concurrency = 12; //32;//TODO вынести значение во внешний конфиг
+        size_t max_tfortis_reboots = 60; // 1 -> 3 -> 5 -> 10 -> 100 (0 = выключено) //TODO вынести значение во внешний конфиг
     };
 
     // Результат разбора конфигурации одного устройства (выход парсера в Фазе 1)
@@ -68,10 +68,10 @@ namespace net_discovery {
         uint64_t base_mac = 0;
         std::string vendor_profile;          //// "cisco_ios", "huawei_vrp", "eltex", ...
         bool use_ssh = true;                 // Каким протоколом устройство ответило в Фазе 1
-        uint16_t access_port = 22;           // Порт управления (22, 23, 2222...)
+        uint16_t access_port = 22;           // Порт управления (22, 23, 2222...) //TODO вынести значение во внешний конфиг
         bool is_l3_router = false;           // Маркер L3-границы (2+ подсети / routing / routed-порты)
         std::vector<SubnetTarget> connected_subnets;// Новые локальные подсети (Connected / SVI)
-        std::vector<std::string> next_hop_ips;// Шлюзы из таблицы маршрутизации (для перехода за L3)
+        std::vector<std::string> next_hop_ips;// Шлюзы из таблицы маршрутизации (для перехода за L3) //TODO next_hop_ips не используется
         CredentialProfile matched_profile;
     };
 
@@ -82,6 +82,7 @@ namespace net_discovery {
         uint64_t mac = 0;
     };
 
+    //TODO пока значения структуры не используются
     // Итоговая валидная запись для накопительной таблицы ConcentratorsFdbTable (с меткой времени)
     struct CollectedFdbRecord {
         uint32_t domain_net_ip = 0;
@@ -193,7 +194,7 @@ namespace net_discovery {
                     return prof;
                 }
             }
-            return cred_profiles_.empty() ? CredentialProfile{"admin", ""} : cred_profiles_.front();
+            return cred_profiles_.empty() ? CredentialProfile{"admin", ""} : cred_profiles_.front();//TODO убрать admin. Вынести во внешний конфиг
         }
 
         // Разделение найденных хостов на задачи для SSH (приоритет) и Telnet
@@ -212,11 +213,11 @@ namespace net_discovery {
 
                 bool has_telnet = false;
                 bool has_ssh = false;
-                uint16_t ssh_port = 22;
-                uint16_t telnet_port = 23;
+                uint16_t ssh_port = 22;//TODO убрать. Вынести во внешний конфиг
+                uint16_t telnet_port = 23;//TODO убрать. Вынести во внешний конфиг
 
                 for (uint16_t p : host.open_ports) {
-                    if (p == 23) { has_telnet = true; telnet_port = p; }
+                    if (p == 23) { has_telnet = true; telnet_port = p; }//TODO убрать. Вынести во внешний конфиг
                     else { has_ssh = true; ssh_port = p; }
                 }
 
@@ -230,7 +231,7 @@ namespace net_discovery {
 
                 // Если устройство отвечает только по Telnet (например, TFortis),
                 // а команда осталась дефолтной Cisco/Eltex, подставляем команду TFortis "show all"
-                if (!has_ssh && task.command == "show running-config") {
+                if (!has_ssh && task.command == "show running-config") {//TODO убрать. Вынести во внешний конфиг
                     //task.command = "show all";
                 }
 
@@ -258,15 +259,15 @@ namespace net_discovery {
                         if (rp.id != v.reboot_profile_id) continue;
                         for (const auto& c : app_cfg_.credentials) {
                             bool ok = false;
-                            for (int try_n = 0; try_n < 2 && !ok; ++try_n) {
+                            for (int try_n = 0; try_n < 2 && !ok; ++try_n) {//TODO убрать. Вынести во внешний конфиг
                                 for (const auto& m : rp.methods) {
-                                    if (m == "http_digest")
+                                    if (m == "http_digest")//TODO убрать. Вынести во внешний конфиг. Это в последнюю очередь
                                         ok = co_await TFortisWebClient::reboot_single(executor_, h.ip, c.username, c.password);
                                     if (ok) break;
                                 }
                                 if (!ok && try_n == 0) {
                                     asio::steady_timer t(executor_);
-                                    t.expires_after(std::chrono::seconds(2));
+                                    t.expires_after(std::chrono::seconds(2));//TODO убрать. Вынести во внешний конфиг
                                     boost::system::error_code ec;
                                     co_await t.async_wait(asio::redirect_error(asio::use_awaitable, ec));
                                 }
@@ -367,7 +368,7 @@ namespace net_discovery {
                     if (rp.id != rb_id) continue;
                     for (const auto& m : rp.methods) {
                         bool ok = false;
-                        if (m == "http_digest") ok = co_await TFortisWebClient::reboot_single(executor_, ip, user, pass);
+                        if (m == "http_digest") ok = co_await TFortisWebClient::reboot_single(executor_, ip, user, pass);//TODO убрать. Вынести во внешний конфиг. Это в последнюю очередь
                         if (ok) co_return rp.boot_wait_sec;
                     }
                 }
@@ -449,7 +450,7 @@ namespace net_discovery {
                             t.prompt_password = v.prompt_password_for_telnet;
                             t.error_auth = v.error_auth_for_telnet;
                             t.prompts = v.prompts;
-                            if (pr.name == "telnet")
+                            if (pr.name == "telnet")//TODO убрать. Вынести во внешний конфиг
                             {
                                 if (!v.prompt_user_for_telnet.empty()) telnet_tasks.push_back(std::move(t));
                             } else
@@ -506,8 +507,8 @@ namespace net_discovery {
                             std::cout << "    [DEBUG " << v.id << "] " << res.ip << ":" << res.port
                                       << " -> " << res.error_message << "\n";
 
-                            if (res.error_message.find("authentication failed") != std::string::npos ||
-                                res.error_message.find("Auth/CLI failed") != std::string::npos ||
+                            if (res.error_message.find("authentication failed") != std::string::npos ||//TODO убрать. Вынести во внешний конфиг
+                                res.error_message.find("Auth/CLI failed") != std::string::npos ||//TODO убрать. Вынести во внешний конфиг
                                 (!v.error_auth_for_telnet.empty() &&
                                  res.error_message.find(v.error_auth_for_telnet) != std::string::npos))
                             {
@@ -525,7 +526,7 @@ namespace net_discovery {
                             //Ссылка на конфиг
                             ParsedDeviceConfig &cfg = *parsed_opt;
                             //Назначаем полям значения
-                            cfg.use_ssh = (res.port != 23);
+                            cfg.use_ssh = (res.port != 23);//TODO убрать. Вынести во внешний конфиг
                             cfg.access_port = res.port;
 
                             CredentialProfile mp;
@@ -759,7 +760,7 @@ namespace net_discovery {
 
                 if (!failed_ips.empty())
                 {
-                    for (int attempt = 1; attempt <= 2; ++attempt)
+                    for (int attempt = 1; attempt <= 2; ++attempt)//TODO убрать. Вынести во внешний конфиг
                     {
                         if (failed_ips.empty()) break;
 
@@ -773,7 +774,7 @@ namespace net_discovery {
                         boost::system::error_code pause_ec;
                         co_await retry_pause.async_wait(asio::redirect_error(asio::use_awaitable, pause_ec));
 
-                        if (attempt == 2) {
+                        if (attempt == 2) {//TODO убрать. Вынести во внешний конфиг
                             uint32_t p2_wait = 0;
                             for (const auto& f_ip : failed_ips) {
                                 auto it = discovered_devices_.find(f_ip);

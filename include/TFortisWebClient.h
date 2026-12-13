@@ -82,7 +82,7 @@ namespace net_discovery {
             timer.expires_after(timeout_ms);
 
             auto run = [&]() -> asio::awaitable<std::string> {
-                tcp::endpoint ep(asio::ip::make_address(ip), 80);
+                tcp::endpoint ep(asio::ip::make_address(ip), 80);//TODO убрать. Вынести во внешний конфиг
                 co_await sock.async_connect(ep, asio::use_awaitable);
                 co_await asio::async_write(sock, asio::buffer(raw_req), asio::use_awaitable);
 
@@ -119,10 +119,10 @@ namespace net_discovery {
                 const std::string& pass,
                 std::chrono::milliseconds timeout_ms = std::chrono::milliseconds(15000))
         {
-            const std::string uri = "/mngt/reboot.shtml";
-            const std::string body = "reboot=Reboot";
+            const std::string uri = "/mngt/reboot.shtml";//TODO убрать. Вынести во внешний конфиг
+            const std::string body = "reboot=Reboot";//TODO убрать. Вынести во внешний конфиг
 
-            // 1. Первый запрос для получения WWW-Authenticate (401)
+            // 1. Первый запрос для получения WWW-Authenticate (401)//TODO убрать. Вынести во внешний конфиг
             std::string req1 = "GET " + uri + " HTTP/1.1\r\nHost: " + ip + "\r\nConnection: close\r\n\r\n";
             std::string resp1 = co_await send_raw_http(exec, ip, req1, timeout_ms);
             size_t pos = resp1.find("WWW-Authenticate:");
@@ -133,7 +133,7 @@ namespace net_discovery {
             std::string www_auth = resp1.substr(pos, (line_end == std::string::npos) ? std::string::npos : (line_end - pos));
             std::string auth_hdr = build_digest_header(user, pass, "POST", uri, www_auth);
 
-            // 2. Второй запрос POST с Digest-авторизацией и телом reboot=Reboot
+            // 2. Второй запрос POST с Digest-авторизацией и телом reboot=Reboot//TODO убрать. Вынести во внешний конфиг
             std::string req2 =
                     "POST " + uri + " HTTP/1.1\r\n"
                                     "Host: " + ip + "\r\n"
@@ -143,7 +143,7 @@ namespace net_discovery {
                                                                                                                                       "Connection: close\r\n\r\n" + body;
 
             std::string resp2 = co_await send_raw_http(exec, ip, req2, timeout_ms);
-            // Проверяем HTTP-статус в стартовой строке ответа (200 OK или 302 Found/Redirect), исключая ложные совпадения в теле страницы
+            // Проверяем HTTP-статус в стартовой строке ответа (200 OK или 302 Found/Redirect), исключая ложные совпадения в теле страницы//TODO убрать. Вынести во внешний конфиг
             co_return (resp2.find("HTTP/1.1 200") != std::string::npos ||
                        resp2.find("HTTP/1.1 302") != std::string::npos ||
                        resp2.find("HTTP/1.0 200") != std::string::npos ||

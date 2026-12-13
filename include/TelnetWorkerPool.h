@@ -114,7 +114,7 @@ namespace net_discovery
         static bool contains_cli_prompt(const std::string &buffer, const std::vector<std::string> &prompts)
         {
             // Вырезаем последние 16 символов буфера — приглашение CLI всегда находится в самом конце вывода
-            size_t tail_pos = buffer.size() > 48 ? buffer.size() - 48 : 0;
+            size_t tail_pos = buffer.size() > 48 ? buffer.size() - 48 : 0;//TODO убрать. Вынести во внешний конфиг
             std::string tail = buffer.substr(tail_pos);
             // Символ '#' в конце строки однозначно означает привилегированный режим командной строки
             if (tail.find('#') != std::string::npos)
@@ -122,7 +122,7 @@ namespace net_discovery
                 return true;
             }
             // Отсекаем ложные срабатывания на приглашения Eltex ("User Name>" и "User Password>"), которые тоже заканчиваются на '>'
-            if (contains_any_prompt_icase(tail, {"name>", "word>"}))
+            if (contains_any_prompt_icase(tail, {"name>", "word>"}))//TODO убрать. Вынести во внешний конфиг
             {
                 return false;
             }
@@ -137,7 +137,7 @@ namespace net_discovery
         {
             // Ищем типичные маркеры пейджера Cisco/Huawei/Eltex/D-Link
             // Типичные маркеры постраничного вывода для разных вендоров
-            const std::vector<std::string> pagers = {"--More--", "-- More --", "---- More ----", "Next Page"};
+            const std::vector<std::string> pagers = {"--More--", "-- More --", "---- More ----", "Next Page"};//TODO убрать. Вынести во внешний конфиг
 
             //Для каждого маркера
             for (const auto &pager: pagers)
@@ -181,9 +181,9 @@ namespace net_discovery
             std::chrono::milliseconds step_wait = timeout_ms;
             // Адаптивная оптимизация для режима CLI: если мы уже получили более 30 байт ответа,
             // сокращаем таймаут тишины до 1.5 сек (чтобы не ждать все 15 сек, если у свитча нестандартное приглашение вместо '#')
-            if (is_cli_step && session_buffer.size() > 30)
+            if (is_cli_step && session_buffer.size() > 30)//TODO убрать. Вынести во внешний конфиг
             {
-                step_wait = std::chrono::milliseconds(1500);
+                step_wait = std::chrono::milliseconds(1500);//TODO убрать. Вынести во внешний конфиг
             }
             // Запускаем отсчёт таймера на вычисленное время
             timer.expires_after(step_wait);
@@ -209,7 +209,7 @@ namespace net_discovery
                 // посылаем "\r\n" для обновления строки и засчитываем успешное чтение
                 if (race_result.index() == 1 || ec)
                 {
-                    if (is_cli_step && session_buffer.size() > 30)
+                    if (is_cli_step && session_buffer.size() > 30)//TODO убрать. Вынести во внешний конфиг
                     {
                         send_text(session, "\r\n");
                         //Буфер прочитан
@@ -245,9 +245,9 @@ namespace net_discovery
                     step_wait = timeout_ms;
                     // Адаптивная оптимизация для режима CLI: если мы уже получили более 30 байт ответа,
                     // сокращаем таймаут тишины до 1.5 сек (чтобы не ждать все 15 сек, если у свитча нестандартное приглашение вместо '#')
-                    if (is_cli_step && session_buffer.size() > 30)
+                    if (is_cli_step && session_buffer.size() > 30)//TODO убрать. Вынести во внешний конфиг
                     {
-                        step_wait = std::chrono::milliseconds(1500);
+                        step_wait = std::chrono::milliseconds(1500);//TODO убрать. Вынести во внешний конфиг
                     }
                     // Запускаем отсчёт таймера на вычисленное время
                     timer.expires_after(step_wait);
@@ -358,22 +358,22 @@ namespace net_discovery
                     // Неблокирующая пауза 350 мс: даём коммутатору время обработать согласование Telnet-опций (ECHO/SGA)
                     // и прислать приветственный баннер с приглашением Login до отправки лишнего "\r\n"
                     asio::steady_timer init_delay(executor_);
-                    init_delay.expires_after(std::chrono::milliseconds(350));
+                    init_delay.expires_after(std::chrono::milliseconds(350));//TODO убрать. Вынести во внешний конфиг
                     boost::system::error_code delay_ec;
                     co_await init_delay.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec));
 
 
                     //// Максимальный таймаут ожидания ответа коммутатора на каждом шаге диалога авторизации (Login -> Password -> CLI)
-                    std::chrono::milliseconds auth_step_timeout = std::chrono::milliseconds(5000);
+                    std::chrono::milliseconds auth_step_timeout = std::chrono::milliseconds(5000);//TODO убрать. Вынести во внешний конфиг
 
                     const std::vector<std::string> login_prompts = task.prompt_user.empty()
-                                                                   ? std::vector<std::string>{"user name>", "username:", "login:", "user:"}
+                                                                   ? std::vector<std::string>{"user name>", "username:", "login:", "user:"}//TODO убрать. Вынести во внешний конфиг
                                                                    : std::vector<std::string>{task.prompt_user};
                     const std::vector<std::string> pass_prompts = task.prompt_password.empty()
-                                                                  ? std::vector<std::string>{"user password>", "password:", "pass:"}
+                                                                  ? std::vector<std::string>{"user password>", "password:", "pass:"}//TODO убрать. Вынести во внешний конфиг
                                                                   : std::vector<std::string>{task.prompt_password};
                     const std::vector<std::string> cli_prompts = task.prompts.empty()
-                                                                 ? std::vector<std::string>{"#", ">"}
+                                                                 ? std::vector<std::string>{"#", ">"}//TODO убрать. Вынести во внешний конфиг
                                                                  : task.prompts;
 
 
@@ -433,7 +433,7 @@ namespace net_discovery
 
                     // Небольшая пауза (250 мс) перед вводом логина: страховка, чтобы медленный контроллер свитча гарантированно дослал хвост баннера и открыл буфер ввода
                     asio::steady_timer step_delay1(executor_);
-                    step_delay1.expires_after(std::chrono::milliseconds(400));
+                    step_delay1.expires_after(std::chrono::milliseconds(400));//TODO убрать. Вынести во внешний конфиг
                     boost::system::error_code delay_ec1;
                     co_await step_delay1.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec1));
 
@@ -476,7 +476,7 @@ namespace net_discovery
                         {
                             // Берём последние 60 символов буфера ("хвост" ответа свитча) для диагностики причины сбоя в логе
                             std::string tail =
-                                    session_buffer.size() > 60 ? session_buffer.substr(session_buffer.size() - 60)
+                                    session_buffer.size() > 60 ? session_buffer.substr(session_buffer.size() - 60)//TODO убрать. Вынести во внешний конфиг
                                                                : session_buffer;
                             // Заменяем переводы строк (\r, \n) на пробелы, чтобы сообщение об ошибке в консоли не разрывалось на несколько строк
                             for (char &c: tail)
@@ -489,7 +489,7 @@ namespace net_discovery
 
                         // Небольшая пауза (150 мс) после приглашения пароля: даём коммутатору время переключить консоль в режим ввода пароля
                         asio::steady_timer step_delay2(executor_);
-                        step_delay2.expires_after(std::chrono::milliseconds(350));
+                        step_delay2.expires_after(std::chrono::milliseconds(350));//TODO убрать. Вынести во внешний конфиг
                         boost::system::error_code delay_ec2;
                         co_await step_delay2.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec2));
 
@@ -531,7 +531,7 @@ namespace net_discovery
                         std::vector<std::string> auth_or_cli_prompts = cli_prompts;
                         if (!task.error_auth.empty()) auth_or_cli_prompts.push_back(task.error_auth);
                         auth_or_cli_prompts.insert(auth_or_cli_prompts.end(),
-                                                   {"incorrect", "failed", "invalid", "bad password"});
+                                                   {"incorrect", "failed", "invalid", "bad password"});//TODO убрать. Вынести во внешний конфиг
                         // Читаем ответ свитча до появления любого из маркеров (чтобы не ждать весь таймаут при неверном пароле);
                         // возвращаемый bool не проверяем, так как содержимое буфера разберём ниже
                         co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
@@ -574,8 +574,8 @@ namespace net_discovery
                         bool auth_rejected = (!task.error_auth.empty() &&
                                               contains_any_prompt_icase(session_buffer, {task.error_auth})) ||
                                              contains_any_prompt_icase(session_buffer, {
-                                                     "incorrect", "failed", "invalid", "bad password", "login:",
-                                                     "password:", "user name>"
+                                                     "incorrect", "failed", "invalid", "bad password", "login:",//TODO убрать. Вынести во внешний конфиг
+                                                     "password:", "user name>"//TODO убрать. Вынести во внешний конфиг
                                              });
 
                         bool auth_ok = contains_cli_prompt(session_buffer, cli_prompts) ||
@@ -597,7 +597,7 @@ namespace net_discovery
 
                                 // Выдерживаем паузу 200 мс, чтобы коммутатор успел обработать логин и выдать приглашение пароля
                                 asio::steady_timer step_delay3(executor_);
-                                step_delay3.expires_after(std::chrono::milliseconds(200));
+                                step_delay3.expires_after(std::chrono::milliseconds(200));//TODO убрать. Вынести во внешний конфиг
                                 boost::system::error_code delay_ec3;
                                 co_await step_delay3.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec3));
 
@@ -611,7 +611,7 @@ namespace net_discovery
 
                                     // Пауза 150 мс: даём коммутатору переключить буфер в режим приёма пароля
                                     asio::steady_timer step_delay4(executor_);
-                                    step_delay4.expires_after(std::chrono::milliseconds(150));
+                                    step_delay4.expires_after(std::chrono::milliseconds(150));//TODO убрать. Вынести во внешний конфиг
                                     boost::system::error_code delay_ec4;
                                     co_await step_delay4.async_wait(
                                             asio::redirect_error(asio::use_awaitable, delay_ec4));
@@ -713,7 +713,7 @@ namespace net_discovery
 
                             //Ждём её завершения (до 15 сек для длинных конфигов)
                             if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
-                                                              cli_prompts, std::chrono::milliseconds(15000), true))
+                                                              cli_prompts, std::chrono::milliseconds(15000), true))//TODO убрать. Вынести во внешний конфиг
                             {
                                 //result.error_message = "Timeout waiting for output of: " + single_cmd;
                                 //Если в выводе произошла ошибка - записываем в результат
@@ -746,7 +746,7 @@ namespace net_discovery
                     }
 
                     // Штатно завершаем CLI-сессию на коммутаторе, чтобы он сам освободил Telnet-слот (критично для свитчей с лимитом сессий)
-                    send_text(session, "exit\r\n");
+                    send_text(session, "exit\r\n");//TODO убрать. Вынести во внешний конфиг
 
                     // Короткая пауза 150 мс, чтобы пакет с командой exit успел уйти в сеть до закрытия сокета в socket_guard
                     //asio::steady_timer step_delay5(executor_);
@@ -756,9 +756,9 @@ namespace net_discovery
 
                     //Ожидание EOF
                     asio::steady_timer exit_timer(executor_);
-                    exit_timer.expires_after(std::chrono::milliseconds(3500));
+                    exit_timer.expires_after(std::chrono::milliseconds(3500));//TODO убрать. Вынести во внешний конфиг
                     auto wait_eof = [&]() -> asio::awaitable<void> {
-                        char drain[256];
+                        char drain[256];//TODO убрать. Вынести во внешний конфиг
                         boost::system::error_code read_ec;
                         for (;;) {
                             co_await socket.async_read_some(
@@ -804,7 +804,7 @@ namespace net_discovery
                     // Отправляем текущий символ в Telnet-сессию
                     send_text(session, std::string_view(&c, 1));
                     // Выдерживаем паузу 20 мс между нажатиями клавиш
-                    pace.expires_after(std::chrono::milliseconds(20));
+                    pace.expires_after(std::chrono::milliseconds(20));//TODO убрать. Вынести во внешний конфиг
                     co_await pace.async_wait(asio::redirect_error(asio::use_awaitable, ec));
                 }
                 // Если требуется — завершаем ввод переводом строки (аналог нажатия Enter)
@@ -841,7 +841,7 @@ namespace net_discovery
                 total_results.reserve(tasks.size());
                 //Вычислить количество воркеров
                 //size_t effective_workers = std::min(max_concurrent_workers, tasks.size());
-                size_t effective_workers = 4;
+                size_t effective_workers = 4;//TODO убрать. Вынести во внешний конфиг
 
                 // Потокобезопасная асинхронная очередь (канал Asio) с буфером на tasks.size() элементов для распределения задач между корутинами-воркерами
                 asio::experimental::channel<void(boost::system::error_code, DeviceTask)> task_channel(executor_,

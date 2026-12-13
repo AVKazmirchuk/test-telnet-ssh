@@ -113,7 +113,7 @@ namespace net_discovery {
         }
 
     public:
-        UniversalDeviceParser(std::vector<VendorProfile> profiles, std::string default_vendor = "mes")
+        UniversalDeviceParser(std::vector<VendorProfile> profiles, std::string default_vendor = "mes")//TODO убрать. Вынести во внешний конфиг
                 : ordered_profiles_(std::move(profiles)), default_vendor_(std::move(default_vendor)) {
             for (const auto& p : ordered_profiles_) {
                 profiles_[p.id] = p;
@@ -263,7 +263,7 @@ namespace net_discovery {
                 // Находим первый непробельный символ (на случай отступов в конфиге)
                 size_t pos = cfg_line.find_first_not_of(" \t\r");
                 //Если непробельный символ найден и найдена строка "ip route "
-                if (pos != std::string::npos && cfg_line.compare(pos, 9, "ip route ") == 0) {
+                if (pos != std::string::npos && cfg_line.compare(pos, 9, "ip route ") == 0) {//TODO убрать. Вынести во внешний конфиг
                     // Если это не дефолтный шлюз 0.0.0.0 — значит устройство реально маршрутизирует трафик
                     if (cfg_line.find("0.0.0.0") == std::string::npos) {
                         //Устройство реально маршрутизирует трафик
@@ -274,9 +274,9 @@ namespace net_discovery {
             }
 
             // Проверяем наличие динамических протоколов маршрутизации (OSPF/BGP/RIP)
-            bool has_dynamic_routing = (raw_output.find("router ospf") != std::string::npos) ||
-                                       (raw_output.find("router bgp") != std::string::npos) ||
-                                       (raw_output.find("router rip") != std::string::npos);
+            bool has_dynamic_routing = (raw_output.find("router ospf") != std::string::npos) ||//TODO убрать. Вынести во внешний конфиг
+                                       (raw_output.find("router bgp") != std::string::npos) ||//TODO убрать. Вынести во внешний конфиг
+                                       (raw_output.find("router rip") != std::string::npos);//TODO убрать. Вынести во внешний конфиг
 
             // Устройство считается L3-маршрутизатором, если у него 2+ локальные подсети, статические маршруты или OSPF/BGP/RIP
             cfg.is_l3_router = (cfg.connected_subnets.size() >= 2) || has_static_routes || has_dynamic_routing;
@@ -295,10 +295,10 @@ namespace net_discovery {
             auto it = profiles_.find(vendor);
             //Если профиль найден - берём его шаблон. В противном случае - запасной вариант
             // Ищем шаблон пинга по идентификатору вендора; если профиль не зарегистрирован — берём запасной шаблон
-            std::string tpl = (it != profiles_.end()) ? it->second.ping_template : "ping {IP} count 1";
+            std::string tpl = (it != profiles_.end()) ? it->second.ping_template : "ping {IP} count 1";//TODO убрать. Вынести во внешний конфиг
             // Находим маркер "{IP}" (4 символа) и заменяем его на реальный адрес свободного маяка
             //Определить маркер-заполнитель
-            size_t pos = tpl.find("{IP}");
+            size_t pos = tpl.find("{IP}");//TODO убрать. Вынести во внешний конфиг
             //Если маркер найден
             if (pos != std::string::npos) {
                 //Заменить его на адрес маяка
@@ -314,7 +314,7 @@ namespace net_discovery {
             //Искать профиль произодителя
             auto it = profiles_.find(vendor);
             //Если профиль найден - берём его шаблон. В противном случае - запасной вариант. Возвращаем результат
-            return (it != profiles_.end()) ? it->second.fdb_command : "show mac address-table";
+            return (it != profiles_.end()) ? it->second.fdb_command : "show mac address-table";//TODO убрать. Вынести во внешний конфиг
         }
 
         /**
@@ -475,9 +475,9 @@ namespace net_discovery {
                 } else if (std::regex_search(line, m, re_std)) {
                     if (auto mac = parse_mac_to_u64(m[2].str())) {
                         std::string p3 = m[5].str(), p4 = m[6].matched ? m[6].str() : "", low3 = to_lower(p3);
-                        std::string port = ((low3 == "dynamic" || low3 == "static" || low3 == "secure") && !p4.empty()) ? p4 : p3;
+                        std::string port = ((low3 == "dynamic" || low3 == "static" || low3 == "secure") && !p4.empty()) ? p4 : p3;//TODO убрать. Вынести во внешний конфиг
                         std::string low_p = to_lower(port);
-                        if (low_p != "cpu" && low_p != "self" && low_p != "0")
+                        if (low_p != "cpu" && low_p != "self" && low_p != "0")//TODO убрать. Вынести во внешний конфиг
                             out.push_back({static_cast<uint16_t>(std::stoul(m[1].str())), port, *mac});
                     }
                 } else if (std::regex_search(line, m, re_novlan)) {
@@ -485,7 +485,7 @@ namespace net_discovery {
                         std::string port = m[3].str();
                         if (auto last = port.find_last_not_of(" \t\r\n"); last != std::string::npos) port.erase(last + 1);
                         std::string low_p = to_lower(port);
-                        if (low_p != "cpu" && low_p != "self" && low_p != "0")
+                        if (low_p != "cpu" && low_p != "self" && low_p != "0")//TODO убрать. Вынести во внешний конфиг
                             out.push_back({0, port, *mac});
                     }
                 }

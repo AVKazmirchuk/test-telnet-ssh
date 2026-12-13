@@ -6,9 +6,9 @@
     { "name": "telnet", "ports": [23] }
   ],
   "credentials": [
-    { "id": "main_ssh", "username": "akazmirchuk", "password": "cdtn0a0h" },
-    { "id": "default_admin", "username": "admin", "password": "cdtn0a0h" },
-    { "id": "tfortis_admin", "username": "Admin", "password": "TFORTIScdtn0a0h" }
+    { "id": "main_ssh", "username": "akazmirchuk", "password": "***" },
+    { "id": "default_admin", "username": "admin", "password": "***" },
+    { "id": "tfortis_admin", "username": "Admin", "password": "***" }
   ],
   "reboot_profiles": [
     { "id": "web_digest_default", "methods": ["http_digest", "http_basic", "snmp"], "boot_wait_sec": 120 }

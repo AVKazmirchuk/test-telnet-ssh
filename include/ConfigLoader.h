@@ -29,11 +29,11 @@ namespace net_discovery {
     };
 
     struct VendorProfile {
-        std::string id, display_name, prompt_user_for_telnet, prompt_password_for_telnet, error_auth_for_telnet;
+        std::string id, display_name, prompt_user_for_telnet, prompt_password_for_telnet, error_auth_for_telnet;//TODO display_name не используется
         std::string pager_off_command, general_info_command, config_command, ping_template, fdb_command;
         std::vector<std::string> detect_keywords, prompts, error_markers;
-        std::vector<std::string> reboot_methods;
-        uint32_t reboot_boot_wait_sec = 120;
+        std::vector<std::string> reboot_methods;//TODO reboot_methods не используется
+        uint32_t reboot_boot_wait_sec = 120;//TODO reboot_boot_wait_sec не используется. Вынести значение во внешний конфиг
         std::string reboot_profile_id;
         bool fragile_cli = false;
     };
@@ -41,25 +41,26 @@ namespace net_discovery {
     struct RebootProfile {
         std::string id;
         std::vector<std::string> methods;
-        uint32_t boot_wait_sec = 90;
+        uint32_t boot_wait_sec = 90;//TODO вынести значение во внешний конфиг
     };
 
     struct DeviceOverride {
         std::string ip, vendor_id, credential_id, protocol;
     };
 
+    //TODO все тайм-ауты вынести в одну группу. В будущем как и все настройки будут в таблице с описанием
     struct TimeoutsConfig {
-        uint32_t post_scan_settle_ms = 60000;
-        uint32_t telnet_round_gap_ms = 5000;
-        uint32_t phase1_to_phase2_settle_ms = 6000;
-        uint32_t phase2_retry_pause_ms = 15000;
-        uint32_t auth_step_ms = 5000;
-        uint32_t cli_cmd_ms = 15000;
+        uint32_t post_scan_settle_ms = 60000;//TODO вынести значение во внешний конфиг
+        uint32_t telnet_round_gap_ms = 5000;//TODO вынести значение во внешний конфиг
+        uint32_t phase1_to_phase2_settle_ms = 6000;//TODO вынести значение во внешний конфиг
+        uint32_t phase2_retry_pause_ms = 15000;//TODO вынести значение во внешний конфиг
+        uint32_t auth_step_ms = 5000;//TODO auth_step_ms не используется. Вынести значение во внешний конфиг
+        uint32_t cli_cmd_ms = 15000;//TODO cli_cmd_ms не используется. Вынести значение во внешний конфиг
     };
 
     struct ExternalAppConfig {
-        uint32_t auth_retry_delay_ms = 2000;
-        std::string default_vendor = "mes";
+        uint32_t auth_retry_delay_ms = 2000;//TODO вынести значение во внешний конфиг
+        std::string default_vendor = "mes";//TODO не должно быть всяких дефолтных производителей
         std::vector<ProtocolConfig> protocols;
         std::vector<AuthCredential> credentials;
         std::vector<DeviceOverride> overrides;
@@ -73,7 +74,7 @@ namespace net_discovery {
             std::vector<uint16_t> out;
             for (const auto& pr : protocols)
                 for (uint16_t p : pr.ports) out.push_back(p);
-            return out.empty() ? std::vector<uint16_t>{22, 23} : out;
+            return out.empty() ? std::vector<uint16_t>{22, 23} : out;//TODO всё должно быть в конфиге
         }
     };
 
@@ -84,8 +85,8 @@ namespace net_discovery {
             ExternalAppConfig cfg;
             boost::property_tree::ptree root;
             boost::property_tree::read_json(path, root);
-            cfg.auth_retry_delay_ms = root.get<uint32_t>("auth_retry_delay_ms", 2000);
-            cfg.default_vendor = root.get<std::string>("default_vendor", "mes");
+            cfg.auth_retry_delay_ms = root.get<uint32_t>("auth_retry_delay_ms", 2000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
+            cfg.default_vendor = root.get<std::string>("default_vendor", "mes");//TODO не должно быть всяких дефолтных производителей
 
             if (auto pr_node = root.get_child_optional("protocols")) {
                 for (const auto& item : *pr_node) {
@@ -129,18 +130,18 @@ namespace net_discovery {
                     cfg.reboot_profiles.push_back({
                                                           item.second.get<std::string>("id", ""),
                                                           read_arr(item.second, "methods"),
-                                                          item.second.get<uint32_t>("boot_wait_sec", 90)
+                                                          item.second.get<uint32_t>("boot_wait_sec", 90)//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
                                                   });
                 }
             }
 
             if (auto tm_node = root.get_child_optional("timeouts")) {
-                cfg.timeouts.post_scan_settle_ms = tm_node->get<uint32_t>("post_scan_settle_ms", 5000);
-                cfg.timeouts.telnet_round_gap_ms = tm_node->get<uint32_t>("telnet_round_gap_ms", 5000);
-                cfg.timeouts.phase1_to_phase2_settle_ms = tm_node->get<uint32_t>("phase1_to_phase2_settle_ms", 6000);
-                cfg.timeouts.phase2_retry_pause_ms = tm_node->get<uint32_t>("phase2_retry_pause_ms", 15000);
-                cfg.timeouts.auth_step_ms = tm_node->get<uint32_t>("auth_step_ms", 5000);
-                cfg.timeouts.cli_cmd_ms = tm_node->get<uint32_t>("cli_cmd_ms", 15000);
+                cfg.timeouts.post_scan_settle_ms = tm_node->get<uint32_t>("post_scan_settle_ms", 5000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
+                cfg.timeouts.telnet_round_gap_ms = tm_node->get<uint32_t>("telnet_round_gap_ms", 5000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
+                cfg.timeouts.phase1_to_phase2_settle_ms = tm_node->get<uint32_t>("phase1_to_phase2_settle_ms", 6000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
+                cfg.timeouts.phase2_retry_pause_ms = tm_node->get<uint32_t>("phase2_retry_pause_ms", 15000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
+                cfg.timeouts.auth_step_ms = tm_node->get<uint32_t>("auth_step_ms", 5000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
+                cfg.timeouts.cli_cmd_ms = tm_node->get<uint32_t>("cli_cmd_ms", 15000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
             }
 
             if (auto o_node = root.get_child_optional("overrides")) {
@@ -166,8 +167,8 @@ namespace net_discovery {
                     vp.pager_off_command = n.get<std::string>("pager_off_command", "");
                     vp.general_info_command = n.get<std::string>("general_info_command", "");
                     vp.config_command = n.get<std::string>("config_command", "");
-                    vp.ping_template = n.get<std::string>("ping_template", "ping {IP} count 1");
-                    vp.fdb_command = n.get<std::string>("fdb_command", "show mac address-table");
+                    vp.ping_template = n.get<std::string>("ping_template", "ping {IP} count 1");//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
+                    vp.fdb_command = n.get<std::string>("fdb_command", "show mac address-table");//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
                     vp.detect_keywords = read_arr(n, "detect_keywords");
                     vp.prompts = read_arr(n, "prompts");
                     vp.error_markers = read_arr(n, "error_markers");

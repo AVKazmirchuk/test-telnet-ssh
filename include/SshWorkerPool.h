@@ -131,17 +131,17 @@ namespace net_discovery {
                         chunk_out.append(buf, static_cast<size_t>(bytes));
 
                         // TODO: вынести маркеры постраничного вывода в конфиг и удалять ровно marker.size() символов. Привести к нижнему регистру
-                        size_t more_pos = chunk_out.find("--More--");
-                        if (more_pos == std::string::npos) more_pos = chunk_out.find("-- More --");
+                        size_t more_pos = chunk_out.find("--More--");//TODO убрать. Вынести во внешний конфиг
+                        if (more_pos == std::string::npos) more_pos = chunk_out.find("-- More --");//TODO убрать. Вынести во внешний конфиг
                         if (more_pos != std::string::npos) {
-                            chunk_out.erase(more_pos, 10);
+                            chunk_out.erase(more_pos, 10);//TODO убрать. Вынести во внешний конфиг
                             // Имитируем нажатие клавиши для загрузки следующей страницы вывода
                             co_await send_line(" "); //это безопасно, но для чистоты пагинатор лучше листать одиночным пробелом без \r\n
                             continue;
                         }
 
                         // Проверяем последние 32 байта (хвост) на наличие символа приглашения '#' или '>'
-                        size_t tail_start = (chunk_out.size() > 32) ? (chunk_out.size() - 32) : 0;
+                        size_t tail_start = (chunk_out.size() > 32) ? (chunk_out.size() - 32) : 0;//TODO убрать. Вынести во внешний конфиг. Надо подумать, может как-то изящнее сделать
                         if (chunk_out.find('#', tail_start) != std::string::npos ||
                             chunk_out.find('>', tail_start) != std::string::npos) {
                             co_return std::make_pair(true, std::move(chunk_out));
@@ -164,7 +164,7 @@ namespace net_discovery {
             // 3. Вычитываем стартовый баннер и первое приглашение свитча
             // 3. Вычитываем приветственный баннер коммутатора до появления первого приглашения CLI ('#' или '>')
             //Это обязательно нужно сделать до отправки первой команды, иначе текст баннера (модель, версия прошивки, предупреждения о доступе) смешается с выводом полезной команды
-            *stage = "read_banner";
+            *stage = "read_banner";//TODO убрать. Вынести во внешний конфиг
             auto [banner_ok, banner] = co_await read_until_prompt();
             if (!banner_ok) {
                 out_error = "Failed reading initial CLI prompt";
@@ -173,7 +173,7 @@ namespace net_discovery {
 
             // 4. Опциональный прогрев ARP: отправляем ping на свободный IP-маяк, ждём завершения и выдерживаем паузу синхронизации FDB
             if (warmup_cmd.has_value() && !warmup_cmd->empty() && warmup_delay.count() > 0) {
-                *stage = "warmup: " + *warmup_cmd;
+                *stage = "warmup: " + *warmup_cmd;//TODO убрать. Вынести во внешний конфиг
 
                 //Отправляем прогрев и читаем
                 co_await send_line(*warmup_cmd);
@@ -200,7 +200,7 @@ namespace net_discovery {
                 auto a = item.find_first_not_of(" \t\r\n");
                 if (a != std::string::npos) {
                     item = item.substr(a, item.find_last_not_of(" \t\r\n") - a + 1);
-                    *stage = "cmd: " + item;
+                    *stage = "cmd: " + item;//TODO убрать. Вынести во внешний конфиг
                     if (!co_await send_line(item)) { out_error = "Send fail: " + item; co_return std::make_pair(false, full_output); }
                     auto [ok, out] = co_await read_until_prompt();
                     bool bad = !ok;
@@ -236,7 +236,7 @@ namespace net_discovery {
                 // 0. Установка TCP-соединения и инициализация неблокирующей SSH-сессии (с RAII-очисткой)
                 // Неблокирующее для потока ОС разрешение адреса и установка TCP-соединения с коммутатором:
                 // текущая корутина приостанавливается на co_await до завершения рукопожатия TCP, уступая CPU другим воркерам
-                *stage = "tcp_connect";
+                *stage = "tcp_connect";//TODO убрать. Вынести во внешний конфиг
 
                 // Формируем целевую точку (IP + порт) и асинхронно устанавливаем TCP-соединение
                 //Текущая корутина приостанавливается на co_await до завершения рукопожатия TCP, уступая CPU другим воркерам
@@ -248,7 +248,7 @@ namespace net_discovery {
                     socket.close(conn_ec);
                     if (try_idx == 0) {
                         asio::steady_timer retry_t(executor_);
-                        retry_t.expires_after(std::chrono::milliseconds(1500));
+                        retry_t.expires_after(std::chrono::milliseconds(1500));//TODO убрать. Вынести во внешний конфиг
                         boost::system::error_code tec;
                         co_await retry_t.async_wait(asio::redirect_error(asio::use_awaitable, tec));
                     }
@@ -293,7 +293,7 @@ namespace net_discovery {
 
                 // 1. Криптографический Handshake
                 int rc = 0;
-                *stage = "handshake";
+                *stage = "handshake";//TODO убрать. Вынести во внешний конфиг
 
                 //Поддержкf legacy-алгоритмов
                 libssh2_session_method_pref(session, LIBSSH2_METHOD_KEX,
@@ -314,7 +314,7 @@ namespace net_discovery {
                 }
 
                 // 2. Авторизация по логину и паролю
-                *stage = "auth";
+                *stage = "auth";//TODO убрать. Вынести во внешний конфиг
                 // Проходим аутентификацию по логину и паролю; при EAGAIN ждём сетевого события
                 // Неблокирующая авторизация по логину и паролю (аналогичный конечный автомат libssh2):
                 // при EAGAIN ждём ответа от свитча; цикл завершится при успешном входе (rc == 0) или отказе/ошибке (rc < 0)
@@ -327,7 +327,7 @@ namespace net_discovery {
                 }
 
                 // 3. Выполнение прогрева и основной команды в одном канале
-                *stage = "open_channel";
+                *stage = "open_channel";//TODO убрать. Вынести во внешний конфиг
                 std::string err_msg;
                 // Открываем интерактивный shell-канал внутри SSH-сессии, выполняем прогрев (если задан) и основную команду
                 auto [exec_ok, output] = co_await run_exec_channel(
@@ -354,7 +354,7 @@ namespace net_discovery {
         asio::awaitable<DeviceResult> execute_single_ssh(DeviceTask task, std::chrono::milliseconds timeout_ms) {
 
             // Храним текущую стадию и сокет в shared_ptr, чтобы безопасно закрыть сокет и прочитать этап при срабатывании таймаута
-            auto stage = std::make_shared<std::string>("init");
+            auto stage = std::make_shared<std::string>("init");//TODO убрать. Вынести во внешний конфиг
             auto socket_ptr = std::make_shared<tcp::socket>(executor_);
 
             // Запускаем общий таймер-предохранитель на всю SSH-сессию
@@ -425,7 +425,7 @@ namespace net_discovery {
             //Вычислить количество воркеров
             //size_t effective_workers = std::min(max_concurrent_workers, tasks.size());
 
-            size_t effective_workers = std::min<size_t>({max_concurrent_workers, tasks.size(), 20});
+            size_t effective_workers = std::min<size_t>({max_concurrent_workers, tasks.size(), 20});//TODO убрать. Вынести во внешний конфиг
 
             // Потокобезопасная асинхронная очередь (канал Asio) с буфером на tasks.size() элементов для распределения задач между корутинами-воркерами
             asio::experimental::channel<void(boost::system::error_code, DeviceTask)> task_channel(executor_, tasks.size());
