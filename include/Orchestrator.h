@@ -51,16 +51,7 @@ namespace net_discovery {
         std::optional<std::string> free_beacon_ip; // Первый свободный IP-адрес в подсети (маяк для провокации ARP); std::nullopt, если все адреса заняты
     };
 
-    // Настройки таймаутов и параметров пулов разведки
-    struct DiscoveryConfig {
-        std::chrono::milliseconds scan_timeout{800};//TODO вынести значение во внешний конфиг
-        std::chrono::milliseconds phase1_timeout{25000};//TODO вынести значение во внешний конфиг
-        std::chrono::milliseconds phase2_timeout{40000}; // Увеличенный запас 25 сек на ping + паузу + выгрузку FDB //TODO вынести значение во внешний конфиг
-        std::chrono::milliseconds fdb_warmup_delay{2500};//TODO вынести значение во внешний конфиг
-        size_t scanner_concurrency = 64; //128;//TODO вынести значение во внешний конфиг
-        size_t worker_concurrency = 12; //32;//TODO вынести значение во внешний конфиг
-        size_t max_tfortis_reboots = 60; // 1 -> 3 -> 5 -> 10 -> 100 (0 = выключено) //TODO вынести значение во внешний конфиг
-    };
+
 
     // Результат разбора конфигурации одного устройства (выход парсера в Фазе 1)
     struct ParsedDeviceConfig {
@@ -249,7 +240,7 @@ namespace net_discovery {
             std::vector<std::string> rebooted;
             uint32_t max_wait = 0;
             for (const auto& h : alive_hosts) {
-                if (discovered_devices_.count(h.ip) || rebooted.size() >= config_.max_tfortis_reboots) continue;
+                if (discovered_devices_.count(h.ip) || rebooted.size() >= app_cfg_.limits.max_fragile_reboots) continue;
 
                 // Проверяем, что устройство по HTTP действительно отдаёт сигнатуру TFortis
                 if (!co_await TFortisWebClient::probe_tfortis(
@@ -264,15 +255,15 @@ namespace net_discovery {
                         if (rp.id != v.reboot_profile_id) continue;
                         for (const auto& c : app_cfg_.credentials) {
                             bool ok = false;
-                            for (int try_n = 0; try_n < app_cfg_.limits.max_fragile_reboots && !ok; ++try_n) {
+                            for (int try_n = 0; try_n < 2 && !ok; ++try_n) {
                                 for (const auto& m : rp.methods) {
                                     if (m == "http_digest")//TODO убрать. Вынести во внешний конфиг. Это в последнюю очередь
-                                        ok = co_await TFortisWebClient::reboot_single(executor_, h.ip, c.username, c.password);
+                                        ok = co_await TFortisWebClient::reboot_single(executor_, h.ip, c.username, c.password, std::chrono::milliseconds(app_cfg_.timeouts.web_reboot_http_ms));
                                     if (ok) break;
                                 }
                                 if (!ok && try_n == 0) {
                                     asio::steady_timer t(executor_);
-                                    t.expires_after(std::chrono::seconds(2));//TODO убрать. Вынести во внешний конфиг
+                                    t.expires_after(std::chrono::milliseconds(app_cfg_.timeouts.web_reboot_retry_ms));
                                     boost::system::error_code ec;
                                     co_await t.async_wait(asio::redirect_error(asio::use_awaitable, ec));
                                 }
@@ -309,7 +300,7 @@ namespace net_discovery {
                 , telnet_pool_(std::move(telnet_pool))
                 , parser_(std::move(parser))
                 , app_cfg_(std::move(app_cfg))
-                , scan_ports_(app_cfg_.get_all_ports())
+                , scan_ports_(app_cfg_.get_all_ports()){}
 
 
         //Получить итоговую валидную запись для накопительной таблицы ConcentratorsFdbTable (с меткой времени)
@@ -372,7 +363,7 @@ namespace net_discovery {
                     if (rp.id != rb_id) continue;
                     for (const auto& m : rp.methods) {
                         bool ok = false;
-                        if (m == "http_digest") ok = co_await TFortisWebClient::reboot_single(executor_, ip, user, pass);//TODO убрать. Вынести во внешний конфиг. Это в последнюю очередь
+                        if (m == "http_digest") ok = co_await TFortisWebClient::reboot_single(executor_, ip, user, pass, std::chrono::milliseconds(app_cfg_.timeouts.web_reboot_http_ms));//TODO убрать. Вынести во внешний конфиг. Это в последнюю очередь
                         if (ok) co_return rp.boot_wait_sec;
                     }
                 }
@@ -612,7 +603,7 @@ namespace net_discovery {
                     }
                 }
 
-                if (config_.max_tfortis_reboots > 0) {
+                if (app_cfg_.limits.max_fragile_reboots > 0) {
                     auto rb_res = co_await recover_fragile_devices(scan_res.alive_hosts);
                     auto& rebooted = rb_res.first;
                     uint32_t max_wait = rb_res.second;

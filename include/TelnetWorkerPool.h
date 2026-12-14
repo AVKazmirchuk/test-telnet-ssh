@@ -829,8 +829,7 @@ namespace net_discovery
             // max_concurrent_workers корутин-воркеров для одновременного опроса коммутаторов и ждёт завершения всей группы
             asio::awaitable<std::vector<DeviceResult>> execute_parallel_commands(
                     const std::vector<DeviceTask> &tasks,
-                    std::chrono::milliseconds timeout_ms,
-            size_t max_concurrent_workers) override
+                    std::chrono::milliseconds timeout_ms) override
             {
                 //Контейнер унифицированных результатов опроса устройств
                 std::vector<DeviceResult> total_results;

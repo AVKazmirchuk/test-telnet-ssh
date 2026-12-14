@@ -27,6 +27,9 @@ namespace net_discovery {
         TimeoutsConfig timeouts_;
         LimitsConfig limits_;
 
+        std::string ssh_kex_methods_;
+        std::string ssh_hostkey_methods_;
+
         // Асинхронный мост между libssh2 и Boost.Asio: приостанавливает текущую корутину до готовности TCP-сокета,
         // не блокируя поток выполнения (io_context) для остальных воркеров
         asio::awaitable<void> wait_socket(tcp::socket& socket, LIBSSH2_SESSION* session) {
@@ -295,8 +298,8 @@ namespace net_discovery {
                 *stage = "handshake";//TODO убрать. Вынести во внешний конфиг
 
                 //Поддержкf legacy-алгоритмов
-                libssh2_session_method_pref(session, LIBSSH2_METHOD_KEX, kex_methods_.c_str());
-                libssh2_session_method_pref(session, LIBSSH2_METHOD_HOSTKEY, hostkey_methods_.c_str());
+                libssh2_session_method_pref(session, LIBSSH2_METHOD_KEX, ssh_kex_methods_.c_str());
+                libssh2_session_method_pref(session, LIBSSH2_METHOD_HOSTKEY, ssh_hostkey_methods_.c_str());
 
                 // Обмен криптографическими ключами и согласование шифров; при EAGAIN уступаем поток до готовности сокета
                 // Пошаговый крипто-handshake (конечный автомат libssh2): при EAGAIN уступаем поток до готовности сокета,
@@ -393,8 +396,8 @@ namespace net_discovery {
     public:
 
         //Инициализирует библиотеку libssh
-        SshWorkerPool(asio::any_io_executor exec, TimeoutsConfig timeouts, LimitsConfig limits)
-                : executor_(exec), timeouts_(timeouts), limits_(limits) {
+        SshWorkerPool(asio::any_io_executor exec, TimeoutsConfig timeouts, LimitsConfig limits, std::string ssh_kex_methods, std::string ssh_hostkey_methods)
+                : executor_(exec), timeouts_(timeouts), limits_(limits), ssh_kex_methods_{ssh_hostkey_methods}, ssh_hostkey_methods_{ssh_hostkey_methods} {
             libssh2_init(0);
         }
 

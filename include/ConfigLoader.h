@@ -67,6 +67,7 @@ namespace net_discovery {
         int phase2_max_retries = 2;
         size_t max_fragile_reboots = 60;
         uint16_t min_subnet_prefix = 20, max_subnet_prefix = 30;
+        int web_reboot_attempts = 2;
     };
 
     struct ExternalAppConfig {
@@ -78,6 +79,7 @@ namespace net_discovery {
         std::vector<VendorProfile> vendors;
         std::vector<RebootProfile> reboot_profiles;
         TimeoutsConfig timeouts;
+        LimitsConfig limits;
 
         std::string ssh_kex_methods = "diffie-hellman-group-exchange-sha256,diffie-hellman-group14-sha256,diffie-hellman-group14-sha1,diffie-hellman-group1-sha1,diffie-hellman-group-exchange-sha1";
         std::string ssh_hostkey_methods = "rsa-sha2-512,rsa-sha2-256,ssh-rsa,ecdsa-sha2-nistp256";
@@ -147,13 +149,29 @@ namespace net_discovery {
                 }
             }
 
-            if (auto tm_node = root.get_child_optional("timeouts")) {
-                cfg.timeouts.post_scan_settle_ms = tm_node->get<uint32_t>("post_scan_settle_ms", 5000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
-                cfg.timeouts.telnet_round_gap_ms = tm_node->get<uint32_t>("telnet_round_gap_ms", 5000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
-                cfg.timeouts.phase1_to_phase2_settle_ms = tm_node->get<uint32_t>("phase1_to_phase2_settle_ms", 6000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
-                cfg.timeouts.phase2_retry_pause_ms = tm_node->get<uint32_t>("phase2_retry_pause_ms", 15000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
-                cfg.timeouts.auth_step_ms = tm_node->get<uint32_t>("auth_step_ms", 5000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
-                cfg.timeouts.cli_cmd_ms = tm_node->get<uint32_t>("cli_cmd_ms", 15000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
+            auto tm_node = root.get_child_optional("timeouts_ms");
+            if (!tm_node) tm_node = root.get_child_optional("timeouts"); // совместимость со старым ключом
+            if (tm_node) {
+                auto& t = cfg.timeouts;
+                t.scan_port_ms = tm_node->get<uint32_t>("scan_port_ms", t.scan_port_ms);
+                t.post_scan_settle_ms = tm_node->get<uint32_t>("post_scan_settle_ms", t.post_scan_settle_ms);
+                t.auth_retry_delay_ms = tm_node->get<uint32_t>("auth_retry_delay_ms", t.auth_retry_delay_ms);
+                t.ssh_connect_retry_ms = tm_node->get<uint32_t>("ssh_connect_retry_ms", t.ssh_connect_retry_ms);
+                t.phase1_session_ms = tm_node->get<uint32_t>("phase1_session_ms", t.phase1_session_ms);
+                t.phase1_to_phase2_settle_ms = tm_node->get<uint32_t>("phase1_to_phase2_settle_ms", t.phase1_to_phase2_settle_ms);
+                t.fdb_warmup_delay_ms = tm_node->get<uint32_t>("fdb_warmup_delay_ms", t.fdb_warmup_delay_ms);
+                t.phase2_session_ms = tm_node->get<uint32_t>("phase2_session_ms", t.phase2_session_ms);
+                t.phase2_retry_pause_ms = tm_node->get<uint32_t>("phase2_retry_pause_ms", t.phase2_retry_pause_ms);
+                t.telnet_init_delay_ms = tm_node->get<uint32_t>("telnet_init_delay_ms", t.telnet_init_delay_ms);
+                t.telnet_step_delay_ms = tm_node->get<uint32_t>("telnet_step_delay_ms", t.telnet_step_delay_ms);
+                t.telnet_char_pace_ms = tm_node->get<uint32_t>("telnet_char_pace_ms", t.telnet_char_pace_ms);
+                t.telnet_auth_step_ms = tm_node->get<uint32_t>("telnet_auth_step_ms", t.telnet_auth_step_ms);
+                t.telnet_cli_cmd_ms = tm_node->get<uint32_t>("telnet_cli_cmd_ms", t.telnet_cli_cmd_ms);
+                t.telnet_cli_quiet_ms = tm_node->get<uint32_t>("telnet_cli_quiet_ms", t.telnet_cli_quiet_ms);
+                t.telnet_exit_wait_ms = tm_node->get<uint32_t>("telnet_exit_wait_ms", t.telnet_exit_wait_ms);
+                t.telnet_round_gap_ms = tm_node->get<uint32_t>("telnet_round_gap_ms", t.telnet_round_gap_ms);
+                t.web_reboot_http_ms = tm_node->get<uint32_t>("web_reboot_http_ms", t.web_reboot_http_ms);
+                t.web_reboot_retry_ms = tm_node->get<uint32_t>("web_reboot_retry_ms", t.web_reboot_retry_ms);
             }
 
             if (auto o_node = root.get_child_optional("overrides")) {
