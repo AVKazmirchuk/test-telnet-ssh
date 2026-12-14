@@ -50,12 +50,23 @@ namespace net_discovery {
 
     //TODO все тайм-ауты вынести в одну группу. В будущем как и все настройки будут в таблице с описанием
     struct TimeoutsConfig {
-        uint32_t post_scan_settle_ms = 60000;//TODO вынести значение во внешний конфиг
-        uint32_t telnet_round_gap_ms = 5000;//TODO вынести значение во внешний конфиг
-        uint32_t phase1_to_phase2_settle_ms = 6000;//TODO вынести значение во внешний конфиг
-        uint32_t phase2_retry_pause_ms = 15000;//TODO вынести значение во внешний конфиг
-        uint32_t auth_step_ms = 5000;//TODO auth_step_ms не используется. Вынести значение во внешний конфиг
-        uint32_t cli_cmd_ms = 15000;//TODO cli_cmd_ms не используется. Вынести значение во внешний конфиг
+        uint32_t scan_port_ms = 800, post_scan_settle_ms = 60000, auth_retry_delay_ms = 2000;
+        uint32_t ssh_connect_retry_ms = 1500, phase1_session_ms = 25000, phase1_to_phase2_settle_ms = 6000;
+        uint32_t fdb_warmup_delay_ms = 2500, phase2_session_ms = 40000, phase2_retry_pause_ms = 15000;
+        uint32_t telnet_init_delay_ms = 350, telnet_step_delay_ms = 400, telnet_char_pace_ms = 20;
+        uint32_t telnet_auth_step_ms = 5000, telnet_cli_cmd_ms = 15000, telnet_cli_quiet_ms = 1500;
+        uint32_t telnet_exit_wait_ms = 3500, telnet_round_gap_ms = 5000;
+        uint32_t web_reboot_http_ms = 15000, web_reboot_retry_ms = 2000;
+
+        //unt32_t auth_step_ms = 5000;//TODO auth_step_ms не используется. Вынести значение во внешний конфиг
+        //uint32_t cli_cmd_ms = 15000;//TODO cli_cmd_ms не используется. Вынести значение во внешний конфиг
+    };
+
+    struct LimitsConfig {
+        size_t scanner_concurrency = 64, ssh_max_workers = 20, telnet_max_workers = 4;
+        int phase2_max_retries = 2;
+        size_t max_fragile_reboots = 60;
+        uint16_t min_subnet_prefix = 20, max_subnet_prefix = 30;
     };
 
     struct ExternalAppConfig {
@@ -68,7 +79,8 @@ namespace net_discovery {
         std::vector<RebootProfile> reboot_profiles;
         TimeoutsConfig timeouts;
 
-
+        std::string ssh_kex_methods = "diffie-hellman-group-exchange-sha256,diffie-hellman-group14-sha256,diffie-hellman-group14-sha1,diffie-hellman-group1-sha1,diffie-hellman-group-exchange-sha1";
+        std::string ssh_hostkey_methods = "rsa-sha2-512,rsa-sha2-256,ssh-rsa,ecdsa-sha2-nistp256";
 
         std::vector<uint16_t> get_all_ports() const {
             std::vector<uint16_t> out;
@@ -177,6 +189,26 @@ namespace net_discovery {
                     cfg.vendors.push_back(std::move(vp));
                 }
             }
+
+            if (auto tm = root.get_child_optional("timeouts_ms")) {
+                auto& t = cfg.timeouts;
+                t.scan_port_ms = tm->get<uint32_t>("scan_port_ms", t.scan_port_ms);
+                t.post_scan_settle_ms = tm->get<uint32_t>("post_scan_settle_ms", t.post_scan_settle_ms);
+                // ... аналогично остальные поля из TimeoutsConfig
+            }
+            if (auto lm = root.get_child_optional("limits")) {
+                auto& l = cfg.limits;
+                l.scanner_concurrency = lm->get<size_t>("scanner_concurrency", l.scanner_concurrency);
+                l.ssh_max_workers = lm->get<size_t>("ssh_max_workers", l.ssh_max_workers);
+                l.telnet_max_workers = lm->get<size_t>("telnet_max_workers", l.telnet_max_workers);
+                l.phase2_max_retries = lm->get<int>("phase2_max_retries", l.phase2_max_retries);
+                l.max_fragile_reboots = lm->get<size_t>("max_fragile_reboots", l.max_fragile_reboots);
+                l.min_subnet_prefix = lm->get<uint16_t>("min_subnet_prefix", l.min_subnet_prefix);
+                l.max_subnet_prefix = lm->get<uint16_t>("max_subnet_prefix", l.max_subnet_prefix);
+            }
+
+            cfg.ssh_kex_methods = root.get<std::string>("ssh_kex_methods", cfg.ssh_kex_methods);
+            cfg.ssh_hostkey_methods = root.get<std::string>("ssh_hostkey_methods", cfg.ssh_hostkey_methods);
 
             return cfg;
         }

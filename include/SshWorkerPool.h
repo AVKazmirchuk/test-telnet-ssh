@@ -7,6 +7,8 @@
 
 #pragma once
 #include "DeviceWorkerTypes.h"
+#include "ConfigLoader.h"
+
 #include <boost/asio/experimental/awaitable_operators.hpp>
 #include <boost/asio/experimental/channel.hpp>
 #include <libssh2.h>
@@ -22,6 +24,8 @@ namespace net_discovery {
     private:
         // Ссылка на планировщик асинхронных событий (io_context), в потоке которого работают сокеты и таймеры сканера
         asio::any_io_executor executor_;
+        TimeoutsConfig timeouts_;
+        LimitsConfig limits_;
 
         // Асинхронный мост между libssh2 и Boost.Asio: приостанавливает текущую корутину до готовности TCP-сокета,
         // не блокируя поток выполнения (io_context) для остальных воркеров
@@ -248,7 +252,7 @@ namespace net_discovery {
                     socket.close(conn_ec);
                     if (try_idx == 0) {
                         asio::steady_timer retry_t(executor_);
-                        retry_t.expires_after(std::chrono::milliseconds(1500));//TODO убрать. Вынести во внешний конфиг
+                        retry_t.expires_after(std::chrono::milliseconds(timeouts_.ssh_connect_retry_ms));
                         boost::system::error_code tec;
                         co_await retry_t.async_wait(asio::redirect_error(asio::use_awaitable, tec));
                     }
@@ -285,22 +289,14 @@ namespace net_discovery {
                             }
                         });
 
-                libssh2_session_method_pref(session, LIBSSH2_METHOD_KEX,
-                                            "diffie-hellman-group-exchange-sha256,diffie-hellman-group14-sha256,"
-                                            "diffie-hellman-group14-sha1,diffie-hellman-group1-sha1,diffie-hellman-group-exchange-sha1");
-                libssh2_session_method_pref(session, LIBSSH2_METHOD_HOSTKEY,
-                                            "rsa-sha2-512,rsa-sha2-256,ssh-rsa,ecdsa-sha2-nistp256");
 
                 // 1. Криптографический Handshake
                 int rc = 0;
                 *stage = "handshake";//TODO убрать. Вынести во внешний конфиг
 
                 //Поддержкf legacy-алгоритмов
-                libssh2_session_method_pref(session, LIBSSH2_METHOD_KEX,
-                                            "diffie-hellman-group-exchange-sha256,diffie-hellman-group14-sha256,"
-                                            "diffie-hellman-group14-sha1,diffie-hellman-group1-sha1,diffie-hellman-group-exchange-sha1");
-                libssh2_session_method_pref(session, LIBSSH2_METHOD_HOSTKEY,
-                                            "rsa-sha2-512,rsa-sha2-256,ssh-rsa,ecdsa-sha2-nistp256");
+                libssh2_session_method_pref(session, LIBSSH2_METHOD_KEX, kex_methods_.c_str());
+                libssh2_session_method_pref(session, LIBSSH2_METHOD_HOSTKEY, hostkey_methods_.c_str());
 
                 // Обмен криптографическими ключами и согласование шифров; при EAGAIN уступаем поток до готовности сокета
                 // Пошаговый крипто-handshake (конечный автомат libssh2): при EAGAIN уступаем поток до готовности сокета,
@@ -397,7 +393,8 @@ namespace net_discovery {
     public:
 
         //Инициализирует библиотеку libssh
-        explicit SshWorkerPool(asio::any_io_executor exec) : executor_(exec) {
+        SshWorkerPool(asio::any_io_executor exec, TimeoutsConfig timeouts, LimitsConfig limits)
+                : executor_(exec), timeouts_(timeouts), limits_(limits) {
             libssh2_init(0);
         }
 
@@ -409,8 +406,7 @@ namespace net_discovery {
         // max_concurrent_workers корутин-воркеров для одновременного опроса устройств и ждёт завершения всей группы
         asio::awaitable<std::vector<DeviceResult>> execute_parallel_commands(
                 const std::vector<DeviceTask>& tasks,
-                std::chrono::milliseconds timeout_ms,
-                size_t max_concurrent_workers) override
+                std::chrono::milliseconds timeout_ms) override
         {
             //Контейнер унифицированных результатов опроса устройств
             std::vector<DeviceResult> total_results;
@@ -425,7 +421,7 @@ namespace net_discovery {
             //Вычислить количество воркеров
             //size_t effective_workers = std::min(max_concurrent_workers, tasks.size());
 
-            size_t effective_workers = std::min<size_t>({max_concurrent_workers, tasks.size(), 20});//TODO убрать. Вынести во внешний конфиг
+            size_t effective_workers = std::min<size_t>(limits_.ssh_max_workers, tasks.size());
 
             // Потокобезопасная асинхронная очередь (канал Asio) с буфером на tasks.size() элементов для распределения задач между корутинами-воркерами
             asio::experimental::channel<void(boost::system::error_code, DeviceTask)> task_channel(executor_, tasks.size());

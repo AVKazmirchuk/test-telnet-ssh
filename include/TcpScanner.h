@@ -7,6 +7,8 @@
 
 #pragma once
 #include "Orchestrator.h"
+#include "ConfigLoader.h"
+
 #include <algorithm>
 #include <bit>
 #include <boost/asio.hpp>
@@ -38,11 +40,14 @@ namespace net_discovery {
     private:
         // Ссылка на планировщик асинхронных событий (io_context), в потоке которого работают сокеты и таймеры сканера
         asio::any_io_executor executor_;
+        TimeoutsConfig timeouts_;
+        LimitsConfig limits_;
 
     public:
         // Конструктор принимает исполнитель (executor) io_context
         // Конструктор привязывает сканер к конкретному потоку ввода-вывода (io_context)
-        explicit TcpScanner(asio::any_io_executor exec) : executor_(exec) {}
+        TcpScanner(asio::any_io_executor exec, TimeoutsConfig timeouts, LimitsConfig limits)
+                : executor_(exec), timeouts_(timeouts), limits_(limits) {}
 
     /* @brief Проверка одного конкретного TCP-порта (Атомарная операция). Атомарная проверка одного TCP-порта (гонка connect || timer, низкоуровневая операция)
     * @param ip_address Целевой IP-адрес устройства
@@ -117,9 +122,7 @@ namespace net_discovery {
          */
         asio::awaitable<SubnetScanResult> scan_subnet(
                 const SubnetTarget& subnet,
-                const std::vector<uint16_t>& target_ports,
-                std::chrono::milliseconds timeout_ms,
-                size_t max_concurrent_workers) override
+                const std::vector<uint16_t>& target_ports) override
         {
             // Результат сканирования подсети (исходная подсеть, список живых хостов с открытыми портами и свободный IP-маяк)
             SubnetScanResult result;
@@ -136,10 +139,7 @@ namespace net_discovery {
             uint16_t prefix_len = static_cast<uint16_t>(std::popcount(subnet.mask));
 
             // Защита от зависания на гигантских сетях (/8, /16) и пустых диапазонах (> /30).
-            // TODO: в будущем сохранять широкие подсети (< /20) в таблицу карантина для ручного подтверждения админом
-            if (prefix_len < 20 || prefix_len > 30) {
-                co_return result;
-            }
+            if (prefix_len < limits_.min_subnet_prefix || prefix_len > limits_.max_subnet_prefix) { co_return result; }
 
             //Преобразуем 32-битное число в объект одиночного IP-адреса (например, 192.168.1.0 без маски)
             asio::ip::address_v4 net_addr(subnet.net_ip);
@@ -162,7 +162,7 @@ namespace net_discovery {
             // Задаем явную емкость буфера канала, чтобы вместить все задачи
             size_t total_tasks = ip_addresses.size() * target_ports.size();
             //Определить точно количество воркеров
-            size_t effective_workers = std::min(max_concurrent_workers, total_tasks);
+            size_t effective_workers = std::min(limits_.scanner_concurrency, total_tasks);
             // БУФЕР: Создаем канал емкостью под все задачи, чтобы try_send выполнялся мгновенно и без блокировок.
             asio::experimental::channel<void(boost::system::error_code, ScanTask)> task_channel(executor_, total_tasks);
 
@@ -203,7 +203,7 @@ namespace net_discovery {
                         }
 
                         // Выполняем сканирование
-                        PortStatus status = co_await scan_single_port(task.first, task.second, timeout_ms);
+                        PortStatus status = co_await scan_single_port(task.first, task.second, std::chrono::milliseconds(timeouts_.scan_port_ms));
 
                         if (status == PortStatus::Open) {
                             open_ports_by_ip[task.first].push_back(task.second);

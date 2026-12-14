@@ -7,6 +7,8 @@
 
 #pragma once
 #include "DeviceWorkerTypes.h"
+#include "ConfigLoader.h"
+
 #include <algorithm>
 #include <boost/asio/experimental/awaitable_operators.hpp>
 #include <boost/asio/experimental/channel.hpp>
@@ -80,6 +82,9 @@ namespace net_discovery
     {
     private:
         asio::any_io_executor executor_;
+
+        TimeoutsConfig timeouts_;
+        LimitsConfig limits_;
 
         // Регистронезависимый поиск любого из ожидаемых промптов в конце/теле буфера
         // Регистронезависимый поиск хотя бы одного ожидаемого приглашения CLI (из списка prompts) в накопленном буфере ответа.
@@ -183,7 +188,7 @@ namespace net_discovery
             // сокращаем таймаут тишины до 1.5 сек (чтобы не ждать все 15 сек, если у свитча нестандартное приглашение вместо '#')
             if (is_cli_step && session_buffer.size() > 30)//TODO убрать. Вынести во внешний конфиг
             {
-                step_wait = std::chrono::milliseconds(1500);//TODO убрать. Вынести во внешний конфиг
+                step_wait = std::chrono::milliseconds(timeouts_.telnet_cli_quiet_ms);
             }
             // Запускаем отсчёт таймера на вычисленное время
             timer.expires_after(step_wait);
@@ -247,7 +252,7 @@ namespace net_discovery
                     // сокращаем таймаут тишины до 1.5 сек (чтобы не ждать все 15 сек, если у свитча нестандартное приглашение вместо '#')
                     if (is_cli_step && session_buffer.size() > 30)//TODO убрать. Вынести во внешний конфиг
                     {
-                        step_wait = std::chrono::milliseconds(1500);//TODO убрать. Вынести во внешний конфиг
+                        step_wait = std::chrono::milliseconds(timeouts_.telnet_cli_quiet_ms);
                     }
                     // Запускаем отсчёт таймера на вычисленное время
                     timer.expires_after(step_wait);
@@ -358,13 +363,13 @@ namespace net_discovery
                     // Неблокирующая пауза 350 мс: даём коммутатору время обработать согласование Telnet-опций (ECHO/SGA)
                     // и прислать приветственный баннер с приглашением Login до отправки лишнего "\r\n"
                     asio::steady_timer init_delay(executor_);
-                    init_delay.expires_after(std::chrono::milliseconds(350));//TODO убрать. Вынести во внешний конфиг
+                    init_delay.expires_after(std::chrono::milliseconds(timeouts_.telnet_init_delay_ms));
                     boost::system::error_code delay_ec;
                     co_await init_delay.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec));
 
 
                     //// Максимальный таймаут ожидания ответа коммутатора на каждом шаге диалога авторизации (Login -> Password -> CLI)
-                    std::chrono::milliseconds auth_step_timeout = std::chrono::milliseconds(5000);//TODO убрать. Вынести во внешний конфиг
+                    std::chrono::milliseconds auth_step_timeout = std::chrono::milliseconds(timeouts_.telnet_auth_step_ms);
 
                     const std::vector<std::string> login_prompts = task.prompt_user.empty()
                                                                    ? std::vector<std::string>{"user name>", "username:", "login:", "user:"}//TODO убрать. Вынести во внешний конфиг
@@ -426,14 +431,14 @@ namespace net_discovery
 
                     // Если в приветственном баннере опознан TFortis, но текущая задача запущена с профилем другого вендора (не содержит команд switch/mac/fdb) —
                     // досрочно прерываем сессию до ввода пароля, чтобы не тратить время и не занимать единственный Telnet-слот свитча
-                    // ВРЕМЕННЫЙ ФИЛЬТР (TODO: вынести идентификацию вендора в конфиг):
+                    // ВРЕМЕННЫЙ ФИЛЬТР
                     // досрочно прерываем сессию, если по баннеру виден TFortis, а задача запущена с командой другого профиля,
                     // чтобы не блокировать единственный Telnet-слот свитча перебором чужих паролей
 
 
                     // Небольшая пауза (250 мс) перед вводом логина: страховка, чтобы медленный контроллер свитча гарантированно дослал хвост баннера и открыл буфер ввода
                     asio::steady_timer step_delay1(executor_);
-                    step_delay1.expires_after(std::chrono::milliseconds(400));//TODO убрать. Вынести во внешний конфиг
+                    step_delay1.expires_after(std::chrono::milliseconds(timeouts_.telnet_step_delay_ms));
                     boost::system::error_code delay_ec1;
                     co_await step_delay1.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec1));
 
@@ -489,7 +494,7 @@ namespace net_discovery
 
                         // Небольшая пауза (150 мс) после приглашения пароля: даём коммутатору время переключить консоль в режим ввода пароля
                         asio::steady_timer step_delay2(executor_);
-                        step_delay2.expires_after(std::chrono::milliseconds(350));//TODO убрать. Вынести во внешний конфиг
+                        step_delay2.expires_after(std::chrono::milliseconds(timeouts_.telnet_step_delay_ms));
                         boost::system::error_code delay_ec2;
                         co_await step_delay2.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec2));
 
@@ -597,7 +602,7 @@ namespace net_discovery
 
                                 // Выдерживаем паузу 200 мс, чтобы коммутатор успел обработать логин и выдать приглашение пароля
                                 asio::steady_timer step_delay3(executor_);
-                                step_delay3.expires_after(std::chrono::milliseconds(200));//TODO убрать. Вынести во внешний конфиг
+                                step_delay3.expires_after(std::chrono::milliseconds(timeouts_.telnet_step_delay_ms));
                                 boost::system::error_code delay_ec3;
                                 co_await step_delay3.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec3));
 
@@ -611,7 +616,7 @@ namespace net_discovery
 
                                     // Пауза 150 мс: даём коммутатору переключить буфер в режим приёма пароля
                                     asio::steady_timer step_delay4(executor_);
-                                    step_delay4.expires_after(std::chrono::milliseconds(150));//TODO убрать. Вынести во внешний конфиг
+                                    step_delay4.expires_after(std::chrono::milliseconds(timeouts_.telnet_step_delay_ms));
                                     boost::system::error_code delay_ec4;
                                     co_await step_delay4.async_wait(
                                             asio::redirect_error(asio::use_awaitable, delay_ec4));
@@ -713,7 +718,7 @@ namespace net_discovery
 
                             //Ждём её завершения (до 15 сек для длинных конфигов)
                             if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
-                                                              cli_prompts, std::chrono::milliseconds(15000), true))//TODO убрать. Вынести во внешний конфиг
+                                                              cli_prompts, std::chrono::milliseconds(timeouts_.telnet_cli_cmd_ms), true))
                             {
                                 //result.error_message = "Timeout waiting for output of: " + single_cmd;
                                 //Если в выводе произошла ошибка - записываем в результат
@@ -756,7 +761,7 @@ namespace net_discovery
 
                     //Ожидание EOF
                     asio::steady_timer exit_timer(executor_);
-                    exit_timer.expires_after(std::chrono::milliseconds(3500));//TODO убрать. Вынести во внешний конфиг
+                    exit_timer.expires_after(std::chrono::milliseconds(timeouts_.telnet_exit_wait_ms));
                     auto wait_eof = [&]() -> asio::awaitable<void> {
                         char drain[256];//TODO убрать. Вынести во внешний конфиг
                         boost::system::error_code read_ec;
@@ -804,7 +809,7 @@ namespace net_discovery
                     // Отправляем текущий символ в Telnet-сессию
                     send_text(session, std::string_view(&c, 1));
                     // Выдерживаем паузу 20 мс между нажатиями клавиш
-                    pace.expires_after(std::chrono::milliseconds(20));//TODO убрать. Вынести во внешний конфиг
+                    pace.expires_after(std::chrono::milliseconds(timeouts_.telnet_char_pace_ms));
                     co_await pace.async_wait(asio::redirect_error(asio::use_awaitable, ec));
                 }
                 // Если требуется — завершаем ввод переводом строки (аналог нажатия Enter)
@@ -816,10 +821,9 @@ namespace net_discovery
 
 
 
-            public:
-            explicit TelnetWorkerPool(asio::any_io_executor
-            exec) : executor_(exec)
-            {}
+    public:
+        explicit TelnetWorkerPool(asio::any_io_executor exec, TimeoutsConfig timeouts, LimitsConfig limits)
+                : executor_(exec), timeouts_(timeouts), limits_(limits) {}
 
             // Диспетчер параллельного Telnet-опроса: помещает все задачи в закрытый канал Asio, запускает пул из
             // max_concurrent_workers корутин-воркеров для одновременного опроса коммутаторов и ждёт завершения всей группы
@@ -841,7 +845,7 @@ namespace net_discovery
                 total_results.reserve(tasks.size());
                 //Вычислить количество воркеров
                 //size_t effective_workers = std::min(max_concurrent_workers, tasks.size());
-                size_t effective_workers = 4;//TODO убрать. Вынести во внешний конфиг
+                size_t effective_workers = std::min<size_t>(limits_.telnet_max_workers, tasks.size());
 
                 // Потокобезопасная асинхронная очередь (канал Asio) с буфером на tasks.size() элементов для распределения задач между корутинами-воркерами
                 asio::experimental::channel<void(boost::system::error_code, DeviceTask)> task_channel(executor_,

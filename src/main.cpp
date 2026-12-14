@@ -60,10 +60,10 @@ asio::awaitable<void> run_factory_discovery_test( ExternalAppConfig app_cfg) {
     }
 
     // 2. Инициализируем все модули движка
-    auto scanner     = std::make_shared<TcpScanner>(exec);
-    auto ssh_pool    = std::make_shared<SshWorkerPool>(exec);
-    auto telnet_pool = std::make_shared<TelnetWorkerPool>(exec);
-    //auto parser      = std::make_shared<UniversalDeviceParser>();
+    auto scanner = std::make_shared<TcpScanner>(exec, app_cfg.timeouts, app_cfg.limits);
+    auto ssh_pool = std::make_shared<SshWorkerPool>(
+            exec, app_cfg.timeouts, app_cfg.limits, app_cfg.ssh_kex_methods, app_cfg.ssh_hostkey_methods);
+    auto telnet_pool = std::make_shared<TelnetWorkerPool>(exec, app_cfg.timeouts, app_cfg.limits);
     auto parser = std::make_shared<net_discovery::UniversalDeviceParser>(
             app_cfg.vendors, app_cfg.default_vendor);
 

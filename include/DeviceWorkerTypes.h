@@ -71,8 +71,7 @@ namespace net_discovery {
         //Запустить параллельное выполнение команд
         virtual asio::awaitable<std::vector<DeviceResult>> execute_parallel_commands(
                 const std::vector<DeviceTask>& tasks,
-                std::chrono::milliseconds timeout_ms,
-                size_t max_concurrent_workers) = 0;
+                std::chrono::milliseconds timeout_ms) = 0;
     };
 
 } // namespace net_discovery

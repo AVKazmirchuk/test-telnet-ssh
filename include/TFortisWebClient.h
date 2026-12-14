@@ -149,6 +149,15 @@ namespace net_discovery {
                        resp2.find("HTTP/1.0 200") != std::string::npos ||
                        resp2.find("HTTP/1.0 302") != std::string::npos);
         }
+
+        static asio::awaitable<bool> probe_tfortis(
+                asio::any_io_executor exec, const std::string& ip,
+                const std::string& signature, std::chrono::milliseconds timeout_ms)
+        {
+            std::string req = "GET /mngt/reboot.shtml HTTP/1.1\r\nHost: " + ip + "\r\nConnection: close\r\n\r\n";
+            std::string resp = co_await send_raw_http(exec, ip, req, timeout_ms);
+            co_return !signature.empty() && resp.find(signature) != std::string::npos;
+        }
     };
 
 } // namespace net_discovery

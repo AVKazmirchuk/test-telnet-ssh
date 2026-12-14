@@ -106,9 +106,7 @@ namespace net_discovery {
         virtual ~ISubnetScanner() = default;
         virtual asio::awaitable<SubnetScanResult> scan_subnet(
                 const SubnetTarget& subnet,
-                const std::vector<uint16_t>& target_ports,
-                std::chrono::milliseconds timeout_ms,
-                size_t max_concurrent_workers) = 0;
+                const std::vector<uint16_t>& target_ports) = 0;
     };
 
     // Абстрактный интерфейс парсера ответов CLI и генератора вендор-зависимых команд:
@@ -152,8 +150,7 @@ namespace net_discovery {
         std::shared_ptr<IDeviceOutputParser> parser_;
         //Профиль учётных данных
         std::vector<CredentialProfile> cred_profiles_;
-        //Настройки таймаутов и параметров пулов разведки
-        DiscoveryConfig config_;
+
 
         ExternalAppConfig app_cfg_;
 
@@ -253,13 +250,21 @@ namespace net_discovery {
             uint32_t max_wait = 0;
             for (const auto& h : alive_hosts) {
                 if (discovered_devices_.count(h.ip) || rebooted.size() >= config_.max_tfortis_reboots) continue;
+
+                // Проверяем, что устройство по HTTP действительно отдаёт сигнатуру TFortis
+                if (!co_await TFortisWebClient::probe_tfortis(
+                        executor_, h.ip, "TFortisPSW",
+                        std::chrono::milliseconds(app_cfg_.timeouts.web_reboot_http_ms))) {
+                    continue; // Не TFortis — пропускаем без перебора паролей
+                }
+
                 for (const auto& v : app_cfg_.vendors) {
                     if (!v.fragile_cli || v.reboot_profile_id.empty()) continue;
                     for (const auto& rp : app_cfg_.reboot_profiles) {
                         if (rp.id != v.reboot_profile_id) continue;
                         for (const auto& c : app_cfg_.credentials) {
                             bool ok = false;
-                            for (int try_n = 0; try_n < 2 && !ok; ++try_n) {//TODO убрать. Вынести во внешний конфиг
+                            for (int try_n = 0; try_n < app_cfg_.limits.max_fragile_reboots && !ok; ++try_n) {
                                 for (const auto& m : rp.methods) {
                                     if (m == "http_digest")//TODO убрать. Вынести во внешний конфиг. Это в последнюю очередь
                                         ok = co_await TFortisWebClient::reboot_single(executor_, h.ip, c.username, c.password);
@@ -296,8 +301,7 @@ namespace net_discovery {
                 std::shared_ptr<IDeviceWorkerPool> ssh_pool,
                 std::shared_ptr<IDeviceWorkerPool> telnet_pool,
                 std::shared_ptr<IDeviceOutputParser> parser,
-                ExternalAppConfig app_cfg,
-                DiscoveryConfig config = DiscoveryConfig{}
+                ExternalAppConfig app_cfg
                 )
                 : executor_(exec)
                 , scanner_(std::move(scanner))
@@ -306,7 +310,7 @@ namespace net_discovery {
                 , parser_(std::move(parser))
                 , app_cfg_(std::move(app_cfg))
                 , scan_ports_(app_cfg_.get_all_ports())
-                , config_(config) {}
+
 
         //Получить итоговую валидную запись для накопительной таблицы ConcentratorsFdbTable (с меткой времени)
         const std::vector<CollectedFdbRecord>& get_collected_fdb() const noexcept {
@@ -387,7 +391,7 @@ namespace net_discovery {
 
                 //Результат сканирования подсети (исходная подсеть, список живых хостов с открытыми портами и свободный IP-маяк)
                 SubnetScanResult scan_res = co_await scanner_->scan_subnet(
-                        current_subnet, scan_ports_, config_.scan_timeout, config_.scanner_concurrency);
+                        current_subnet, scan_ports_);
 
                 //SubnetScanResult scan_res; scan_res.alive_hosts = {{"10.178.18.214", {{22}}}};
                 std::cout << "[TcpScanner] Подсеть " << asio::ip::address_v4(current_subnet.net_ip).to_string()
@@ -474,8 +478,7 @@ namespace net_discovery {
                     {
                         //Опрашиваем коммутаторы по протоколу SSH параллельно
                         auto s_res = co_await ssh_pool_->execute_parallel_commands(ssh_tasks,
-                                                                                   config_.phase1_timeout,
-                                                                                   config_.worker_concurrency);
+                                                                                   std::chrono::milliseconds(app_cfg_.timeouts.phase1_session_ms));
                         //Добавляем в результат опроса устройства
                         round_results.insert(round_results.end(), std::make_move_iterator(s_res.begin()),
                                              std::make_move_iterator(s_res.end()));
@@ -491,8 +494,7 @@ namespace net_discovery {
 
                         //Опрашиваем коммутаторы по протоколу Telnet параллельно
                         auto t_res = co_await telnet_pool_->execute_parallel_commands(telnet_tasks,
-                                                                                      config_.phase1_timeout,
-                                                                                      config_.worker_concurrency);
+                                                                                      std::chrono::milliseconds(app_cfg_.timeouts.phase1_session_ms));
                         //Добавляем в результат опроса устройства
                         round_results.insert(round_results.end(), std::make_move_iterator(t_res.begin()),
                                              std::make_move_iterator(t_res.end()));
@@ -712,7 +714,7 @@ namespace net_discovery {
                         //Сгенерировать команду на пинг
                         task.warmup_command = parser_->build_ping_command(dev.vendor_profile, *domain.beacon_ip);
                         //Записать в задачу выждать время
-                        task.warmup_delay = config_.fdb_warmup_delay;
+                        task.warmup_delay = std::chrono::milliseconds(app_cfg_.timeouts.fdb_warmup_delay_ms);
                     }
 
                     // Распределяем по тому же протоколу, по которому устройство ответило в Фазе 1
@@ -735,7 +737,7 @@ namespace net_discovery {
                 if (!fdb_ssh_tasks.empty()) {
                     //Опрашиваем коммутаторы по протоколу SSH параллельно
                     auto ssh_fdb = co_await ssh_pool_->execute_parallel_commands(
-                            fdb_ssh_tasks, config_.phase2_timeout, config_.worker_concurrency);
+                            fdb_ssh_tasks, std::chrono::milliseconds(app_cfg_.timeouts.phase2_session_ms));
                     //Добавляем в результат опроса устройства
                     fdb_results.insert(fdb_results.end(),
                                        std::make_move_iterator(ssh_fdb.begin()), std::make_move_iterator(ssh_fdb.end()));
@@ -744,7 +746,7 @@ namespace net_discovery {
                 if (!fdb_telnet_tasks.empty()) {
                     //Опрашиваем коммутаторы по протоколу Telnet параллельно
                     auto tel_fdb = co_await telnet_pool_->execute_parallel_commands(
-                            fdb_telnet_tasks, config_.phase2_timeout, config_.worker_concurrency);
+                            fdb_telnet_tasks, std::chrono::milliseconds(app_cfg_.timeouts.phase2_session_ms));
                     //Добавляем в результат опроса устройства
                     fdb_results.insert(fdb_results.end(),
                                        std::make_move_iterator(tel_fdb.begin()), std::make_move_iterator(tel_fdb.end()));
@@ -760,7 +762,7 @@ namespace net_discovery {
 
                 if (!failed_ips.empty())
                 {
-                    for (int attempt = 1; attempt <= 2; ++attempt)//TODO убрать. Вынести во внешний конфиг
+                    for (int attempt = 1; attempt <= app_cfg_.limits.phase2_max_retries; ++attempt)
                     {
                         if (failed_ips.empty()) break;
 
@@ -822,8 +824,7 @@ namespace net_discovery {
                         {
                             //Опрашиваем коммутаторы по протоколу SSH параллельно
                             auto r_ssh = co_await ssh_pool_->execute_parallel_commands(retry_ssh,
-                                                                                       config_.phase2_timeout,
-                                                                                       config_.worker_concurrency);
+                                                                                       std::chrono::milliseconds(app_cfg_.timeouts.phase2_session_ms));
                             //Добавляем в результат опроса устройства
                             retry_results.insert(retry_results.end(), std::make_move_iterator(r_ssh.begin()),
                                                  std::make_move_iterator(r_ssh.end()));
@@ -833,8 +834,7 @@ namespace net_discovery {
                         {
                             //Опрашиваем коммутаторы по протоколу Telnet параллельно
                             auto r_tel = co_await telnet_pool_->execute_parallel_commands(retry_telnet,
-                                                                                          config_.phase2_timeout,
-                                                                                          config_.worker_concurrency);
+                                                                                          std::chrono::milliseconds(app_cfg_.timeouts.phase2_session_ms));
                             //Добавляем в результат опроса устройства
                             retry_results.insert(retry_results.end(), std::make_move_iterator(r_tel.begin()),
                                                  std::make_move_iterator(r_tel.end()));
