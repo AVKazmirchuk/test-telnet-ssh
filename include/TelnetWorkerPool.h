@@ -116,48 +116,28 @@ namespace net_discovery
 
         //Проверяет только хвост буфера (последние 16 байт), убеждаясь, что свитч закончил печать и вернул приглашение (# или токен из списка)
         // Проверяет, появился ли в самом конце буфера (хвосте) признак готовности командной строки CLI
-        static bool contains_cli_prompt(const std::string &buffer, const std::vector<std::string> &prompts)
+        static bool contains_cli_prompt(const std::string& buffer, const std::vector<std::string>& prompts, size_t tail_len = 48)
         {
-            // Вырезаем последние 16 символов буфера — приглашение CLI всегда находится в самом конце вывода
-            size_t tail_pos = buffer.size() > 48 ? buffer.size() - 48 : 0;//TODO убрать. Вынести во внешний конфиг
+            size_t tail_pos = buffer.size() > tail_len ? buffer.size() - tail_len : 0;
             std::string tail = buffer.substr(tail_pos);
-            // Символ '#' в конце строки однозначно означает привилегированный режим командной строки
-            if (tail.find('#') != std::string::npos)
-            {
-                return true;
-            }
-            // Отсекаем ложные срабатывания на приглашения Eltex ("User Name>" и "User Password>"), которые тоже заканчиваются на '>'
-            if (contains_any_prompt_icase(tail, {"name>", "word>"}))//TODO убрать. Вынести во внешний конфиг
-            {
-                return false;
-            }
-            // Проверяем остальные переданные маркеры окончания вывода только в пределах хвоста
             return contains_any_prompt_icase(tail, prompts);
         }
 
         // Очистка и пролистывание постраничного вывода (--More--)
         // Обработчик постраничного вывода (пейджера): если коммутатор приостановил вывод маркером "--More--",
         // вырезает этот маркер из буфера (чтобы не портить парсинг таблиц) и отправляет пробел (" ") для загрузки следующей страницы
-        static bool handle_pager_if_present(std::string &buffer, telnetpp::session &session)
+        static bool handle_pager_if_present(
+                std::string& buffer, telnetpp::session& session,
+                const std::string& pager_off_cmd, const std::string& pager_prompt)
         {
-            // Ищем типичные маркеры пейджера Cisco/Huawei/Eltex/D-Link
-            // Типичные маркеры постраничного вывода для разных вендоров
-            const std::vector<std::string> pagers = {"--More--", "-- More --", "---- More ----", "Next Page"};//TODO убрать. Вынести во внешний конфиг
-
-            //Для каждого маркера
-            for (const auto &pager: pagers)
-            {
-                //Искать в буфере этот маркер
-                size_t pos = buffer.find(pager);
-                // Если встретили приглашение следующей страницы
-                if (pos != std::string::npos)
-                {
-                    // Вырезаем сам маркер пейджера, чтобы он не портил парсинг таблиц
-                    buffer.erase(pos, pager.size());
-                    // Отправляем пробел для получения следующей страницы
-                    send_text(session, " ");
-                    return true;
-                }
+            if (!pager_off_cmd.empty() || pager_prompt.empty()) {
+                return false;
+            }
+            size_t pos = buffer.find(pager_prompt);
+            if (pos != std::string::npos) {
+                buffer.erase(pos, pager_prompt.size());
+                send_text(session, " ");
+                return true;
             }
             return false;
         }
@@ -174,6 +154,8 @@ namespace net_discovery
                 std::string &session_buffer,
                 const std::vector<std::string> &target_prompts,
                 std::chrono::milliseconds timeout_ms,
+                std::string& pager_off_command,
+                std::string& pager_prompt,
                 bool is_cli_step = false) //признак ожидания вывода после команды или ввода пароля
         {
             // Временный байтовый буфер для чтения очередной порции «сырых» данных из TCP-сокета (4 КБ за один вызов)
@@ -242,7 +224,8 @@ namespace net_discovery
 
                     // Если свитч остановился на --More--, листаем дальше и продлеваем таймер
                     // Если свитч остановился на --More--, листаем дальше и заново запускаем таймер ожидания новой страницы (с учётом адаптивного порога 1.5 сек для CLI)
-                    handle_pager_if_present(session_buffer, session);
+                    handle_pager_if_present(session_buffer, session, pager_off_command,
+                                            pager_prompt);
 
                     // Обновляем таймер тишины при каждом полученном пакете данных (а не только при --More--),
                     // чтобы длинный многопакетный вывод не оборвался по истечении 1.5 сек от первого пакета
@@ -371,15 +354,9 @@ namespace net_discovery
                     //// Максимальный таймаут ожидания ответа коммутатора на каждом шаге диалога авторизации (Login -> Password -> CLI)
                     std::chrono::milliseconds auth_step_timeout = std::chrono::milliseconds(timeouts_.telnet_auth_step_ms);
 
-                    const std::vector<std::string> login_prompts = task.prompt_user.empty()
-                                                                   ? std::vector<std::string>{"user name>", "username:", "login:", "user:"}//TODO убрать. Вынести во внешний конфиг
-                                                                   : std::vector<std::string>{task.prompt_user};
-                    const std::vector<std::string> pass_prompts = task.prompt_password.empty()
-                                                                  ? std::vector<std::string>{"user password>", "password:", "pass:"}//TODO убрать. Вынести во внешний конфиг
-                                                                  : std::vector<std::string>{task.prompt_password};
-                    const std::vector<std::string> cli_prompts = task.prompts.empty()
-                                                                 ? std::vector<std::string>{"#", ">"}//TODO убрать. Вынести во внешний конфиг
-                                                                 : task.prompts;
+                    const std::vector<std::string> login_prompts = {task.prompt_user};
+                    const std::vector<std::string> pass_prompts = {task.prompt_password};
+                    const std::vector<std::string> cli_prompts = task.prompts;
 
 
                     // 1. Ждём приглашения логина
@@ -392,9 +369,9 @@ namespace net_discovery
 
                     if (session_buffer.empty()) send_text(session, "\r\n");
 
-                    if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, init_prompts, auth_step_timeout)) {
+                    if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, init_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt)) {
                         send_text(session, "\r\n");
-                        if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, init_prompts, auth_step_timeout)) {
+                        if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, init_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt)) {
                             result.error_message = "Timeout waiting for Login prompt";
                             co_return result;
                         }
@@ -477,7 +454,7 @@ namespace net_discovery
                         // 2. Ждём приглашения пароля
                         // Ждём приглашения ввода пароля (из списка pass_prompts) в течение auth_step_timeout
                         if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, pass_prompts,
-                                                          auth_step_timeout))
+                                                          auth_step_timeout, task.pager_off_command, task.pager_prompt))
                         {
                             // Берём последние 60 символов буфера ("хвост" ответа свитча) для диагностики причины сбоя в логе
                             std::string tail =
@@ -534,14 +511,18 @@ namespace net_discovery
 
                         // Маркеры завершения проверки пароля: либо успешный вход в CLI ("#"), либо явный отказ/повторный запрос логина
                         std::vector<std::string> auth_or_cli_prompts = cli_prompts;
-                        if (!task.error_auth.empty()) auth_or_cli_prompts.push_back(task.error_auth);
-                        auth_or_cli_prompts.insert(auth_or_cli_prompts.end(),
-                                                   {"incorrect", "failed", "invalid", "bad password"});//TODO убрать. Вынести во внешний конфиг
-                        // Читаем ответ свитча до появления любого из маркеров (чтобы не ждать весь таймаут при неверном пароле);
+                        std::vector<std::string> reject_tokens = login_prompts;
+                        reject_tokens.insert(reject_tokens.end(), pass_prompts.begin(), pass_prompts.end());
+                        if (!task.error_auth.empty()) {
+                            reject_tokens.push_back(task.error_auth);
+                        }
+
+                        //std::vector<std::string> auth_or_cli_prompts = cli_prompts;
+                        auth_or_cli_prompts.insert(auth_or_cli_prompts.end(), reject_tokens.begin(), reject_tokens.end());
                         // возвращаемый bool не проверяем, так как содержимое буфера разберём ниже
                         co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
                                                      auth_or_cli_prompts,
-                                                     auth_step_timeout, true);
+                                                     auth_step_timeout, task.pager_off_command, task.pager_prompt, true);
 
 
 
@@ -576,12 +557,8 @@ namespace net_discovery
                         // 3. Если пароль не прошёл - пробуем ещё раз ввести логин и пароль.
                         // Результат ввода пароля (есть ли символ #, пароль подошёл)
                         // Проверяем, появился ли в самом конце буфера (хвосте) знак '#' — признак успешного входа в консоль
-                        bool auth_rejected = (!task.error_auth.empty() &&
-                                              contains_any_prompt_icase(session_buffer, {task.error_auth})) ||
-                                             contains_any_prompt_icase(session_buffer, {
-                                                     "incorrect", "failed", "invalid", "bad password", "login:",//TODO убрать. Вынести во внешний конфиг
-                                                     "password:", "user name>"//TODO убрать. Вынести во внешний конфиг
-                                             });
+                        bool auth_rejected = contains_any_prompt_icase(session_buffer, reject_tokens);
+
 
                         bool auth_ok = contains_cli_prompt(session_buffer, cli_prompts) ||
                                        (!auth_rejected && session_buffer.size() > task.password.size() + 2);
@@ -608,7 +585,7 @@ namespace net_discovery
 
                                 // Ждём появления приглашения пароля (pass_prompts) в течение auth_step_timeout
                                 if (co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
-                                                                 pass_prompts, auth_step_timeout))
+                                                                 pass_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt))
                                 {
                                     // Очищаем буфер от текста приглашения пароля
                                     session_buffer.clear();
@@ -627,7 +604,7 @@ namespace net_discovery
                                     // Читаем ответ свитча до появления любого из маркеров (чтобы не ждать весь таймаут при неверном пароле);
                                     // возвращаемый bool не проверяем, так как содержимое буфера разберём ниже
                                     co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
-                                                                 auth_or_cli_prompts, auth_step_timeout, true);
+                                                                 auth_or_cli_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, true);
                                     //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194 AFTER_PASS] buf=[" << session_buffer << "]\n";
                                     // Проверяем, появился ли в самом конце буфера (хвосте) знак '#' — признак успешного входа в консоль
                                     auth_ok = contains_cli_prompt(session_buffer, cli_prompts);
@@ -636,10 +613,9 @@ namespace net_discovery
                         }
 
                         // Если второй раз войти не удалось
-                        if (!auth_ok)
-                        {
+                        if (!auth_ok) {
+                            result.auth_failed = true;
                             result.error_message = "Auth/CLI failed. Tail: [" + session_buffer + "]";
-                            //завершаем работу с устройством
                             co_return result;
                         }
 
@@ -655,7 +631,7 @@ namespace net_discovery
                         if (!task.pager_off_command.empty()) {
                             session_buffer.clear();
                             co_await send_text_paced(executor_, session, task.pager_off_command, true);
-                            co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true);
+                            co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, true);
                         }
 
                         //std::string ping_payload = *task.warmup_command + "\r\n";
@@ -664,7 +640,7 @@ namespace net_discovery
                         co_await send_text_paced(executor_, session, *task.warmup_command, true);
                         // Ждём завершения выполнения ping и возврата приглашения CLI ('#')
                         co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts,
-                                                     timeout_ms);
+                                                     timeout_ms, task.pager_off_command, task.pager_prompt);
                         // Очищаем вывод команды ping из буфера, чтобы он не попал в итоговую MAC-таблицу
                         session_buffer.clear();
 
@@ -710,7 +686,7 @@ namespace net_discovery
                             if (!task.pager_off_command.empty()) {
                                 session_buffer.clear();
                                 co_await send_text_paced(executor_, session, task.pager_off_command, true);
-                                co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true);
+                                co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, true);
                             }
 
                             //Посимвольно вводим команду
@@ -718,7 +694,7 @@ namespace net_discovery
 
                             //Ждём её завершения (до 15 сек для длинных конфигов)
                             if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
-                                                              cli_prompts, std::chrono::milliseconds(timeouts_.telnet_cli_cmd_ms), true))
+                                                              cli_prompts, std::chrono::milliseconds(timeouts_.telnet_cli_cmd_ms), task.pager_off_command, task.pager_prompt, true))
                             {
                                 //result.error_message = "Timeout waiting for output of: " + single_cmd;
                                 //Если в выводе произошла ошибка - записываем в результат
@@ -751,7 +727,9 @@ namespace net_discovery
                     }
 
                     // Штатно завершаем CLI-сессию на коммутаторе, чтобы он сам освободил Telnet-слот (критично для свитчей с лимитом сессий)
-                    send_text(session, "exit\r\n");//TODO убрать. Вынести во внешний конфиг
+                    if (!task.exit_command.empty()) {
+                        send_text(session, task.exit_command + "\r\n");
+                    }
 
                     // Короткая пауза 150 мс, чтобы пакет с командой exit успел уйти в сеть до закрытия сокета в socket_guard
                     //asio::steady_timer step_delay5(executor_);

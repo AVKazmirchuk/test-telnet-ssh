@@ -1,0 +1,299 @@
+ [DEBUG ParseFail] 10.178.18.184:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.216:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.181:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.173:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.171:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.170:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.164:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.155:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.143:23 len=17 head=[
+User Password>
+]
+    [DEBUG tfortis] 10.178.18.144:23 -> Timeout waiting for Login prompt
+ [DEBUG ParseFail] 10.178.18.225:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.142:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.183:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.137:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.60:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.54:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.71:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.39:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.46:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.62:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.37:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.148:23 len=19 head=[0h
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.213:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.189:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.61:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.109:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.50:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.172:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.33:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.59:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.111:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.132:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.192:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.133:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.72:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.165:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.99:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.48:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.128:23 len=17 head=[
+User Password>
+]
+  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=41
+ [DEBUG ParseFail] 10.178.18.218:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.193:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.184:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.216:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.181:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.173:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.171:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.170:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.164:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.155:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.143:23 len=17 head=[
+User Password>
+]
+    [DEBUG tfortis] 10.178.18.144:23 -> Timeout waiting for Login prompt
+ [DEBUG ParseFail] 10.178.18.225:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.142:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.183:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.137:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.60:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.54:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.71:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.39:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.46:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.62:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.37:23 len=24 head=[dtn0a0h
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.148:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.213:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.189:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.61:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.109:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.50:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.172:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.33:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.59:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.111:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.132:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.192:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.133:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.72:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.99:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.48:23 len=18 head=[h
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.165:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.128:23 len=17 head=[
+User Password>
+]
+ [MISSED] 10.178.18.216 ports=[23]
+ [MISSED] 10.178.18.220 ports=[23]
+ [MISSED] 10.178.18.217 ports=[23]
+ [MISSED] 10.178.18.218 ports=[23]
+ [MISSED] 10.178.18.193 ports=[23]
+ [MISSED] 10.178.18.184 ports=[23]
+ [MISSED] 10.178.18.181 ports=[23]
+ [MISSED] 10.178.18.173 ports=[23]
+ [MISSED] 10.178.18.171 ports=[23]
+ [MISSED] 10.178.18.170 ports=[23]
+ [MISSED] 10.178.18.164 ports=[23]
+ [MISSED] 10.178.18.155 ports=[23]
+ [MISSED] 10.178.18.144 ports=[23]
+ [MISSED] 10.178.18.143 ports=[23]
+ [MISSED] 10.178.18.225 ports=[23]
+ [MISSED] 10.178.18.142 ports=[23]
+ [MISSED] 10.178.18.183 ports=[23]
+ [MISSED] 10.178.18.137 ports=[23]
+ [MISSED] 10.178.18.60 ports=[23]
+ [MISSED] 10.178.18.54 ports=[23]
+ [MISSED] 10.178.18.71 ports=[23]
+ [MISSED] 10.178.18.39 ports=[23]
+ [MISSED] 10.178.18.46 ports=[23]
+ [MISSED] 10.178.18.62 ports=[23]
+ [MISSED] 10.178.18.37 ports=[23]
+ [MISSED] 10.178.18.148 ports=[23]
+ [MISSED] 10.178.18.213 ports=[23]
+ [MISSED] 10.178.18.189 ports=[23]
+ [MISSED] 10.178.18.215 ports=[23]
+ [MISSED] 10.178.18.221 ports=[23]
+ [MISSED] 10.178.18.190 ports=[23]
+ [MISSED] 10.178.18.61 ports=[23]
+ [MISSED] 10.178.18.109 ports=[23]
+ [MISSED] 10.178.18.50 ports=[23]
+ [MISSED] 10.178.18.172 ports=[23]
+ [MISSED] 10.178.18.33 ports=[23]
+ [MISSED] 10.178.18.55 ports=[23]
+ [MISSED] 10.178.18.59 ports=[23]
+ [MISSED] 10.178.18.111 ports=[23]
+ [MISSED] 10.178.18.132 ports=[23]
+ [MISSED] 10.178.18.192 ports=[23]
+ [MISSED] 10.178.18.133 ports=[23]
+ [MISSED] 10.178.18.72 ports=[23]
+ [MISSED] 10.178.18.165 ports=[23]
+ [MISSED] 10.178.18.114 ports=[23]
+ [MISSED] 10.178.18.99 ports=[23]
+ [MISSED] 10.178.18.48 ports=[23]
+ [MISSED] 10.178.18.128 ports=[23]
+[Фаза 1 ИТОГ] Опознано: 172 из 220 (не опознано: 48)
+  [Фаза 2] Повторный опрос 10 неответивших узлов...
+  [Фаза 2] Повторный опрос 7 неответивших узлов...
+  [!] Обрыв при снятии FDB на узле 10.178.18.224: SSH timed out at stage: cmd: show mac address-table
+  [!] Обрыв при снятии FDB на узле 10.178.18.74: SSH timed out at stage: cmd: show mac address-table
+  [!] Обрыв при снятии FDB на узле 10.178.18.82: SSH timed out at stage: cmd: show mac address-table
+  [!] Обрыв при снятии FDB на узле 10.178.18.85: SSH timed out at stage: cmd: show mac address-table
+  [!] Обрыв при снятии FDB на узле 10.178.18.75: SSH timed out at stage: cmd: show mac address-table
+  [!] Обрыв при снятии FDB на узле 10.178.18.80: SSH timed out at stage: cmd: show mac address-table
+  [!] Обрыв при снятии FDB на узле 10.178.18.81: SSH timed out at stage: cmd: show mac address-table
+[Фаза 2] L2-домен 10.178.18.0: ответило 165/172 устройств.
+  [!] Снимок домена неполный — пересчёт линков для этого сегмента отложен.
+
+=== РАЗВЕДКА ЗАВЕРШЕНА ЗА 3433 СЕК. ===

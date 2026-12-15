@@ -40,6 +40,8 @@ namespace net_discovery {
         std::string error_auth;
         std::vector<std::string> prompts;
         std::string pager_off_command;
+        std::string pager_prompt;
+        std::string exit_command;
     };
 
 // Унифицированный результат опроса устройства
@@ -49,6 +51,7 @@ namespace net_discovery {
         bool success = false;
         std::string raw_output;
         std::string error_message;
+        bool auth_failed = false;
     };
 
     // Профиль учётных данных (поддержка отдельных паролей для важных устройств и общих по умолчанию)

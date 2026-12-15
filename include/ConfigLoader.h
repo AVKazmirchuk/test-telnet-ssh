@@ -30,7 +30,7 @@ namespace net_discovery {
 
     struct VendorProfile {
         std::string id, display_name, prompt_user_for_telnet, prompt_password_for_telnet, error_auth_for_telnet;//TODO display_name не используется
-        std::string pager_off_command, general_info_command, config_command, ping_template, fdb_command;
+        std::string pager_off_command, pager_prompt, general_info_command, config_command, ping_template, fdb_command, exit_command;
         std::vector<std::string> detect_keywords, prompts, error_markers;
         std::vector<std::string> reboot_methods;//TODO reboot_methods не используется
         uint32_t reboot_boot_wait_sec = 120;//TODO reboot_boot_wait_sec не используется. Вынести значение во внешний конфиг
@@ -195,10 +195,12 @@ namespace net_discovery {
                     vp.prompt_password_for_telnet = n.get<std::string>("prompt_password_for_telnet", "");
                     vp.error_auth_for_telnet = n.get<std::string>("error_auth_for_telnet", "");
                     vp.pager_off_command = n.get<std::string>("pager_off_command", "");
+                    vp.pager_prompt = n.get<std::string>("pager_prompt", "");
                     vp.general_info_command = n.get<std::string>("general_info_command", "");
                     vp.config_command = n.get<std::string>("config_command", "");
                     vp.ping_template = n.get<std::string>("ping_template", "ping {IP} count 1");//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
                     vp.fdb_command = n.get<std::string>("fdb_command", "show mac address-table");//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
+                    vp.exit_command = n.get<std::string>("exit_command", "");
                     vp.detect_keywords = read_arr(n, "detect_keywords");
                     vp.prompts = read_arr(n, "prompts");
                     vp.error_markers = read_arr(n, "error_markers");

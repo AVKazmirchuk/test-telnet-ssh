@@ -56,7 +56,9 @@ namespace net_discovery {
                 std::chrono::milliseconds warmup_delay,
                 std::string& out_error,
                 const std::vector<std::string>& error_markers,
-                std::shared_ptr<std::string> stage)
+                std::shared_ptr<std::string> stage,
+                std::string& pager_off_command,
+                std::string& pager_prompt)
         {
             // Неблокирующее открытие логического канала внутри SSH-сессии для выполнения команды.
             // Если ответ от коммутатора ещё не пришёл (EAGAIN), корутина засыпает до появления данных в сокете, не блокируя поток
@@ -137,14 +139,13 @@ namespace net_discovery {
                         // Дописываем прочитанные байты в накопитель текущей команды
                         chunk_out.append(buf, static_cast<size_t>(bytes));
 
-                        // TODO: вынести маркеры постраничного вывода в конфиг и удалять ровно marker.size() символов. Привести к нижнему регистру
-                        size_t more_pos = chunk_out.find("--More--");//TODO убрать. Вынести во внешний конфиг
-                        if (more_pos == std::string::npos) more_pos = chunk_out.find("-- More --");//TODO убрать. Вынести во внешний конфиг
-                        if (more_pos != std::string::npos) {
-                            chunk_out.erase(more_pos, 10);//TODO убрать. Вынести во внешний конфиг
-                            // Имитируем нажатие клавиши для загрузки следующей страницы вывода
-                            co_await send_line(" "); //это безопасно, но для чистоты пагинатор лучше листать одиночным пробелом без \r\n
-                            continue;
+                        if (pager_off_command.empty() && !pager_prompt.empty()) {
+                            size_t more_pos = chunk_out.find(pager_prompt);
+                            if (more_pos != std::string::npos) {
+                                chunk_out.erase(more_pos, pager_prompt.size());
+                                co_await send_line(" ");
+                                continue;
+                            }
                         }
 
                         // Проверяем последние 32 байта (хвост) на наличие символа приглашения '#' или '>'
@@ -308,7 +309,11 @@ namespace net_discovery {
                     co_await wait_socket(socket, session);
                 }
                 if (rc != 0) {
-                    result.error_message = "SSH handshake failed";
+                    char* err_text = nullptr;
+                    int err_len = 0;
+                    libssh2_session_last_error(session, &err_text, &err_len, 0);
+                    result.error_message = "SSH handshake failed (rc=" + std::to_string(rc) +
+                                           (err_text ? std::string(", ") + std::string(err_text, err_len) : "") + ")";
                     co_return result;
                 }
 
@@ -321,7 +326,11 @@ namespace net_discovery {
                     co_await wait_socket(socket, session);
                 }
                 if (rc != 0) {
-                    result.error_message = "SSH authentication failed";
+                    char* err_text = nullptr;
+                    int err_len = 0;
+                    libssh2_session_last_error(session, &err_text, &err_len, 0);
+                    result.error_message = "SSH authentication failed (rc=" + std::to_string(rc) +
+                                           (err_text ? std::string(", ") + std::string(err_text, err_len) : "") + ")";
                     co_return result;
                 }
 
@@ -330,8 +339,8 @@ namespace net_discovery {
                 std::string err_msg;
                 // Открываем интерактивный shell-канал внутри SSH-сессии, выполняем прогрев (если задан) и основную команду
                 auto [exec_ok, output] = co_await run_exec_channel(
-                        socket, session, task.command, task.warmup_command, task.warmup_delay, err_msg, task.error_markers, stage
-                );
+                        socket, session, task.command, task.warmup_command, task.warmup_delay, err_msg, task.error_markers, stage,
+                task.pager_off_command, task.pager_prompt);
                 if (!exec_ok) {
                     result.error_message = err_msg;
                     co_return result;
@@ -397,7 +406,7 @@ namespace net_discovery {
 
         //Инициализирует библиотеку libssh
         SshWorkerPool(asio::any_io_executor exec, TimeoutsConfig timeouts, LimitsConfig limits, std::string ssh_kex_methods, std::string ssh_hostkey_methods)
-                : executor_(exec), timeouts_(timeouts), limits_(limits), ssh_kex_methods_{ssh_hostkey_methods}, ssh_hostkey_methods_{ssh_hostkey_methods} {
+                : executor_(exec), timeouts_(timeouts), limits_(limits), ssh_kex_methods_{std::move(ssh_kex_methods)}, ssh_hostkey_methods_{std::move(ssh_hostkey_methods)} {
             libssh2_init(0);
         }
 

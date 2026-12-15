@@ -348,10 +348,12 @@ namespace net_discovery {
                 for (const auto& vp : app_cfg_.vendors) {
                     if (vp.id == vendor_id) {
                         t.pager_off_command = vp.pager_off_command;
+                        t.pager_prompt = vp.pager_prompt;
                         t.prompt_user = vp.prompt_user_for_telnet;
                         t.prompt_password = vp.prompt_password_for_telnet;
                         t.error_auth = vp.error_auth_for_telnet;
                         t.prompts = vp.prompts;
+                        t.exit_command = vp.exit_command;
                         break;
                     }
                 }
@@ -441,10 +443,13 @@ namespace net_discovery {
                             DeviceTask t{host.ip, p, c.username, c.password, full_cmd, std::nullopt,
                                          std::chrono::milliseconds(0), v.error_markers};
                             t.pager_off_command = v.pager_off_command;
+                            t.pager_prompt = v.pager_prompt;
                             t.prompt_user = v.prompt_user_for_telnet;
                             t.prompt_password = v.prompt_password_for_telnet;
                             t.error_auth = v.error_auth_for_telnet;
                             t.prompts = v.prompts;
+                            t.exit_command = v.exit_command;
+
                             if (pr.name == "telnet")//TODO убрать. Вынести во внешний конфиг
                             {
                                 if (!v.prompt_user_for_telnet.empty()) telnet_tasks.push_back(std::move(t));
@@ -500,11 +505,7 @@ namespace net_discovery {
                             std::cout << "    [DEBUG " << v.id << "] " << res.ip << ":" << res.port
                                       << " -> " << res.error_message << "\n";
 
-                            if (res.error_message.find("authentication failed") != std::string::npos ||//TODO убрать. Вынести во внешний конфиг
-                                res.error_message.find("Auth/CLI failed") != std::string::npos ||//TODO убрать. Вынести во внешний конфиг
-                                (!v.error_auth_for_telnet.empty() &&
-                                 res.error_message.find(v.error_auth_for_telnet) != std::string::npos))
-                            {
+                            if (res.auth_failed) {
                                 bad_auths.insert(res.ip + "|" + pr.name + "|" + c.id);
                             }
                         }
