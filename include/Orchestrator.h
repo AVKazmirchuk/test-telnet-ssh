@@ -423,7 +423,9 @@ namespace net_discovery {
                 };
 
 
+
                 std::unordered_set<std::string> bad_auths;
+                std::unordered_set<std::string> dead_telnet_ips;
 
                 auto run_round = [&](const VendorProfile& v, const ProtocolConfig& pr,
                                      const AuthCredential& c, const std::unordered_set<std::string>& allowed_ips) -> asio::awaitable<void>
@@ -450,12 +452,9 @@ namespace net_discovery {
                             t.prompts = v.prompts;
                             t.exit_command = v.exit_command;
 
-                            if (pr.name == "telnet")//TODO убрать. Вынести во внешний конфиг
-                            {
+                            if (pr.name == "telnet") {//TODO можно ли вынести в конфиг?
+                                if (dead_telnet_ips.contains(host.ip)) continue;
                                 if (!v.prompt_user_for_telnet.empty()) telnet_tasks.push_back(std::move(t));
-                            } else
-                            {
-                                ssh_tasks.push_back(std::move(t));
                             }
                         }
                     }
@@ -507,6 +506,8 @@ namespace net_discovery {
 
                             if (res.auth_failed) {
                                 bad_auths.insert(res.ip + "|" + pr.name + "|" + c.id);
+                            } else if (pr.name == "telnet") {
+                                dead_telnet_ips.insert(res.ip);
                             }
                         }
                         //Если результат не успешный или вывод пустой - переходим к следующему устройству
@@ -615,6 +616,7 @@ namespace net_discovery {
                         boost::system::error_code ec;
                         co_await bt.async_wait(asio::redirect_error(asio::use_awaitable, ec));
                         bad_auths.clear();
+                        dead_telnet_ips.clear();
 
                         std::unordered_set<std::string> rb_set(rebooted.begin(), rebooted.end());
                         for (const auto& pr : app_cfg_.protocols) {
@@ -696,7 +698,12 @@ namespace net_discovery {
                     task.password = cred.password;
                     fill_vendor_prompts(dev.vendor_profile, task);
                     //Сгенерировать команду на получение таблицы FDB
-                    task.command = parser_->build_fdb_command(dev.vendor_profile);
+                    std::string fdb_cmd = parser_->build_fdb_command(dev.vendor_profile);
+                    if (!task.pager_off_command.empty()) {
+                        task.command = task.pager_off_command + "; " + fdb_cmd;
+                    } else {
+                        task.command = fdb_cmd;
+                    }
 
                     // Если в домене есть свободный IP-маяк — включаем шаг прогрева FDB
                     // Если в подсети нашёлся свободный IP-маяк — включаем двухшаговый прогрев FDB (ping + пауза 2.5 сек).

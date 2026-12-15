@@ -511,8 +511,8 @@ namespace net_discovery
 
                         // Маркеры завершения проверки пароля: либо успешный вход в CLI ("#"), либо явный отказ/повторный запрос логина
                         std::vector<std::string> auth_or_cli_prompts = cli_prompts;
+
                         std::vector<std::string> reject_tokens = login_prompts;
-                        reject_tokens.insert(reject_tokens.end(), pass_prompts.begin(), pass_prompts.end());
                         if (!task.error_auth.empty()) {
                             reject_tokens.push_back(task.error_auth);
                         }
