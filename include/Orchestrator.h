@@ -455,6 +455,8 @@ namespace net_discovery {
                             if (pr.name == "telnet") {//TODO можно ли вынести в конфиг?
                                 if (dead_telnet_ips.contains(host.ip)) continue;
                                 if (!v.prompt_user_for_telnet.empty()) telnet_tasks.push_back(std::move(t));
+                            } else {
+                                ssh_tasks.push_back(std::move(t));
                             }
                         }
                     }
@@ -590,6 +592,7 @@ namespace net_discovery {
 
                 for (const auto& pr : app_cfg_.protocols) {
                     for (const auto& v : app_cfg_.vendors) {
+                        dead_telnet_ips.clear();
                         bool first_cred = true;
                         for (const auto& c : app_cfg_.credentials) {
                             if (!first_cred && app_cfg_.auth_retry_delay_ms > 0) {
@@ -616,7 +619,7 @@ namespace net_discovery {
                         boost::system::error_code ec;
                         co_await bt.async_wait(asio::redirect_error(asio::use_awaitable, ec));
                         bad_auths.clear();
-                        dead_telnet_ips.clear();
+
 
                         std::unordered_set<std::string> rb_set(rebooted.begin(), rebooted.end());
                         for (const auto& pr : app_cfg_.protocols) {
