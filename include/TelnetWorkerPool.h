@@ -116,10 +116,17 @@ namespace net_discovery
 
         //Проверяет только хвост буфера (последние 16 байт), убеждаясь, что свитч закончил печать и вернул приглашение (# или токен из списка)
         // Проверяет, появился ли в самом конце буфера (хвосте) признак готовности командной строки CLI
-        static bool contains_cli_prompt(const std::string& buffer, const std::vector<std::string>& prompts, size_t tail_len = 48)
+        static bool contains_cli_prompt(
+                const std::string& buffer,
+                const std::vector<std::string>& prompts,
+                const std::string& login_prompt = "",
+                const std::string& pass_prompt = "",
+                size_t tail_len = 48)
         {
             size_t tail_pos = buffer.size() > tail_len ? buffer.size() - tail_len : 0;
             std::string tail = buffer.substr(tail_pos);
+            if (!login_prompt.empty() && contains_any_prompt_icase(tail, {login_prompt})) return false;
+            if (!pass_prompt.empty() && contains_any_prompt_icase(tail, {pass_prompt})) return false;
             return contains_any_prompt_icase(tail, prompts);
         }
 

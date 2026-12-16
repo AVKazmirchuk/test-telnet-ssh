@@ -244,7 +244,7 @@ namespace net_discovery {
 
                 // Проверяем, что устройство по HTTP действительно отдаёт сигнатуру TFortis
                 if (!co_await TFortisWebClient::probe_tfortis(
-                        executor_, h.ip, "TFortisPSW",
+                        executor_, h.ip, "TFortisPSW",//TODO опять захардкожили. Переработать
                         std::chrono::milliseconds(app_cfg_.timeouts.web_reboot_http_ms))) {
                     continue; // Не TFortis — пропускаем без перебора паролей
                 }
@@ -619,7 +619,7 @@ namespace net_discovery {
                         boost::system::error_code ec;
                         co_await bt.async_wait(asio::redirect_error(asio::use_awaitable, ec));
                         bad_auths.clear();
-
+                        dead_telnet_ips.clear();
 
                         std::unordered_set<std::string> rb_set(rebooted.begin(), rebooted.end());
                         for (const auto& pr : app_cfg_.protocols) {
