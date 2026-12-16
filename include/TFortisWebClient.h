@@ -7,6 +7,8 @@
 
 #pragma once
 #include "SimpleMd5.h"
+#include "ConfigLoader.h"
+
 #include <boost/asio.hpp>
 #include <boost/asio/experimental/awaitable_operators.hpp>
 #include <chrono>
@@ -43,13 +45,14 @@ namespace net_discovery {
         static std::string build_digest_header(
                 const std::string& user, const std::string& pass,
                 const std::string& method, const std::string& uri,
-                const std::string& www_auth)
+                const std::string& www_auth,
+                const std::string& default_realm)
         {
             std::string realm = parse_param(www_auth, "realm");
             std::string nonce = parse_param(www_auth, "nonce");
             std::string opaque = parse_param(www_auth, "opaque");
             std::string qop = parse_param(www_auth, "qop");
-            if (realm.empty()) realm = "TFortisPSW";
+            if (realm.empty()) realm = "default_realm";
 
             std::string nc = "00000001";
             std::string cnonce = "228e9e36c9785c51";
@@ -74,6 +77,7 @@ namespace net_discovery {
         static asio::awaitable<std::string> send_raw_http(
                 asio::any_io_executor exec,
                 const std::string& ip,
+                uint16_t port,
                 const std::string& raw_req,
                 std::chrono::milliseconds timeout_ms)
         {
@@ -82,7 +86,7 @@ namespace net_discovery {
             timer.expires_after(timeout_ms);
 
             auto run = [&]() -> asio::awaitable<std::string> {
-                tcp::endpoint ep(asio::ip::make_address(ip), 80);//TODO убрать. Вынести во внешний конфиг
+                tcp::endpoint ep(asio::ip::make_address(ip), port);//TODO убрать. Вынести во внешний конфиг
                 co_await sock.async_connect(ep, asio::use_awaitable);
                 co_await asio::async_write(sock, asio::buffer(raw_req), asio::use_awaitable);
 
@@ -113,36 +117,50 @@ namespace net_discovery {
         // Шаг 1: анонимный GET-запрос для получения параметров Digest-вызова (nonce, realm) из ответа 401
         // Шаг 2: подписанный POST-запрос с телом "reboot=Reboot" и проверкой статуса 200 OK / 302
         static asio::awaitable<bool> reboot_single(
-                asio::any_io_executor exec,
-                const std::string& ip,
-                const std::string& user,
-                const std::string& pass,
-                std::chrono::milliseconds timeout_ms = std::chrono::milliseconds(15000))
+                asio::any_io_executor exec, const std::string& host,
+                const RebootProfile& rp, const std::string& user,
+                const std::string& pass, std::chrono::milliseconds timeout)
         {
             const std::string uri = "/mngt/reboot.shtml";//TODO убрать. Вынести во внешний конфиг
             const std::string body = "reboot=Reboot";//TODO убрать. Вынести во внешний конфиг
 
             // 1. Первый запрос для получения WWW-Authenticate (401)//TODO убрать. Вынести во внешний конфиг
-            std::string req1 = "GET " + uri + " HTTP/1.1\r\nHost: " + ip + "\r\nConnection: close\r\n\r\n";
-            std::string resp1 = co_await send_raw_http(exec, ip, req1, timeout_ms);
+            std::string req1 = "GET " + uri + " HTTP/1.1\r\nHost: " + host + "\r\nConnection: close\r\n\r\n";
+            std::string resp1 = co_await send_raw_http(exec, host, rp.port, req1, timeout);
             size_t pos = resp1.find("WWW-Authenticate:");
             if (pos == std::string::npos) pos = resp1.find("www-authenticate:");
             if (pos == std::string::npos) co_return false;
 
+            // Внутри TFortisWebClient::reboot_single:
+            std::string auth_hdr;
+            if (rp.method == "http_digest") {
+                std::string probe_req = "GET " + rp.reboot_uri + " HTTP/1.1\r\nHost: " + host + "\r\nConnection: close\r\n\r\n";
+                std::string reply = co_await send_raw_http(exec, host, rp.port, probe_req, timeout);
+                size_t idx = reply.find("WWW-Authenticate:");
+                if (idx == std::string::npos) idx = reply.find("www-authenticate:");
+                if (idx == std::string::npos) co_return false;
+                size_t eol = reply.find("\r\n", idx);
+                std::string hdr = reply.substr(idx, eol == std::string::npos ? std::string::npos : eol - idx);
+                auth_hdr = build_digest_header(user, pass, rp.reboot_method, rp.reboot_uri, hdr, rp.default_realm);
+            } else if (!rp.method.empty()) {
+                co_return false;
+            }
+// 2. Отправляем итоговый запрос с auth_line и проверяем коды из rp.success_statuses
+
             size_t line_end = resp1.find("\r\n", pos);
             std::string www_auth = resp1.substr(pos, (line_end == std::string::npos) ? std::string::npos : (line_end - pos));
-            std::string auth_hdr = build_digest_header(user, pass, "POST", uri, www_auth);
+
 
             // 2. Второй запрос POST с Digest-авторизацией и телом reboot=Reboot//TODO убрать. Вынести во внешний конфиг
             std::string req2 =
                     "POST " + uri + " HTTP/1.1\r\n"
-                                    "Host: " + ip + "\r\n"
+                                    "Host: " + host + "\r\n"
                                                     "Authorization: " + auth_hdr + "\r\n"
                                                                                    "Content-Type: application/x-www-form-urlencoded\r\n"
                                                                                    "Content-Length: " + std::to_string(body.size()) + "\r\n"
                                                                                                                                       "Connection: close\r\n\r\n" + body;
 
-            std::string resp2 = co_await send_raw_http(exec, ip, req2, timeout_ms);
+            std::string resp2 = co_await send_raw_http(exec, host, rp.port, req2, timeout);
             // Проверяем HTTP-статус в стартовой строке ответа (200 OK или 302 Found/Redirect), исключая ложные совпадения в теле страницы//TODO убрать. Вынести во внешний конфиг
             co_return (resp2.find("HTTP/1.1 200") != std::string::npos ||
                        resp2.find("HTTP/1.1 302") != std::string::npos ||
@@ -150,13 +168,13 @@ namespace net_discovery {
                        resp2.find("HTTP/1.0 302") != std::string::npos);
         }
 
-        static asio::awaitable<bool> probe_tfortis(
-                asio::any_io_executor exec, const std::string& ip,
-                const std::string& signature, std::chrono::milliseconds timeout_ms)
-        {
-            std::string req = "GET /mngt/reboot.shtml HTTP/1.1\r\nHost: " + ip + "\r\nConnection: close\r\n\r\n";
-            std::string resp = co_await send_raw_http(exec, ip, req, timeout_ms);
-            co_return !signature.empty() && resp.find(signature) != std::string::npos;
+        static asio::awaitable<bool> probe_device(
+                asio::any_io_executor exec, const std::string& host,
+                const RebootProfile& rp, std::chrono::milliseconds timeout) {
+            if (rp.probe_uri.empty() || rp.probe_signature.empty()) co_return false;
+            std::string req = "GET " + rp.probe_uri + " HTTP/1.1\r\nHost: " + host + "\r\nConnection: close\r\n\r\n";
+            auto resp = co_await send_raw_http(exec, host, rp.port, req, timeout);
+            co_return resp.find(rp.probe_signature) != std::string::npos;
         }
     };
 

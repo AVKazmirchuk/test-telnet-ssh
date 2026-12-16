@@ -32,16 +32,23 @@ namespace net_discovery {
         std::string id, display_name, prompt_user_for_telnet, prompt_password_for_telnet, error_auth_for_telnet;//TODO display_name не используется
         std::string pager_off_command, pager_prompt, general_info_command, config_command, ping_template, fdb_command, exit_command;
         std::vector<std::string> detect_keywords, prompts, error_markers;
-        std::vector<std::string> reboot_methods;//TODO reboot_methods не используется
-        uint32_t reboot_boot_wait_sec = 120;//TODO reboot_boot_wait_sec не используется. Вынести значение во внешний конфиг
         std::string reboot_profile_id;
         bool fragile_cli = false;
     };
 
     struct RebootProfile {
         std::string id;
-        std::vector<std::string> methods;
-        uint32_t boot_wait_sec = 90;//TODO вынести значение во внешний конфиг
+        std::string method;          // "http_digest", "http_basic", ...
+        uint16_t port = 80;
+        std::string probe_uri;
+        std::string probe_signature;
+        std::string default_realm;
+        std::string reboot_method = "POST";
+        std::string reboot_uri;
+        std::string reboot_body;
+        std::string content_type = "application/x-www-form-urlencoded";
+        std::vector<std::string> success_statuses = {"200", "302"};
+        uint32_t boot_wait_sec = 120;
     };
 
     struct DeviceOverride {
@@ -67,7 +74,7 @@ namespace net_discovery {
         int phase2_max_retries = 2;
         size_t max_fragile_reboots = 60;
         uint16_t min_subnet_prefix = 20, max_subnet_prefix = 30;
-        int web_reboot_attempts = 2;
+        int phase2_reboot_on_attempt = 2;
     };
 
     struct ExternalAppConfig {
@@ -141,11 +148,22 @@ namespace net_discovery {
 
             if (auto rb_node = root.get_child_optional("reboot_profiles")) {
                 for (const auto& item : *rb_node) {
-                    cfg.reboot_profiles.push_back({
-                                                          item.second.get<std::string>("id", ""),
-                                                          read_arr(item.second, "methods"),
-                                                          item.second.get<uint32_t>("boot_wait_sec", 90)//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
-                                                  });
+                    const auto& n = item.second;
+                    RebootProfile rp;
+                    rp.id = n.get<std::string>("id", "");
+                    rp.method = n.get<std::string>("method", "");
+                    rp.port = n.get<uint16_t>("port", 80);
+                    rp.probe_uri = n.get<std::string>("probe_uri", "");
+                    rp.probe_signature = n.get<std::string>("probe_signature", "");
+                    rp.default_realm = n.get<std::string>("default_realm", "");
+                    rp.reboot_method = n.get<std::string>("reboot_method", "POST");
+                    rp.reboot_uri = n.get<std::string>("reboot_uri", "");
+                    rp.reboot_body = n.get<std::string>("reboot_body", "");
+                    rp.content_type = n.get<std::string>("content_type", "application/x-www-form-urlencoded");
+                    auto statuses = read_arr(n, "success_statuses");
+                    if (!statuses.empty()) rp.success_statuses = std::move(statuses);
+                    rp.boot_wait_sec = n.get<uint32_t>("boot_wait_sec", 120);
+                    cfg.reboot_profiles.push_back(std::move(rp));
                 }
             }
 
@@ -225,6 +243,27 @@ namespace net_discovery {
                 l.max_fragile_reboots = lm->get<size_t>("max_fragile_reboots", l.max_fragile_reboots);
                 l.min_subnet_prefix = lm->get<uint16_t>("min_subnet_prefix", l.min_subnet_prefix);
                 l.max_subnet_prefix = lm->get<uint16_t>("max_subnet_prefix", l.max_subnet_prefix);
+            }
+
+            if (auto rb_node = root.get_child_optional("reboot_profiles")) {
+                for (const auto& item : *rb_node) {
+                    const auto& n = item.second;
+                    RebootProfile rp;
+                    rp.id = n.get<std::string>("id", "");
+                    rp.method = n.get<std::string>("method", "");
+                    rp.port = n.get<uint16_t>("port", 80);
+                    rp.probe_uri = n.get<std::string>("probe_uri", "");
+                    rp.probe_signature = n.get<std::string>("probe_signature", "");
+                    rp.default_realm = n.get<std::string>("default_realm", "");
+                    rp.reboot_method = n.get<std::string>("reboot_method", "POST");
+                    rp.reboot_uri = n.get<std::string>("reboot_uri", "");
+                    rp.reboot_body = n.get<std::string>("reboot_body", "");
+                    rp.content_type = n.get<std::string>("content_type", "application/x-www-form-urlencoded");
+                    auto statuses = read_arr(n, "success_statuses");
+                    if (!statuses.empty()) rp.success_statuses = std::move(statuses);
+                    rp.boot_wait_sec = n.get<uint32_t>("boot_wait_sec", 120);
+                    cfg.reboot_profiles.push_back(std::move(rp));
+                }
             }
 
             cfg.ssh_kex_methods = root.get<std::string>("ssh_kex_methods", cfg.ssh_kex_methods);

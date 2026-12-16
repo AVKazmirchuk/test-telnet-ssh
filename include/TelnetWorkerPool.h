@@ -119,8 +119,8 @@ namespace net_discovery
         static bool contains_cli_prompt(
                 const std::string& buffer,
                 const std::vector<std::string>& prompts,
-                const std::string& login_prompt = "",
-                const std::string& pass_prompt = "",
+                const std::string& login_prompt,
+                const std::string& pass_prompt,
                 size_t tail_len = 48)
         {
             size_t tail_pos = buffer.size() > tail_len ? buffer.size() - tail_len : 0;
@@ -163,6 +163,8 @@ namespace net_discovery
                 std::chrono::milliseconds timeout_ms,
                 std::string& pager_off_command,
                 std::string& pager_prompt,
+                const std::string& login_prompt,
+                const std::string& pass_prompt,
                 bool is_cli_step = false) //признак ожидания вывода после команды или ввода пароля
         {
             // Временный байтовый буфер для чтения очередной порции «сырых» данных из TCP-сокета (4 КБ за один вызов)
@@ -185,7 +187,7 @@ namespace net_discovery
 
             // Читаем данные из сокета в цикле, пока в буфере не появится ожидаемое приглашение:
             // в режиме CLI (is_cli_step == true) проверяем только хвост буфера, на этапе авторизации — весь буфер целиком
-            while (!(is_cli_step ? contains_cli_prompt(session_buffer, target_prompts)
+            while (!(is_cli_step ? contains_cli_prompt(session_buffer, target_prompts, login_prompt, pass_prompt)
                                  : contains_any_prompt_icase(session_buffer, target_prompts)))
             {
 
@@ -376,15 +378,15 @@ namespace net_discovery
 
                     if (session_buffer.empty()) send_text(session, "\r\n");
 
-                    if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, init_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt)) {
+                    if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, init_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, task.prompt_user, task.prompt_password)) {
                         send_text(session, "\r\n");
-                        if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, init_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt)) {
+                        if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, init_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, task.prompt_user, task.prompt_password)) {
                             result.error_message = "Timeout waiting for Login prompt";
                             co_return result;
                         }
                     }
 
-                    if (!contains_any_prompt_icase(session_buffer, login_prompts) && contains_cli_prompt(session_buffer, cli_prompts)) {
+                    if (!contains_any_prompt_icase(session_buffer, login_prompts) && contains_cli_prompt(session_buffer, cli_prompts, task.prompt_user, task.prompt_password)) {
                         already_logged_in = true;
                     }
 
@@ -461,7 +463,7 @@ namespace net_discovery
                         // 2. Ждём приглашения пароля
                         // Ждём приглашения ввода пароля (из списка pass_prompts) в течение auth_step_timeout
                         if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, pass_prompts,
-                                                          auth_step_timeout, task.pager_off_command, task.pager_prompt))
+                                                          auth_step_timeout, task.pager_off_command, task.pager_prompt, task.prompt_user, task.prompt_password))
                         {
                             // Берём последние 60 символов буфера ("хвост" ответа свитча) для диагностики причины сбоя в логе
                             std::string tail =
@@ -529,7 +531,7 @@ namespace net_discovery
                         // возвращаемый bool не проверяем, так как содержимое буфера разберём ниже
                         co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
                                                      auth_or_cli_prompts,
-                                                     auth_step_timeout, task.pager_off_command, task.pager_prompt, true);
+                                                     auth_step_timeout, task.pager_off_command, task.pager_prompt, task.prompt_user, task.prompt_password, true);
 
 
 
@@ -567,7 +569,7 @@ namespace net_discovery
                         bool auth_rejected = contains_any_prompt_icase(session_buffer, reject_tokens);
 
 
-                        bool auth_ok = contains_cli_prompt(session_buffer, cli_prompts) ||
+                        bool auth_ok = contains_cli_prompt(session_buffer, cli_prompts, task.prompt_user, task.prompt_password) ||
                                        (!auth_rejected && session_buffer.size() > task.password.size() + 2);
 
                         // Если с первого раза войти не удалось, но свитч снова ждёт логин — делаем повторную попытку входа
@@ -592,7 +594,7 @@ namespace net_discovery
 
                                 // Ждём появления приглашения пароля (pass_prompts) в течение auth_step_timeout
                                 if (co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
-                                                                 pass_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt))
+                                                                 pass_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, task.prompt_user, task.prompt_password))
                                 {
                                     // Очищаем буфер от текста приглашения пароля
                                     session_buffer.clear();
@@ -611,10 +613,10 @@ namespace net_discovery
                                     // Читаем ответ свитча до появления любого из маркеров (чтобы не ждать весь таймаут при неверном пароле);
                                     // возвращаемый bool не проверяем, так как содержимое буфера разберём ниже
                                     co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
-                                                                 auth_or_cli_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, true);
+                                                                 auth_or_cli_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, task.prompt_user, task.prompt_password, true);
                                     //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194 AFTER_PASS] buf=[" << session_buffer << "]\n";
                                     // Проверяем, появился ли в самом конце буфера (хвосте) знак '#' — признак успешного входа в консоль
-                                    auth_ok = contains_cli_prompt(session_buffer, cli_prompts);
+                                    auth_ok = contains_cli_prompt(session_buffer, cli_prompts, task.prompt_user, task.prompt_password);
                                 }
                             }
                         }
@@ -638,7 +640,7 @@ namespace net_discovery
                         if (!task.pager_off_command.empty()) {
                             session_buffer.clear();
                             co_await send_text_paced(executor_, session, task.pager_off_command, true);
-                            co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, true);
+                            co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, task.prompt_user, task.prompt_password, true);
                         }
 
                         //std::string ping_payload = *task.warmup_command + "\r\n";
@@ -647,7 +649,7 @@ namespace net_discovery
                         co_await send_text_paced(executor_, session, *task.warmup_command, true);
                         // Ждём завершения выполнения ping и возврата приглашения CLI ('#')
                         co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts,
-                                                     timeout_ms, task.pager_off_command, task.pager_prompt);
+                                                     timeout_ms, task.pager_off_command, task.pager_prompt, task.prompt_user, task.prompt_password);
                         // Очищаем вывод команды ping из буфера, чтобы он не попал в итоговую MAC-таблицу
                         session_buffer.clear();
 
@@ -693,7 +695,7 @@ namespace net_discovery
                             if (!task.pager_off_command.empty()) {
                                 session_buffer.clear();
                                 co_await send_text_paced(executor_, session, task.pager_off_command, true);
-                                co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, true);
+                                co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, task.prompt_user, task.prompt_password, true);
                             }
 
                             //Посимвольно вводим команду
@@ -701,7 +703,7 @@ namespace net_discovery
 
                             //Ждём её завершения (до 15 сек для длинных конфигов)
                             if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
-                                                              cli_prompts, std::chrono::milliseconds(timeouts_.telnet_cli_cmd_ms), task.pager_off_command, task.pager_prompt, true))
+                                                              cli_prompts, std::chrono::milliseconds(timeouts_.telnet_cli_cmd_ms), task.pager_off_command, task.pager_prompt, task.prompt_user, task.prompt_password, true))
                             {
                                 //result.error_message = "Timeout waiting for output of: " + single_cmd;
                                 //Если в выводе произошла ошибка - записываем в результат
