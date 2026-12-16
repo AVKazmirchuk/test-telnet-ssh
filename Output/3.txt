@@ -1,38 +1,328 @@
-    [DEBUG tfortis] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.221:23 -> Timeout waiting for Login prompt
+[DEBUG snr] 10.178.18.217:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.216:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.193:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.194:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.196:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.173:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.171:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.170:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.184:23 -> Telnet connect timed out
+    [DEBUG snr] 10.178.18.155:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.164:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.161:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.225:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.144:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.183:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.143:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.142:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.137:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.62:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.160:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.60:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.54:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.46:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.39:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.37:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.148:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.33:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.71:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.213:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.221:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.189:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.38:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.172:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.197:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.50:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.190:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.159:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.109:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.55:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.111:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.59:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.195:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.133:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.132:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.192:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.93:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.95:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.165:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.116:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.114:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.99:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.128:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=57
+    [DEBUG cisco] 10.178.18.220:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.217:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.218:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.216:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.194:23 -> OK [cisco] (cisco, BaseMAC: 0x70105c1bb280)
+  [Фаза 1] 10.178.18.196:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a64200)
+    [DEBUG cisco] 10.178.18.193:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.173:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.171:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.170:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.161:23 -> OK [cisco] (cisco, BaseMAC: 0x5017ff2c6000)
+    [DEBUG cisco] 10.178.18.184:23 -> Telnet connect timed out
+    [DEBUG cisco] 10.178.18.164:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.155:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.225:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.183:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.144:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.143:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.160:23 -> OK [cisco] (cisco, BaseMAC: 0xa0cf5b99ab80)
+    [DEBUG cisco] 10.178.18.142:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.137:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.62:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.60:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.54:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.46:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.39:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.37:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.148:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.33:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.71:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.213:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.189:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.221:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.38:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.197:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a47300)
+    [DEBUG cisco] 10.178.18.172:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.159:23 -> OK [cisco] (cisco, BaseMAC: 0x70105c1bb200)
+    [DEBUG cisco] 10.178.18.50:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.190:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.109:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.55:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.111:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.59:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.195:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a47780)
+    [DEBUG cisco] 10.178.18.133:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.132:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.192:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.116:23 -> OK [cisco] (cisco, BaseMAC: 0xdc7b94376080)
+    [DEBUG cisco] 10.178.18.93:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.95:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.165:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.114:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.99:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.128:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [eltex_esr]: SSH=0, Telnet=49
+    [DEBUG eltex_esr] 10.178.18.220:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.217:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.218:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.216:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.193:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.173:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.171:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.170:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.164:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.155:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.184:23 -> Telnet connect timed out
+    [DEBUG eltex_esr] 10.178.18.225:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.183:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.144:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.143:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.142:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.137:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.62:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.60:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.54:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.46:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.39:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.37:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.148:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.33:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.71:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.213:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.189:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.221:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.38:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.172:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.50:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.190:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.55:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.109:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.111:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.59:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.133:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.132:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.192:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.93:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.95:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.165:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.114:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.99:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.128:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [usergate]: SSH=0, Telnet=49
+    [DEBUG usergate] 10.178.18.220:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.218:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.217:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.216:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.193:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.173:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.171:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.170:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.155:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.164:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.184:23 -> Telnet connect timed out
+    [DEBUG usergate] 10.178.18.144:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.183:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.225:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.143:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.137:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.142:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.62:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.60:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.54:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.46:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.39:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.37:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.148:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.33:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.71:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.213:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.221:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.189:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.38:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.172:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.50:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.190:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.61:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.55:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.109:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.111:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.59:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.133:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.72:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.132:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.192:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.93:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.95:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.165:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.114:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.99:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.128:23 -> Timeout waiting for Login prompt
+ [WebReboot] Ждём загрузки (42 шт., 120 сек.)...
+  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=42
+ [DEBUG ParseFail] 10.178.18.218:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.193:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.173:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.216:23 len=21 head=[0a0h
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.171:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.170:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.164:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.155:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.225:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.183:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.143:23 len=17 head=[
+User Password>
+]
+    [DEBUG tfortis] 10.178.18.144:23 -> Timeout waiting for Login prompt
+ [DEBUG ParseFail] 10.178.18.142:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.137:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.62:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.60:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.54:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.46:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.39:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.37:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.148:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.71:23 len=24 head=[dtn0a0h
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.213:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.189:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.38:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.172:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.50:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.190:23 len=17 head=[
+User Password>
+]
  [DEBUG ParseFail] 10.178.18.61:23 len=17 head=[
 User Password>
 ]
  [DEBUG ParseFail] 10.178.18.109:23 len=17 head=[
 User Password>
 ]
-    [DEBUG tfortis] 10.178.18.159:23 -> Timeout waiting for Login prompt
- [DEBUG ParseFail] 10.178.18.50:23 len=17 head=[
+ [DEBUG ParseFail] 10.178.18.111:23 len=17 head=[
 User Password>
 ]
- [DEBUG ParseFail] 10.178.18.172:23 len=17 head=[
-User Password>
-]
- [DEBUG ParseFail] 10.178.18.33:23 len=17 head=[
-User Password>
-]
-    [DEBUG tfortis] 10.178.18.197:23 -> Timeout waiting for Login prompt
  [DEBUG ParseFail] 10.178.18.59:23 len=17 head=[
-User Password>
-]
-    [DEBUG tfortis] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.195:23 -> Timeout waiting for Login prompt
- [DEBUG ParseFail] 10.178.18.132:23 len=17 head=[
-User Password>
-]
-    [DEBUG tfortis] 10.178.18.111:23 -> Timeout waiting for Login prompt
- [DEBUG ParseFail] 10.178.18.192:23 len=17 head=[
 User Password>
 ]
  [DEBUG ParseFail] 10.178.18.133:23 len=17 head=[
 User Password>
 ]
  [DEBUG ParseFail] 10.178.18.72:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.132:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.192:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.93:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.95:23 len=17 head=[
 User Password>
 ]
  [DEBUG ParseFail] 10.178.18.165:23 len=17 head=[
@@ -44,357 +334,68 @@ User Password>
  [DEBUG ParseFail] 10.178.18.99:23 len=17 head=[
 User Password>
 ]
-    [DEBUG tfortis] 10.178.18.116:23 -> Timeout waiting for Login prompt
  [DEBUG ParseFail] 10.178.18.128:23 len=17 head=[
 User Password>
 ]
-    [DEBUG tfortis] 10.178.18.48:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [snr]: SSH=0, Telnet=56
-    [DEBUG snr] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.217:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.216:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.196:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.194:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.184:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.181:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.171:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.161:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.144:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.143:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.225:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.142:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.137:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.160:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.54:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.62:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.190:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.159:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.197:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.59:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.132:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.195:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.133:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.116:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.165:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.48:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [snr]: SSH=0, Telnet=56
-    [DEBUG snr] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.217:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.216:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.196:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.194:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.184:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.181:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.171:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.161:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.144:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.143:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.225:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.142:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.137:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.160:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.54:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.62:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.190:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.159:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.197:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.59:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.195:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.132:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.133:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.116:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.165:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.48:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [snr]: SSH=0, Telnet=56
-    [DEBUG snr] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.217:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.216:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.196:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.194:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.184:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.181:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.171:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.144:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.161:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.143:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.142:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.225:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.160:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.137:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.54:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.62:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.190:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.159:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.197:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.59:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.195:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.132:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.133:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.116:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.165:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.48:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=56
-    [DEBUG cisco] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.217:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.216:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.194:23 -> OK [cisco] (cisco, BaseMAC: 0x70105c1bb280)
-  [Фаза 1] 10.178.18.196:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a64200)
-    [DEBUG cisco] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.184:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.181:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.171:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.170:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.161:23 -> OK [cisco] (cisco, BaseMAC: 0x5017ff2c6000)
-    [DEBUG cisco] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.144:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.143:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.225:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.160:23 -> OK [cisco] (cisco, BaseMAC: 0xa0cf5b99ab80)
-    [DEBUG cisco] 10.178.18.142:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.137:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.54:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.62:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.221:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.159:23 -> OK [cisco] (cisco, BaseMAC: 0x70105c1bb200)
-    [DEBUG cisco] 10.178.18.190:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.61:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.197:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a47300)
-    [DEBUG cisco] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.55:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.195:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a47780)
-    [DEBUG cisco] 10.178.18.59:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.132:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.133:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.72:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.116:23 -> OK [cisco] (cisco, BaseMAC: 0xdc7b94376080)
-    [DEBUG cisco] 10.178.18.165:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.48:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=48
-    [DEBUG cisco] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.217:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.216:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.184:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.181:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.171:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.144:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.143:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.225:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.142:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.137:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.54:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.62:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.190:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.59:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.132:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.133:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.165:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.48:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=48
-    [DEBUG cisco] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.217:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.216:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.184:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.181:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.171:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.144:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.143:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.225:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.142:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.137:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.54:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.39:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.62:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.190:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.59:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.132:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.133:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.165:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.48:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [eltex_esr]: SSH=0, Telnet=48
-    [DEBUG eltex_esr] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.217:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.216:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.184:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.181:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.171:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.144:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.143:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.225:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.142:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.137:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.54:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.39:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=41
+ [DEBUG ParseFail] 10.178.18.218:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.193:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.173:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.216:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.171:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.170:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.164:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.155:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.225:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.183:23 len=21 head=[0a0h
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.143:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.142:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.137:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.62:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.60:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.54:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.46:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.39:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.148:23 len=17 head=[
+User Password>
+]
+ [DEBUG ParseFail] 10.178.18.37:23 len=17 head=[
+User Password>
+]
+ 
