@@ -1,8 +1,7 @@
-[Фаза 1] Раунд [tfortis]: SSH=0, Telnet=57
+
+    [DEBUG tfortis] 10.178.18.217:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
+ord  User Name>]
     [DEBUG tfortis] 10.178.18.218:23 -> Auth/CLI failed. Tail: [
-ERROR: Incorrect Username or Password
-User Name>]
-    [DEBUG tfortis] 10.178.18.217:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.216:23 -> Auth/CLI failed. Tail: [
@@ -12,11 +11,14 @@ User Name>]
     [DEBUG tfortis] 10.178.18.193:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.173:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.196:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.184:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.194:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.196:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.181:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
     [DEBUG tfortis] 10.178.18.171:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
@@ -26,11 +28,8 @@ User Name>]
     [DEBUG tfortis] 10.178.18.164:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
+    [DEBUG tfortis] 10.178.18.173:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.155:23 -> Auth/CLI failed. Tail: [
-ERROR: Incorrect Username or Password
-User Name>]
-    [DEBUG tfortis] 10.178.18.161:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.225:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.183:23 -> Auth/CLI failed. Tail: [
@@ -39,13 +38,17 @@ User Name>]
     [DEBUG tfortis] 10.178.18.143:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
+    [DEBUG tfortis] 10.178.18.161:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.142:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
+    [DEBUG tfortis] 10.178.18.144:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.137:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.144:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.225:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
     [DEBUG tfortis] 10.178.18.160:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.60:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
@@ -71,42 +74,40 @@ User Name>]
     [DEBUG tfortis] 10.178.18.148:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.213:23 -> Auth/CLI failed. Tail: [
-ERROR: Incorrect Username or Password
-User Name>]
-    [DEBUG tfortis] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.189:23 -> Auth/CLI failed. Tail: [
-ERROR: Incorrect Username or Password
-User Name>]
-    [DEBUG tfortis] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.109:23 -> Auth/CLI failed. Tail: [
-ERROR: Incorrect Username or Password
-User Name>]
     [DEBUG tfortis] 10.178.18.38:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.172:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
+    [DEBUG tfortis] 10.178.18.109:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.221:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.197:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.50:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.33:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.197:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.190:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.213:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.189:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.55:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.61:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.159:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.111:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.190:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.59:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.59:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.159:23 -> Timeout waiting for Login prompt
+    [DEBUG tfortis] 10.178.18.111:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.132:23 -> Auth/CLI failed. Tail: [
@@ -128,7 +129,6 @@ User Name>]
     [DEBUG tfortis] 10.178.18.95:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.116:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.165:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
@@ -138,28 +138,27 @@ User Name>]
     [DEBUG tfortis] 10.178.18.99:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
+    [DEBUG tfortis] 10.178.18.116:23 -> Timeout waiting for Login prompt
     [DEBUG tfortis] 10.178.18.48:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.128:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=44
+  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=43
     [DEBUG tfortis] 10.178.18.218:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.193:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
+    [DEBUG tfortis] 10.178.18.184:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
     [DEBUG tfortis] 10.178.18.216:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.217:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.173:23 -> Auth/CLI failed. Tail: [
-ERROR: Incorrect Username or Password
-User Name>]
-    [DEBUG tfortis] 10.178.18.171:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.181:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.170:23 -> Auth/CLI failed. Tail: [
@@ -168,10 +167,10 @@ User Name>]
     [DEBUG tfortis] 10.178.18.164:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.155:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.171:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.225:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.155:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.183:23 -> Auth/CLI failed. Tail: [
@@ -184,6 +183,9 @@ User Name>]
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.137:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.225:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.60:23 -> Auth/CLI failed. Tail: [
@@ -210,19 +212,13 @@ User Name>]
     [DEBUG tfortis] 10.178.18.148:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.213:23 -> Auth/CLI failed. Tail: [
-ERROR: Incorrect Username or Password
-User Name>]
-    [DEBUG tfortis] 10.178.18.189:23 -> Auth/CLI failed. Tail: [
-ERROR: Incorrect Username or Password
-User Name>]
-    [DEBUG tfortis] 10.178.18.109:23 -> Auth/CLI failed. Tail: [
-ERROR: Incorrect Username or Password
-User Name>]
     [DEBUG tfortis] 10.178.18.38:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.172:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.109:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.50:23 -> Auth/CLI failed. Tail: [
@@ -231,16 +227,19 @@ User Name>]
     [DEBUG tfortis] 10.178.18.33:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.190:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.213:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.189:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.61:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.111:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.59:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.59:23 -> Auth/CLI failed. Tail: [
+    [DEBUG tfortis] 10.178.18.111:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.132:23 -> Auth/CLI failed. Tail: [
@@ -255,9 +254,6 @@ User Name>]
     [DEBUG tfortis] 10.178.18.72:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
-    [DEBUG tfortis] 10.178.18.93:23 -> Auth/CLI failed. Tail: [
-ERROR: Incorrect Username or Password
-User Name>]
     [DEBUG tfortis] 10.178.18.95:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
@@ -265,6 +261,9 @@ User Name>]
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.114:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.93:23 -> Auth/CLI failed. Tail: [
 ERROR: Incorrect Username or Password
 User Name>]
     [DEBUG tfortis] 10.178.18.99:23 -> Auth/CLI failed. Tail: [
@@ -277,38 +276,38 @@ User Name>]
 ERROR: Incorrect Username or Password
 User Name>]
   [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=43
-  [Фаза 1] 10.178.18.218:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0402)
-  [Фаза 1] 10.178.18.173:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0155)
-  [Фаза 1] 10.178.18.193:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a030a)
+  [Фаза 1] 10.178.18.184:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0304)
   [Фаза 1] 10.178.18.216:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a006d)
-  [Фаза 1] 10.178.18.170:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02f6)
-  [Фаза 1] 10.178.18.155:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0400)
-  [Фаза 1] 10.178.18.164:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900ae)
+  [Фаза 1] 10.178.18.218:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0402)
+  [Фаза 1] 10.178.18.193:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a030a)
+  [Фаза 1] 10.178.18.181:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02ec)
   [Фаза 1] 10.178.18.171:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a604200d)
-  [Фаза 1] 10.178.18.225:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a056b)
+  [Фаза 1] 10.178.18.170:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02f6)
+  [Фаза 1] 10.178.18.164:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900ae)
+  [Фаза 1] 10.178.18.155:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0400)
   [Фаза 1] 10.178.18.183:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900af)
   [Фаза 1] 10.178.18.143:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05c9)
   [Фаза 1] 10.178.18.142:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02fe)
   [Фаза 1] 10.178.18.137:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0305)
   [Фаза 1] 10.178.18.60:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02ea)
   [Фаза 1] 10.178.18.54:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05d8)
+  [Фаза 1] 10.178.18.225:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a056b)
   [Фаза 1] 10.178.18.71:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05d1)
   [Фаза 1] 10.178.18.62:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02f5)
   [Фаза 1] 10.178.18.46:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a006a)
   [Фаза 1] 10.178.18.39:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61603a8)
   [Фаза 1] 10.178.18.37:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a6042005)
   [Фаза 1] 10.178.18.148:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0153)
-  [Фаза 1] 10.178.18.213:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0574)
-  [Фаза 1] 10.178.18.189:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900ac)
-  [Фаза 1] 10.178.18.109:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05d0)
   [Фаза 1] 10.178.18.38:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900b0)
   [Фаза 1] 10.178.18.172:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0573)
+  [Фаза 1] 10.178.18.109:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05d0)
   [Фаза 1] 10.178.18.50:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a6042001)
   [Фаза 1] 10.178.18.33:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a030e)
-  [Фаза 1] 10.178.18.190:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a05cf)
+  [Фаза 1] 10.178.18.213:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0574)
+  [Фаза 1] 10.178.18.189:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900ac)
+  [Фаза 1] 10.178.18.59:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0300)
   [Фаза 1] 10.178.18.61:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a6042016)
   [Фаза 1] 10.178.18.111:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a056a)
-  [Фаза 1] 10.178.18.59:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0300)
   [Фаза 1] 10.178.18.132:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61900ad)
   [Фаза 1] 10.178.18.192:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a040a)
   [Фаза 1] 10.178.18.133:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0336)
@@ -316,67 +315,103 @@ User Name>]
   [Фаза 1] 10.178.18.93:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a02ee)
   [Фаза 1] 10.178.18.95:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a6042009)
   [Фаза 1] 10.178.18.165:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61603a7)
-  [Фаза 1] 10.178.18.114:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0162)
+    [DEBUG tfortis] 10.178.18.114:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+  [Фаза 1] 10.178.18.48:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a03fc)
   [Фаза 1] 10.178.18.99:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0309)
   [Фаза 1] 10.178.18.128:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61603ad)
-  [Фаза 1] 10.178.18.48:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a03fc)
-  [Фаза 1] Раунд [snr]: SSH=0, Telnet=13
+  [Фаза 1] Раунд [snr]: SSH=0, Telnet=16
     [DEBUG snr] 10.178.18.220:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.217:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.196:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.194:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.161:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.173:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.144:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.161:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.160:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.197:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.221:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.55:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.197:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.190:23 -> Timeout waiting for Login prompt
+    [DEBUG snr] 10.178.18.116:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.195:23 -> Timeout waiting for Login prompt
     [DEBUG snr] 10.178.18.159:23 -> Timeout waiting for Login prompt
-    [DEBUG snr] 10.178.18.116:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [snr]: SSH=0, Telnet=1
-    [DEBUG snr] 10.178.18.217:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=13
+  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=16
   [Фаза 1] 10.178.18.194:23 -> OK [cisco] (cisco, BaseMAC: 0x70105c1bb280)
-  [Фаза 1] 10.178.18.161:23 -> OK [cisco] (cisco, BaseMAC: 0x5017ff2c6000)
   [Фаза 1] 10.178.18.196:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a64200)
     [DEBUG cisco] 10.178.18.220:23 -> Timeout waiting for Login prompt
+    [DEBUG cisco] 10.178.18.217:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.161:23 -> OK [cisco] (cisco, BaseMAC: 0x5017ff2c6000)
+    [DEBUG cisco] 10.178.18.173:23 -> Timeout waiting for Login prompt
   [Фаза 1] 10.178.18.160:23 -> OK [cisco] (cisco, BaseMAC: 0xa0cf5b99ab80)
     [DEBUG cisco] 10.178.18.144:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.215:23 -> Timeout waiting for Login prompt
   [Фаза 1] 10.178.18.197:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a47300)
+    [DEBUG cisco] 10.178.18.215:23 -> Timeout waiting for Login prompt
     [DEBUG cisco] 10.178.18.221:23 -> Timeout waiting for Login prompt
   [Фаза 1] 10.178.18.159:23 -> OK [cisco] (cisco, BaseMAC: 0x70105c1bb200)
-  [Фаза 1] 10.178.18.195:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a47780)
     [DEBUG cisco] 10.178.18.55:23 -> Timeout waiting for Login prompt
+  [Фаза 1] 10.178.18.195:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a47780)
+    [DEBUG cisco] 10.178.18.190:23 -> Timeout waiting for Login prompt
   [Фаза 1] 10.178.18.116:23 -> OK [cisco] (cisco, BaseMAC: 0xdc7b94376080)
-  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=1
-    [DEBUG cisco] 10.178.18.217:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [eltex_esr]: SSH=0, Telnet=5
+  [Фаза 1] Раунд [eltex_esr]: SSH=0, Telnet=8
     [DEBUG eltex_esr] 10.178.18.220:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.173:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.217:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.221:23 -> Timeout waiting for Login prompt
+    [DEBUG eltex_esr] 10.178.18.55:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.215:23 -> Timeout waiting for Login prompt
     [DEBUG eltex_esr] 10.178.18.144:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.55:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [eltex_esr]: SSH=0, Telnet=1
-    [DEBUG eltex_esr] 10.178.18.217:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [usergate]: SSH=0, Telnet=5
+    [DEBUG eltex_esr] 10.178.18.190:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [usergate]: SSH=0, Telnet=8
     [DEBUG usergate] 10.178.18.220:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.144:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [usergate]: SSH=0, Telnet=1
+    [DEBUG usergate] 10.178.18.173:23 -> Timeout waiting for Login prompt
     [DEBUG usergate] 10.178.18.217:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.221:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.55:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.215:23 -> Timeout waiting for Login prompt
+    [DEBUG usergate] 10.178.18.144:23 -> Telnet connect timed out
+    [DEBUG usergate] 10.178.18.190:23 -> Timeout waiting for Login prompt
+ [WebReboot] Ждём загрузки (4 шт., 120 сек.)...
+  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=4
+    [DEBUG tfortis] 10.178.18.173:23 -> Timeout waiting for Password prompt. Tail: [2G8F+Box>  ERROR: Incorrect Username
+ or Password  User Name>]
+    [DEBUG tfortis] 10.178.18.190:23 -> Timeout waiting for Password prompt. Tail: [2G8F+Box>  ERROR: Incorrect Username
+ or Password  User Name>]
+    [DEBUG tfortis] 10.178.18.114:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+    [DEBUG tfortis] 10.178.18.144:23 -> Timeout waiting for Login prompt
+  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=1
+    [DEBUG tfortis] 10.178.18.114:23 -> Auth/CLI failed. Tail: [
+ERROR: Incorrect Username or Password
+User Name>]
+  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=1
+  [Фаза 1] 10.178.18.114:23 -> OK [tfortis] (tfortis, BaseMAC: 0xc011a61a0162)
  [MISSED] 10.178.18.220 ports=[23]
  [MISSED] 10.178.18.217 ports=[23]
+ [MISSED] 10.178.18.173 ports=[23]
  [MISSED] 10.178.18.144 ports=[23]
  [MISSED] 10.178.18.215 ports=[23]
  [MISSED] 10.178.18.221 ports=[23]
  [MISSED] 10.178.18.55 ports=[23]
-[Фаза 1 ИТОГ] Опознано: 215 из 221 (не опознано: 6)
-  [Фаза 2] Повторный опрос 2 неответивших узлов...
+ [MISSED] 10.178.18.190 ports=[23]
+[Фаза 1 ИТОГ] Опознано: 215 из 223 (не опознано: 8)
+  [Фаза 2] Повторный опрос 11 неответивших узлов...
+  [Фаза 2] Повторный опрос 10 неответивших узлов...
+ [Фаза 2 WebReboot] 10.178.18.99 -> OK
+ [Фаза 2 WebReboot] 10.178.18.172 -> OK
+ [Фаза 2 WebReboot] 10.178.18.72 -> OK
+ [Фаза 2 WebReboot] 10.178.18.137 -> OK
+ [Фаза 2 WebReboot] 10.178.18.142 -> OK
+ [Фаза 2 WebReboot] 10.178.18.143 -> OK
+ [Фаза 2 WebReboot] 10.178.18.183 -> OK
+ [Фаза 2 WebReboot] 10.178.18.164 -> OK
+ [Фаза 2 WebReboot] 10.178.18.193 -> OK
+ [Фаза 2 WebReboot] 10.178.18.218 -> OK
+ [Фаза 2 WebReboot] Ждём загрузки (120 сек.)...
 [Фаза 2] L2-домен 10.178.18.0: ответило 215/215 устройств.
-  -> Найдено валидных FDB-записей между коммутаторами: 20866
+  -> Найдено валидных FDB-записей между коммутаторами: 19369
 
-=== РАЗВЕДКА ЗАВЕРШЕНА ЗА 1170 СЕК. ===
+=== РАЗВЕДКА ЗАВЕРШЕНА ЗА 1541 СЕК. ===
