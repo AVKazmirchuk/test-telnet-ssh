@@ -192,7 +192,7 @@ namespace net_discovery {
         // отсекая уже опрошенные IP (visited_ips_) и подставляя учётные данные для подключения
 
         asio::awaitable<std::pair<std::vector<std::string>, uint32_t>> recover_fragile_devices(
-                const std::vector<DiscoveredHost>& alive_hosts)
+                const std::vector<DiscoveredHost>& alive_hosts, std::unordered_map<std::string, std::string>& hinted_vendors)
         {
             std::vector<std::string> rebooted;
             uint32_t max_wait = 0;
@@ -207,7 +207,7 @@ namespace net_discovery {
                         if (rp.id != v.reboot_profile_id) continue;
 
                         // В Orchestrator.h: запоминаем модель при пробе и используем при повторном опросе
-                        std::unordered_map<std::string, std::string> hinted_vendors;
+
                         if (co_await TFortisWebClient::probe_device(executor_, h.ip, rp, std::chrono::milliseconds(app_cfg_.timeouts.web_reboot_http_ms))) {
                             hinted_vendors[h.ip] = v.id;
                             // далее вызов reboot_single(..., rp, c.username, c.password, ...)
@@ -328,7 +328,7 @@ namespace net_discovery {
                                 executor_, ip, rp, user, pass,
                                 std::chrono::milliseconds(app_cfg_.timeouts.web_reboot_http_ms));
                         if (ok) co_return rp.boot_wait_sec;
-                    
+
                 }
                 co_return 0u;
             };
@@ -386,6 +386,7 @@ namespace net_discovery {
 
 
                 std::unordered_set<std::string> bad_auths;
+                std::unordered_map<std::string, std::string> hinted_vendors;
                 std::unordered_set<std::string> dead_telnet_ips;
 
                 auto run_round = [&](const VendorProfile& v, const ProtocolConfig& pr,
@@ -412,6 +413,12 @@ namespace net_discovery {
                             t.error_auth = v.error_auth_for_telnet;
                             t.prompts = v.prompts;
                             t.exit_command = v.exit_command;
+                            t.fragile_cli = v.fragile_cli;
+
+                            if (auto hint = hinted_vendors.find(host.ip);
+                                    hint != hinted_vendors.end() && hint->second != v.id) {
+                                continue;
+                            }
 
                             if (pr.name == kProtoTelnet) {
                                 if (dead_telnet_ips.contains(host.ip)) continue;
@@ -469,7 +476,7 @@ namespace net_discovery {
 
                             if (res.auth_failed) {
                                 bad_auths.insert(res.ip + "|" + pr.name + "|" + c.id);
-                            } else if (pr.name == kProtoTelnet) {
+                            } else if (pr.name == kProtoTelnet && !v.fragile_cli) {
                                 dead_telnet_ips.insert(res.ip);
                             }
                         }
@@ -570,15 +577,18 @@ namespace net_discovery {
                 }
 
                 if (app_cfg_.limits.max_fragile_reboots > 0) {
-                    auto rb_res = co_await recover_fragile_devices(scan_res.alive_hosts);
+                    auto rb_res = co_await recover_fragile_devices(scan_res.alive_hosts, hinted_vendors);
                     auto& rebooted = rb_res.first;
                     uint32_t max_wait = rb_res.second;
                     if (!rebooted.empty()) {
+
                         std::cout << " [WebReboot] Ждём загрузки (" << rebooted.size() << " шт., " << max_wait << " сек.)...\n";
+
                         asio::steady_timer bt(executor_);
                         bt.expires_after(std::chrono::seconds(max_wait));
                         boost::system::error_code ec;
                         co_await bt.async_wait(asio::redirect_error(asio::use_awaitable, ec));
+
                         bad_auths.clear();
                         dead_telnet_ips.clear();
 
@@ -586,6 +596,12 @@ namespace net_discovery {
                         for (const auto& pr : app_cfg_.protocols) {
                             for (const auto& v : app_cfg_.vendors) {
                                 if (!v.fragile_cli) continue;
+
+                                asio::steady_timer pause(executor_);
+                                pause.expires_after(std::chrono::milliseconds(15000));
+                                boost::system::error_code ec_pause;
+                                co_await pause.async_wait(asio::redirect_error(asio::use_awaitable, ec_pause));
+
                                 for (const auto& c : app_cfg_.credentials) {
                                     co_await run_round(v, pr, c, rb_set);
                                 }

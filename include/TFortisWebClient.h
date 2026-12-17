@@ -52,7 +52,7 @@ namespace net_discovery {
             std::string nonce = parse_param(www_auth, "nonce");
             std::string opaque = parse_param(www_auth, "opaque");
             std::string qop = parse_param(www_auth, "qop");
-            if (realm.empty()) realm = "default_realm";
+            if (realm.empty()) realm = default_realm;
 
             std::string nc = "00000001";
             std::string cnonce = "228e9e36c9785c51";
@@ -86,7 +86,7 @@ namespace net_discovery {
             timer.expires_after(timeout_ms);
 
             auto run = [&]() -> asio::awaitable<std::string> {
-                tcp::endpoint ep(asio::ip::make_address(ip), port);//TODO убрать. Вынести во внешний конфиг
+                tcp::endpoint ep(asio::ip::make_address(ip), port);
                 co_await sock.async_connect(ep, asio::use_awaitable);
                 co_await asio::async_write(sock, asio::buffer(raw_req), asio::use_awaitable);
 
@@ -121,15 +121,11 @@ namespace net_discovery {
                 const RebootProfile& rp, const std::string& user,
                 const std::string& pass, std::chrono::milliseconds timeout)
         {
-            const std::string uri = "/mngt/reboot.shtml";//TODO убрать. Вынести во внешний конфиг
-            const std::string body = "reboot=Reboot";//TODO убрать. Вынести во внешний конфиг
+
 
             // 1. Первый запрос для получения WWW-Authenticate (401)//TODO убрать. Вынести во внешний конфиг
-            std::string req1 = "GET " + uri + " HTTP/1.1\r\nHost: " + host + "\r\nConnection: close\r\n\r\n";
-            std::string resp1 = co_await send_raw_http(exec, host, rp.port, req1, timeout);
-            size_t pos = resp1.find("WWW-Authenticate:");
-            if (pos == std::string::npos) pos = resp1.find("www-authenticate:");
-            if (pos == std::string::npos) co_return false;
+
+
 
             // Внутри TFortisWebClient::reboot_single:
             std::string auth_hdr;
@@ -147,25 +143,30 @@ namespace net_discovery {
             }
 // 2. Отправляем итоговый запрос с auth_line и проверяем коды из rp.success_statuses
 
-            size_t line_end = resp1.find("\r\n", pos);
-            std::string www_auth = resp1.substr(pos, (line_end == std::string::npos) ? std::string::npos : (line_end - pos));
+
 
 
             // 2. Второй запрос POST с Digest-авторизацией и телом reboot=Reboot//TODO убрать. Вынести во внешний конфиг
             std::string req2 =
-                    "POST " + uri + " HTTP/1.1\r\n"
+                    "POST " + rp.reboot_uri + " HTTP/1.1\r\n"
                                     "Host: " + host + "\r\n"
                                                     "Authorization: " + auth_hdr + "\r\n"
                                                                                    "Content-Type: application/x-www-form-urlencoded\r\n"
-                                                                                   "Content-Length: " + std::to_string(body.size()) + "\r\n"
-                                                                                                                                      "Connection: close\r\n\r\n" + body;
+                                                                                   "Content-Length: " + std::to_string(rp.reboot_body.size()) + "\r\n"
+                                                                                                                                      "Connection: close\r\n\r\n" + rp.reboot_body;
 
             std::string resp2 = co_await send_raw_http(exec, host, rp.port, req2, timeout);
             // Проверяем HTTP-статус в стартовой строке ответа (200 OK или 302 Found/Redirect), исключая ложные совпадения в теле страницы//TODO убрать. Вынести во внешний конфиг
-            co_return (resp2.find("HTTP/1.1 200") != std::string::npos ||
-                       resp2.find("HTTP/1.1 302") != std::string::npos ||
-                       resp2.find("HTTP/1.0 200") != std::string::npos ||
-                       resp2.find("HTTP/1.0 302") != std::string::npos);
+            // Вырезаем первую строку HTTP-ответа (например, "HTTP/1.1 200 OK")
+            std::string status_line = resp2.substr(0, resp2.find("\r\n"));
+            for (const auto& code : rp.success_statuses) {
+                if (!code.empty() && (
+                        status_line.find("HTTP/1.1 " + code) != std::string::npos ||
+                        status_line.find("HTTP/1.0 " + code) != std::string::npos)) {
+                    co_return true;
+                }
+            }
+            co_return false;
         }
 
         static asio::awaitable<bool> probe_device(

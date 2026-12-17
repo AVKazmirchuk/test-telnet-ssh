@@ -42,6 +42,7 @@ namespace net_discovery {
         std::string pager_off_command;
         std::string pager_prompt;
         std::string exit_command;
+        bool fragile_cli = false;
     };
 
 // Унифицированный результат опроса устройства

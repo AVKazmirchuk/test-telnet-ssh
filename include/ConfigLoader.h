@@ -168,6 +168,7 @@ namespace net_discovery {
             }
 
             auto tm_node = root.get_child_optional("timeouts_ms");
+
             if (!tm_node) tm_node = root.get_child_optional("timeouts"); // совместимость со старым ключом
             if (tm_node) {
                 auto& t = cfg.timeouts;
@@ -228,12 +229,7 @@ namespace net_discovery {
                 }
             }
 
-            if (auto tm = root.get_child_optional("timeouts_ms")) {
-                auto& t = cfg.timeouts;
-                t.scan_port_ms = tm->get<uint32_t>("scan_port_ms", t.scan_port_ms);
-                t.post_scan_settle_ms = tm->get<uint32_t>("post_scan_settle_ms", t.post_scan_settle_ms);
-                // ... аналогично остальные поля из TimeoutsConfig
-            }
+
             if (auto lm = root.get_child_optional("limits")) {
                 auto& l = cfg.limits;
                 l.scanner_concurrency = lm->get<size_t>("scanner_concurrency", l.scanner_concurrency);
@@ -245,26 +241,7 @@ namespace net_discovery {
                 l.max_subnet_prefix = lm->get<uint16_t>("max_subnet_prefix", l.max_subnet_prefix);
             }
 
-            if (auto rb_node = root.get_child_optional("reboot_profiles")) {
-                for (const auto& item : *rb_node) {
-                    const auto& n = item.second;
-                    RebootProfile rp;
-                    rp.id = n.get<std::string>("id", "");
-                    rp.method = n.get<std::string>("method", "");
-                    rp.port = n.get<uint16_t>("port", 80);
-                    rp.probe_uri = n.get<std::string>("probe_uri", "");
-                    rp.probe_signature = n.get<std::string>("probe_signature", "");
-                    rp.default_realm = n.get<std::string>("default_realm", "");
-                    rp.reboot_method = n.get<std::string>("reboot_method", "POST");
-                    rp.reboot_uri = n.get<std::string>("reboot_uri", "");
-                    rp.reboot_body = n.get<std::string>("reboot_body", "");
-                    rp.content_type = n.get<std::string>("content_type", "application/x-www-form-urlencoded");
-                    auto statuses = read_arr(n, "success_statuses");
-                    if (!statuses.empty()) rp.success_statuses = std::move(statuses);
-                    rp.boot_wait_sec = n.get<uint32_t>("boot_wait_sec", 120);
-                    cfg.reboot_profiles.push_back(std::move(rp));
-                }
-            }
+
 
             cfg.ssh_kex_methods = root.get<std::string>("ssh_kex_methods", cfg.ssh_kex_methods);
             cfg.ssh_hostkey_methods = root.get<std::string>("ssh_hostkey_methods", cfg.ssh_hostkey_methods);

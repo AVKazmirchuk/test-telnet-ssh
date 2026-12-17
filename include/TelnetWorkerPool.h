@@ -270,6 +270,10 @@ namespace net_discovery
                 //Инициализировать сокет
                 tcp::socket socket(executor_);
 
+                const int slow_mult = task.fragile_cli ? 2 : 1;
+                std::chrono::milliseconds auth_step_timeout =
+                        std::chrono::milliseconds(timeouts_.telnet_auth_step_ms * slow_mult);
+
 
                 // RAII-обёртка: гарантирует принудительное закрытие TCP-сокета при любом выходе из корутины (успех, ошибка или исключение)
                 struct SocketCloser
@@ -424,7 +428,7 @@ namespace net_discovery
 
                     // Небольшая пауза (250 мс) перед вводом логина: страховка, чтобы медленный контроллер свитча гарантированно дослал хвост баннера и открыл буфер ввода
                     asio::steady_timer step_delay1(executor_);
-                    step_delay1.expires_after(std::chrono::milliseconds(timeouts_.telnet_step_delay_ms));
+                    step_delay1.expires_after(std::chrono::milliseconds(timeouts_.telnet_step_delay_ms * slow_mult));
                     boost::system::error_code delay_ec1;
                     co_await step_delay1.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec1));
 
@@ -475,12 +479,18 @@ namespace net_discovery
                                 if (c == '\r' || c == '\n') c = ' ';
                             }
                             result.error_message = "Timeout waiting for Password prompt. Tail: [" + tail + "]";
+
+                            if (!task.error_auth.empty() &&
+                                contains_any_prompt_icase(session_buffer, {task.error_auth})) {
+                                result.auth_failed = true;
+                            }
+
                             co_return result;
                         }
 
                         // Небольшая пауза (150 мс) после приглашения пароля: даём коммутатору время переключить консоль в режим ввода пароля
                         asio::steady_timer step_delay2(executor_);
-                        step_delay2.expires_after(std::chrono::milliseconds(timeouts_.telnet_step_delay_ms));
+                        step_delay2.expires_after(std::chrono::milliseconds(timeouts_.telnet_step_delay_ms * slow_mult));
                         boost::system::error_code delay_ec2;
                         co_await step_delay2.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec2));
 
@@ -588,7 +598,7 @@ namespace net_discovery
 
                                 // Выдерживаем паузу 200 мс, чтобы коммутатор успел обработать логин и выдать приглашение пароля
                                 asio::steady_timer step_delay3(executor_);
-                                step_delay3.expires_after(std::chrono::milliseconds(timeouts_.telnet_step_delay_ms));
+                                step_delay3.expires_after(std::chrono::milliseconds(timeouts_.telnet_step_delay_ms * slow_mult));
                                 boost::system::error_code delay_ec3;
                                 co_await step_delay3.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec3));
 
@@ -602,7 +612,7 @@ namespace net_discovery
 
                                     // Пауза 150 мс: даём коммутатору переключить буфер в режим приёма пароля
                                     asio::steady_timer step_delay4(executor_);
-                                    step_delay4.expires_after(std::chrono::milliseconds(timeouts_.telnet_step_delay_ms));
+                                    step_delay4.expires_after(std::chrono::milliseconds(timeouts_.telnet_step_delay_ms * slow_mult));
                                     boost::system::error_code delay_ec4;
                                     co_await step_delay4.async_wait(
                                             asio::redirect_error(asio::use_awaitable, delay_ec4));
@@ -748,7 +758,7 @@ namespace net_discovery
 
                     //Ожидание EOF
                     asio::steady_timer exit_timer(executor_);
-                    exit_timer.expires_after(std::chrono::milliseconds(timeouts_.telnet_exit_wait_ms));
+                    exit_timer.expires_after(std::chrono::milliseconds(timeouts_.telnet_exit_wait_ms * slow_mult));
                     auto wait_eof = [&]() -> asio::awaitable<void> {
                         char drain[256];//TODO убрать. Вынести во внешний конфиг
                         boost::system::error_code read_ec;
