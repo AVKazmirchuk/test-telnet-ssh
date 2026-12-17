@@ -60,7 +60,7 @@ namespace net_discovery {
         uint32_t scan_port_ms = 800, post_scan_settle_ms = 60000, auth_retry_delay_ms = 2000;
         uint32_t ssh_connect_retry_ms = 1500, phase1_session_ms = 25000, phase1_to_phase2_settle_ms = 6000;
         uint32_t fdb_warmup_delay_ms = 2500, phase2_session_ms = 40000, phase2_retry_pause_ms = 15000;
-        uint32_t telnet_init_delay_ms = 350, telnet_step_delay_ms = 400, telnet_char_pace_ms = 20;
+        uint32_t telnet_init_delay_ms = 350, telnet_step_delay_ms = 400, telnet_char_pace_ms = 60;
         uint32_t telnet_auth_step_ms = 5000, telnet_cli_cmd_ms = 15000, telnet_cli_quiet_ms = 1500;
         uint32_t telnet_exit_wait_ms = 3500, telnet_round_gap_ms = 5000;
         uint32_t web_reboot_http_ms = 15000, web_reboot_retry_ms = 2000;

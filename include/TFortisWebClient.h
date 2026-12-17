@@ -128,32 +128,24 @@ namespace net_discovery {
 
 
             // Внутри TFortisWebClient::reboot_single:
-            std::string auth_hdr;
+            std::string auth_line;
             if (rp.method == "http_digest") {
-                std::string probe_req = "GET " + rp.reboot_uri + " HTTP/1.1\r\nHost: " + host + "\r\nConnection: close\r\n\r\n";
-                std::string reply = co_await send_raw_http(exec, host, rp.port, probe_req, timeout);
-                size_t idx = reply.find("WWW-Authenticate:");
-                if (idx == std::string::npos) idx = reply.find("www-authenticate:");
-                if (idx == std::string::npos) co_return false;
-                size_t eol = reply.find("\r\n", idx);
-                std::string hdr = reply.substr(idx, eol == std::string::npos ? std::string::npos : eol - idx);
-                auth_hdr = build_digest_header(user, pass, rp.reboot_method, rp.reboot_uri, hdr, rp.default_realm);
-            } else if (!rp.method.empty()) {
-                co_return false;
-            }
-// 2. Отправляем итоговый запрос с auth_line и проверяем коды из rp.success_statuses
+                std::string get_h = "GET " + rp.reboot_uri + " HTTP/1.1\r\nHost: " + host + "\r\nReferer: http://" + host + rp.reboot_uri + "\r\nConnection: close\r\n\r\n";
+                std::string resp = co_await send_raw_http(exec, host, rp.port, get_h, timeout);
+                auto p = resp.find("WWW-Authenticate:");
+                if (p == std::string::npos) p = resp.find("www-authenticate:");
+                if (p == std::string::npos) co_return false;
+                auth_line = "Authorization: " + build_digest_header(user, pass, rp.reboot_method, rp.reboot_uri, resp.substr(p, resp.find("\r\n", p) - p), rp.default_realm) + "\r\n";
+            } else if (!rp.method.empty()) co_return false;
 
-
-
-
-            // 2. Второй запрос POST с Digest-авторизацией и телом reboot=Reboot//TODO убрать. Вынести во внешний конфиг
             std::string req2 =
-                    "POST " + rp.reboot_uri + " HTTP/1.1\r\n"
-                                    "Host: " + host + "\r\n"
-                                                    "Authorization: " + auth_hdr + "\r\n"
-                                                                                   "Content-Type: application/x-www-form-urlencoded\r\n"
-                                                                                   "Content-Length: " + std::to_string(rp.reboot_body.size()) + "\r\n"
-                                                                                                                                      "Connection: close\r\n\r\n" + rp.reboot_body;
+                    rp.reboot_method + " " + rp.reboot_uri + " HTTP/1.1\r\n"
+                                                             "Host: " + host + "\r\n"
+                                                                               "Referer: http://" + host + rp.reboot_uri + "\r\n" +
+                    auth_line +
+                    "Content-Type: " + rp.content_type + "\r\n"
+                                                         "Content-Length: " + std::to_string(rp.reboot_body.size()) + "\r\n"
+                                                                                                                      "Connection: close\r\n\r\n" + rp.reboot_body;
 
             std::string resp2 = co_await send_raw_http(exec, host, rp.port, req2, timeout);
             // Проверяем HTTP-статус в стартовой строке ответа (200 OK или 302 Found/Redirect), исключая ложные совпадения в теле страницы//TODO убрать. Вынести во внешний конфиг

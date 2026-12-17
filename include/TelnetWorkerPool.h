@@ -40,11 +40,7 @@ namespace net_discovery
             {
                 boost::system::error_code ec;
 
-                /*if (socket.remote_endpoint().address().to_string() == "10.178.18.95") {
-                    std::cout << "[TX 95] ";
-                    for (auto b : data) std::cout << std::hex << (+b) << " ";
-                    std::cout << std::dec << "\n";
-                }*/
+
                 // Используем синхронную запись, так как telnetpp вызывает ее внутри логики сессии,
                 // но сокет находится под управлением асинхронного цикла
                 asio::write(socket, asio::buffer(data.data(), data.size()), ec);
@@ -220,11 +216,7 @@ namespace net_discovery
                 if (bytes_received > 0 && channel.telnet_parser_callback)
                 {
 
-                    //if (socket.remote_endpoint().address().to_string() == "10.178.18.95") {
-                    //std::cout << "[RX 95] ";
-                    //for (size_t i = 0; i < bytes_received; ++i) std::cout << std::hex << (+static_cast<unsigned char>(recv_buffer[i])) << " ";
-                    //std::cout << std::dec << "\n";
-                    //}
+
 
                     // Оборачиваем сырые байты в невладеющее представление telnetpp::bytes (указатель + размер)
                     telnetpp::bytes view{reinterpret_cast<uint8_t *>(recv_buffer.data()), bytes_received};
@@ -270,7 +262,7 @@ namespace net_discovery
                 //Инициализировать сокет
                 tcp::socket socket(executor_);
 
-                const int slow_mult = task.fragile_cli ? 2 : 1;
+                const int slow_mult = task.fragile_cli ? 3 : 1;
                 std::chrono::milliseconds auth_step_timeout =
                         std::chrono::milliseconds(timeouts_.telnet_auth_step_ms * slow_mult);
 
@@ -365,7 +357,7 @@ namespace net_discovery
 
 
                     //// Максимальный таймаут ожидания ответа коммутатора на каждом шаге диалога авторизации (Login -> Password -> CLI)
-                    std::chrono::milliseconds auth_step_timeout = std::chrono::milliseconds(timeouts_.telnet_auth_step_ms);
+                    //std::chrono::milliseconds auth_step_timeout = std::chrono::milliseconds(timeouts_.telnet_auth_step_ms);
 
                     const std::vector<std::string> login_prompts = {task.prompt_user};
                     const std::vector<std::string> pass_prompts = {task.prompt_password};
@@ -392,38 +384,15 @@ namespace net_discovery
 
                     if (!contains_any_prompt_icase(session_buffer, login_prompts) && contains_cli_prompt(session_buffer, cli_prompts, task.prompt_user, task.prompt_password)) {
                         already_logged_in = true;
+                        session_buffer.clear();
+                        send_text(session, "\r\n");
+                        co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, task.prompt_user, task.prompt_password, true);
+                        session_buffer.clear();
                     }
 
-                    // Если коммутатор после паузы ничего не прислал сам — отправляем "\r\n", чтобы вызвать приглашение входа
-                    //if (session_buffer.empty())
-                    //{
-                    //    //Будем его
-                    //    send_text(session, "\r\n");
-                    //}
 
-                    // Ждём приглашение логина; если за 5 сек ответа нет (первый Enter мог потеряться при инициализации), пробуем разбудить свитч повторно
-                    //if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, login_prompts,
-                    //                                  auth_step_timeout))
-                    //
 
-                        //Ещё раз будем его
-                    //    send_text(session, "\r\n");
 
-                        //Если и во второй раз он не прислал ничего
-                    //    if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer,
-                    //                                      login_prompts, auth_step_timeout))
-                    //    {
-                    //        result.error_message = "Timeout waiting for Login prompt";
-                            //Выходим из функции
-                    //        co_return result;
-                    //    }
-                    //}
-
-                    // Если в приветственном баннере опознан TFortis, но текущая задача запущена с профилем другого вендора (не содержит команд switch/mac/fdb) —
-                    // досрочно прерываем сессию до ввода пароля, чтобы не тратить время и не занимать единственный Telnet-слот свитча
-                    // ВРЕМЕННЫЙ ФИЛЬТР
-                    // досрочно прерываем сессию, если по баннеру виден TFortis, а задача запущена с командой другого профиля,
-                    // чтобы не блокировать единственный Telnet-слот свитча перебором чужих паролей
 
 
                     // Небольшая пауза (250 мс) перед вводом логина: страховка, чтобы медленный контроллер свитча гарантированно дослал хвост баннера и открыл буфер ввода
@@ -432,17 +401,7 @@ namespace net_discovery
                     boost::system::error_code delay_ec1;
                     co_await step_delay1.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec1));
 
-                    //if (task.ip == "10.178.18.184") {
-                    //std::cout << "[DEBUG 184 CRED] user_len=" << task.username.size()
-                    //          << " pass_len=" << task.password.size() << " pass_hex=";
-                    //    for (unsigned char c : task.password) std::cout << std::hex << (+c) << " ";
-                    //    std::cout << std::dec << "\n";
-                    //}
 
-                    //if (task.ip == "10.178.18.184") {
-                    //std::cout << "[DEBUG 184] buf_before_input_user = [" << session_buffer << "]\n";
-                    //}
-                    //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
 
                     if (!already_logged_in)
                     {
@@ -453,16 +412,7 @@ namespace net_discovery
                         // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
                         co_await send_text_paced(executor_, session, task.username, true);
 
-                        //if (task.ip == "10.178.18.184") {
-                        //std::cout << "[DEBUG 184] buf_after_input_user = [" << session_buffer << "]\n";
-                        //}
-                        //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
 
-                        /*{
-                            std::string p = task.username + std::string("\r\n", 2);
-                            boost::system::error_code wec;
-                            asio::write(socket, asio::buffer(p), wec);
-                        }*/
 
                         // 2. Ждём приглашения пароля
                         // Ждём приглашения ввода пароля (из списка pass_prompts) в течение auth_step_timeout
@@ -480,10 +430,6 @@ namespace net_discovery
                             }
                             result.error_message = "Timeout waiting for Password prompt. Tail: [" + tail + "]";
 
-                            if (!task.error_auth.empty() &&
-                                contains_any_prompt_icase(session_buffer, {task.error_auth})) {
-                                result.auth_failed = true;
-                            }
 
                             co_return result;
                         }
@@ -494,10 +440,7 @@ namespace net_discovery
                         boost::system::error_code delay_ec2;
                         co_await step_delay2.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec2));
 
-                        //if (task.ip == "10.178.18.184") {
-                        //std::cout << "[DEBUG 184] buf_before_input_password = [" << session_buffer << "]\n";
-                        //}
-                        //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
+
 
                         //Очистить буфер, чтобы не мешало ждать следующий ответ (приглашение пароля)
                         session_buffer.clear();
@@ -506,27 +449,7 @@ namespace net_discovery
                         // чтобы слабые контроллеры коммутаторов (особенно TFortis) не теряли символы при переполнении буфера UART/Telnet
                         co_await send_text_paced(executor_, session, task.password, true);
 
-                        //if (task.ip == "10.178.18.184") {
-                        //std::cout << "[DEBUG 184] buf_after_input_password = [" << session_buffer << "]\n";
-                        //}
-                        //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194] buf=[" << session_buffer << "]\n";
 
-                        /*{
-                            std::string p = task.password + "\r";
-                            boost::system::error_code wec;
-                            asio::write(socket, asio::buffer(p), wec);
-                        }*/
-
-                        /*{
-                            std::string full_pass = task.password + std::string("\r\n", 2);
-                            asio::steady_timer byte_timer(executor_);
-                            boost::system::error_code wec;
-                            for (char ch : full_pass) {
-                                asio::write(socket, asio::buffer(&ch, 1), wec);
-                                byte_timer.expires_after(std::chrono::milliseconds(15));
-                                co_await byte_timer.async_wait(asio::redirect_error(asio::use_awaitable, wec));
-                            }
-                        }*/
 
                         // Маркеры завершения проверки пароля: либо успешный вход в CLI ("#"), либо явный отказ/повторный запрос логина
                         std::vector<std::string> auth_or_cli_prompts = cli_prompts;
@@ -545,33 +468,7 @@ namespace net_discovery
 
 
 
-                        //if (task.ip == "10.178.18.194") std::cout << "[DEBUG 194 AFTER_PASS] buf=[" << session_buffer << "]\n";
 
-                        // Ждём оперативного приглашения CLI ("#" или ">")
-                        /*if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true)) {
-                            if (contains_any_prompt_icase(session_buffer, login_prompts)) {
-                                session_buffer.clear();
-                                send_text(session, task.username + "\r\n");
-                                if (co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, pass_prompts, auth_step_timeout)) {
-                                    session_buffer.clear();
-                                    send_text(session, task.password + "\r\n");
-                                    if (!co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, true)) {
-                                        result.error_message = "Auth/CLI failed on retry. Tail: [" + session_buffer + "]";
-                                        co_return result;
-                                    }
-                                } else {
-                                    result.error_message = "Timeout waiting for Password prompt on retry";
-                                    co_return result;
-                                }
-                            } else {
-                                result.error_message = "Auth/CLI failed. Tail: [" + session_buffer + "]";
-                                co_return result;
-                            }
-                        }*/
-
-                        //if (task.ip == "10.178.18.184") {
-                        //std::cout << "[DEBUG 184] after_1st_pass = [" << session_buffer << "]\n";
-                        //}
 
                         // 3. Если пароль не прошёл - пробуем ещё раз ввести логин и пароль.
                         // Результат ввода пароля (есть ли символ #, пароль подошёл)
@@ -750,11 +647,7 @@ namespace net_discovery
                         send_text(session, task.exit_command + "\r\n");
                     }
 
-                    // Короткая пауза 150 мс, чтобы пакет с командой exit успел уйти в сеть до закрытия сокета в socket_guard
-                    //asio::steady_timer step_delay5(executor_);
-                    //step_delay5.expires_after(std::chrono::milliseconds(150));
-                    //boost::system::error_code delay_ec5;
-                    //co_await step_delay5.async_wait(asio::redirect_error(asio::use_awaitable, delay_ec5));
+
 
                     //Ожидание EOF
                     asio::steady_timer exit_timer(executor_);
@@ -798,6 +691,7 @@ namespace net_discovery
             send_text_paced(asio::any_io_executor exec, telnetpp::session &session, std::string_view text,
                             bool send_crlf = true)
             {
+
                 asio::steady_timer pace(exec);
                 boost::system::error_code ec;
                 // Перебираем строку по одному символу

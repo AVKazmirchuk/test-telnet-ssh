@@ -170,33 +170,21 @@ namespace net_discovery {
             return (static_cast<uint64_t>(s.net_ip) << 32) | static_cast<uint64_t>(s.mask);
         }
 
-        // Подбор подходящего профиля учётных данных и стартовой команды для конкретного IP
-        //CredentialProfile resolve_credentials(const std::string& ip) const {
-        //    // 1. Ищем точное совпадение по IP (для важных устройств: UserGate, маршрутизаторы ядра)
-        //    for (const auto& prof : cred_profiles_) {
-        //        if (prof.target_ip.has_value() && *prof.target_ip == ip) {
-        //            return prof;
-        //        }
-        //    }
-        //    // 2. Иначе берём общий профиль по умолчанию (без привязки к IP)
-        //    for (const auto& prof : cred_profiles_) {
-        //        if (!prof.target_ip.has_value()) {
-        //            return prof;
-        //        }
-        //    }
-        //    return cred_profiles_.empty() ? CredentialProfile{"admin", ""} : cred_profiles_.front();
-        //}
+
 
         // Разделение найденных хостов на задачи для SSH (приоритет) и Telnet
         // Распределяет найденные живые хосты между пулами SSH (приоритет) и Telnet,
         // отсекая уже опрошенные IP (visited_ips_) и подставляя учётные данные для подключения
 
         asio::awaitable<std::pair<std::vector<std::string>, uint32_t>> recover_fragile_devices(
-                const std::vector<DiscoveredHost>& alive_hosts, std::unordered_map<std::string, std::string>& hinted_vendors)
+                const std::vector<DiscoveredHost>& alive_hosts, std::unordered_map<std::string, std::string>& hinted_vendors, const std::unordered_set<std::string>& responded_login_ips)
         {
             std::vector<std::string> rebooted;
             uint32_t max_wait = 0;
             for (const auto& h : alive_hosts) {
+
+                if (responded_login_ips.contains(h.ip)) continue;
+
                 if (discovered_devices_.count(h.ip) || rebooted.size() >= app_cfg_.limits.max_fragile_reboots) continue;
 
 
@@ -388,6 +376,7 @@ namespace net_discovery {
                 std::unordered_set<std::string> bad_auths;
                 std::unordered_map<std::string, std::string> hinted_vendors;
                 std::unordered_set<std::string> dead_telnet_ips;
+                std::unordered_set<std::string> responded_login_ips;
 
                 auto run_round = [&](const VendorProfile& v, const ProtocolConfig& pr,
                                      const AuthCredential& c, const std::unordered_set<std::string>& allowed_ips) -> asio::awaitable<void>
@@ -473,6 +462,11 @@ namespace net_discovery {
                         {
                             std::cout << "    [DEBUG " << v.id << "] " << res.ip << ":" << res.port
                                       << " -> " << res.error_message << "\n";
+
+                            if (res.error_message.find("Login") == std::string::npos &&
+                                res.error_message.find("timed out") == std::string::npos) {
+                                responded_login_ips.insert(res.ip);
+                            }
 
                             if (res.auth_failed) {
                                 bad_auths.insert(res.ip + "|" + pr.name + "|" + c.id);
@@ -577,32 +571,38 @@ namespace net_discovery {
                 }
 
                 if (app_cfg_.limits.max_fragile_reboots > 0) {
-                    auto rb_res = co_await recover_fragile_devices(scan_res.alive_hosts, hinted_vendors);
+                    auto rb_res = co_await recover_fragile_devices(scan_res.alive_hosts, hinted_vendors, responded_login_ips);
                     auto& rebooted = rb_res.first;
                     uint32_t max_wait = rb_res.second;
                     if (!rebooted.empty()) {
-
-                        std::cout << " [WebReboot] Ждём загрузки (" << rebooted.size() << " шт., " << max_wait << " сек.)...\n";
-
+                        // Добавляем 30 секунд запаса к boot_wait_sec, чтобы на медленных ревизиях
+                        // успел стартовать не только TCP/HTTP-стек, но и Telnet-демон
+                        const uint32_t total_boot_wait = max_wait + 30;
+                        std::cout << "  [WebReboot] Ждём загрузки (" << rebooted.size()
+                                  << " шт., " << total_boot_wait << " сек.)...\n";
                         asio::steady_timer bt(executor_);
-                        bt.expires_after(std::chrono::seconds(max_wait));
+                        bt.expires_after(std::chrono::seconds(total_boot_wait));
                         boost::system::error_code ec;
                         co_await bt.async_wait(asio::redirect_error(asio::use_awaitable, ec));
 
                         bad_auths.clear();
                         dead_telnet_ips.clear();
-
                         std::unordered_set<std::string> rb_set(rebooted.begin(), rebooted.end());
+
                         for (const auto& pr : app_cfg_.protocols) {
                             for (const auto& v : app_cfg_.vendors) {
                                 if (!v.fragile_cli) continue;
-
-                                asio::steady_timer pause(executor_);
-                                pause.expires_after(std::chrono::milliseconds(15000));
-                                boost::system::error_code ec_pause;
-                                co_await pause.async_wait(asio::redirect_error(asio::use_awaitable, ec_pause));
-
+                                bool first_rb_cred = true;
                                 for (const auto& c : app_cfg_.credentials) {
+                                    // Пауза 10 сек между попытками по разным паролям,
+                                    // чтобы однослотовый CLI успел закрыть предыдущий VTY-сокет
+                                    if (!first_rb_cred) {
+                                        asio::steady_timer gap(executor_);
+                                        gap.expires_after(std::chrono::seconds(10));
+                                        boost::system::error_code ec_gap;
+                                        co_await gap.async_wait(asio::redirect_error(asio::use_awaitable, ec_gap));
+                                    }
+                                    first_rb_cred = false;
                                     co_await run_round(v, pr, c, rb_set);
                                 }
                             }
