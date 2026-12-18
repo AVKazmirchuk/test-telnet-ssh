@@ -25,12 +25,14 @@ std::string u32_to_ip_str(uint32_t ip) {
     return asio::ip::address_v4(ip).to_string();
 }
 
-asio::awaitable<void> run_factory_discovery_test( ExternalAppConfig app_cfg) {
+asio::awaitable<void> run_factory_discovery_test(ExternalAppConfig app_cfg, std::string json_path) {
     auto exec = co_await asio::this_coro::executor;
 
     // 1. Формируем стартовую точку разведки
     // Вариант А: Автоматически из вашего LocalConfigProvider (берём активный адаптер и его подсеть)
     std::vector<SubnetTarget> initial_subnets;
+
+
 
     /*
     // Пример связки с вашим LocalConfigProvider:
@@ -66,7 +68,7 @@ asio::awaitable<void> run_factory_discovery_test( ExternalAppConfig app_cfg) {
             app_cfg.ssh.hostkey_methods);
     auto telnet_pool = std::make_shared<TelnetWorkerPool>(exec, app_cfg.timeouts, app_cfg.limits);
     auto parser = std::make_shared<net_discovery::UniversalDeviceParser>(
-            app_cfg.vendors, app_cfg.default_vendor);
+            app_cfg.vendors);
 
     //std::string json_path = (argc > 1) ? argv[1] : "C:\secret\credentials.json";
     //auto ext_cfg = ConfigLoader::load_from_json(json_path);
@@ -80,6 +82,17 @@ asio::awaitable<void> run_factory_discovery_test( ExternalAppConfig app_cfg) {
     auto t_start = std::chrono::steady_clock::now();
     co_await orchestrator.run_discovery(initial_subnets);
     auto t_end = std::chrono::steady_clock::now();
+
+    ConfigLoader::save_cache(json_path, orchestrator.get_discovered_devices());
+    std::cout << "[Cache] Сохранено привязок устройств: "
+              << orchestrator.get_discovered_devices().size() << "\n";
+
+    ConfigLoader::save_fdb_snapshot(
+            json_path,
+            orchestrator.get_discovered_devices(),
+            orchestrator.get_collected_fdb());
+    std::cout << "[Snapshot] Сохранено FDB-записей: "
+              << orchestrator.get_collected_fdb().size() << "\n";
 
     auto elapsed_sec = std::chrono::duration_cast<std::chrono::seconds>(t_end - t_start).count();
     std::cout << "\n=== РАЗВЕДКА ЗАВЕРШЕНА ЗА " << elapsed_sec << " СЕК. ===\n";
@@ -101,7 +114,7 @@ int main(int argc, char* argv[]) {
         auto app_cfg = net_discovery::ConfigLoader::load_from_json(json_path);
 
         asio::io_context io_ctx;
-        asio::co_spawn(io_ctx, run_factory_discovery_test(app_cfg), asio::detached);
+        asio::co_spawn(io_ctx, run_factory_discovery_test(app_cfg, json_path), asio::detached);
         io_ctx.run();
     }
     catch (const std::exception& e) {

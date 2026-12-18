@@ -42,7 +42,7 @@ namespace net_discovery {
         // обеспечивает мгновенный поиск O(1) без лишних сравнений строк
         std::vector<VendorProfile> ordered_profiles_;
         std::unordered_map<std::string, VendorProfile> profiles_;
-        std::string default_vendor_;
+
 
         //Перевести все буквы в нижний регистр
         static std::string to_lower(std::string s) {
@@ -94,7 +94,7 @@ namespace net_discovery {
         //TODO пересмотреть логику определения. Сейчас считается количество встретившихся ключевых слов
         std::string detect_vendor(const std::string& raw_output) const {
             std::string lower = to_lower(raw_output);
-            std::string best_id = default_vendor_;
+            std::string best_id = "";
             size_t best_score = 0;
 
             for (const auto& prof : ordered_profiles_) {
@@ -113,8 +113,8 @@ namespace net_discovery {
         }
 
     public:
-        UniversalDeviceParser(std::vector<VendorProfile> profiles, std::string default_vendor = "mes")//TODO убрать. Вынести во внешний конфиг
-                : ordered_profiles_(std::move(profiles)), default_vendor_(std::move(default_vendor)) {
+        UniversalDeviceParser(std::vector<VendorProfile> profiles)
+                : ordered_profiles_(std::move(profiles)) {
             for (const auto& p : ordered_profiles_) {
                 profiles_[p.id] = p;
             }
@@ -143,6 +143,7 @@ namespace net_discovery {
             cfg.ip = ip;
             //Определяем производителя
             cfg.vendor_profile = detect_vendor(raw_output);
+            if (cfg.vendor_profile.empty()) return std::nullopt;
 
             // 1. Поиск собственного Base MAC (поддержка форматов xx:xx:xx:xx:xx:xx, xx-xx-..., xxxx.xxxx.xxxx)
             // Ищем строку рядом со словами "System MAC", "Base MAC", "MAC Address" или первый валидный MAC в шапке
@@ -295,7 +296,7 @@ namespace net_discovery {
             auto it = profiles_.find(vendor);
             //Если профиль найден - берём его шаблон. В противном случае - запасной вариант
             // Ищем шаблон пинга по идентификатору вендора; если профиль не зарегистрирован — берём запасной шаблон
-            std::string tpl = (it != profiles_.end()) ? it->second.ping_template : "ping {IP} count 1";//TODO убрать. Вынести во внешний конфиг
+            std::string tpl = (it != profiles_.end()) ? it->second.ping_template : "";
             // Находим маркер "{IP}" (4 символа) и заменяем его на реальный адрес свободного маяка
             //Определить маркер-заполнитель
             size_t pos = tpl.find("{IP}");//TODO убрать. Вынести во внешний конфиг
@@ -314,7 +315,7 @@ namespace net_discovery {
             //Искать профиль произодителя
             auto it = profiles_.find(vendor);
             //Если профиль найден - берём его шаблон. В противном случае - запасной вариант. Возвращаем результат
-            return (it != profiles_.end()) ? it->second.fdb_command : "show mac address-table";//TODO убрать. Вынести во внешний конфиг
+            return (it != profiles_.end()) ? it->second.fdb_command : "";
         }
 
         /**

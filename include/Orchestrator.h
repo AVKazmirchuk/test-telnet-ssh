@@ -488,6 +488,7 @@ namespace net_discovery {
                             cfg.access_port = res.port;
 
                             CredentialProfile mp;
+                            mp.id = c.id;
                             mp.username = c.username;
                             mp.password = c.password;
                             //mp.initial_command = full_cmd;
@@ -537,15 +538,19 @@ namespace net_discovery {
                 };
 
 
-                for (const auto& ov : app_cfg_.overrides) {
+                // Группируем overrides по (vendor_id, credential_id, protocol), чтобы опрашивать все известные узлы параллельно
+                for (const auto& pr : app_cfg_.protocols) {
                     for (const auto& v : app_cfg_.vendors) {
-                        if (v.id != ov.vendor_id) continue;
                         for (const auto& c : app_cfg_.credentials) {
-                            if (c.id != ov.credential_id) continue;
-                            for (const auto& pr : app_cfg_.protocols) {
-                                if (!ov.protocol.empty() && ov.protocol != pr.name) continue;
-                                std::unordered_set<std::string> single_ip_set{ov.ip};
-                                co_await run_round(v, pr, c, single_ip_set);
+                            std::unordered_set<std::string> batch_ips;
+                            for (const auto& ov : app_cfg_.overrides) {
+                                if (ov.vendor_id == v.id && ov.credential_id == c.id &&
+                                    (ov.protocol.empty() || ov.protocol == pr.name)) {
+                                    batch_ips.insert(ov.ip);
+                                }
+                            }
+                            if (!batch_ips.empty()) {
+                                co_await run_round(v, pr, c, batch_ips);
                             }
                         }
                     }

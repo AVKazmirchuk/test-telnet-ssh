@@ -10,6 +10,9 @@
 #include <string>
 #include <vector>
 #include <optional>
+#include <filesystem>
+#include <fstream>
+#include <unordered_set>
 
 #include "DeviceWorkerTypes.h"
 #include <boost/property_tree/ptree.hpp>
@@ -109,6 +112,110 @@ namespace net_discovery {
 
     class ConfigLoader {
     public:
+
+
+        static std::filesystem::path get_cache_path(const std::string& cfg_path) {
+            std::filesystem::path p(cfg_path);
+            return p.parent_path() / "discovered_cache.json";
+        }
+
+        static void load_cache(const std::string& cfg_path, ExternalAppConfig& cfg) {
+            auto cache_file = get_cache_path(cfg_path);
+            std::error_code ec;
+            if (!std::filesystem::exists(cache_file, ec)) return;
+
+            std::unordered_set<std::string> existing_ips;
+            for (const auto& ov : cfg.overrides) {
+                existing_ips.insert(ov.ip);
+            }
+
+            try {
+                boost::property_tree::ptree root;
+                boost::property_tree::read_json(cache_file.string(), root);
+                if (auto devs = root.get_child_optional("devices")) {
+                    for (const auto& item : *devs) {
+                        const auto& n = item.second;
+                        DeviceOverride ov;
+                        ov.ip = n.get<std::string>("ip", "");
+                        ov.vendor_id = n.get<std::string>("vendor_id", "");
+                        ov.credential_id = n.get<std::string>("credential_id", "");
+                        ov.protocol = n.get<std::string>("protocol", "");
+                        if (!ov.ip.empty() && !ov.vendor_id.empty() && !ov.credential_id.empty() &&
+                            existing_ips.insert(ov.ip).second) {
+                            cfg.overrides.push_back(std::move(ov));
+                        }
+                    }
+                }
+            } catch (...) {
+                // Если файл кэша повреждён — игнорируем и работаем по полному перебору
+            }
+        }
+
+        template <typename DeviceMap>
+        static void save_cache(const std::string& cfg_path, const DeviceMap& discovered_devices) {
+            if (discovered_devices.empty()) return;
+
+            boost::property_tree::ptree root;
+            boost::property_tree::ptree devices_list;
+
+            for (const auto& [ip, dev] : discovered_devices) {
+                if (dev.matched_profile.id.empty() || dev.vendor_profile.empty()) continue;
+
+                boost::property_tree::ptree node;
+                node.put("ip", dev.ip);
+                node.put("vendor_id", dev.vendor_profile);
+                node.put("credential_id", dev.matched_profile.id);
+                node.put("protocol", dev.matched_profile.protocol);
+                node.put("port", dev.access_port);
+
+                std::ostringstream mac_ss;
+                mac_ss << "0x" << std::hex << dev.base_mac;
+                node.put("base_mac", mac_ss.str());
+
+                devices_list.push_back(std::make_pair("", std::move(node)));
+            }
+
+            root.add_child("devices", std::move(devices_list));
+            auto cache_file = get_cache_path(cfg_path);
+            boost::property_tree::write_json(cache_file.string(), root);
+        }
+
+        template <typename DeviceMap, typename FdbVec>
+        static void save_fdb_snapshot(const std::string& cfg_path,
+                                      const DeviceMap& discovered_devices,
+                                      const FdbVec& fdb_records) {
+            boost::property_tree::ptree root;
+
+            boost::property_tree::ptree switches_list;
+            for (const auto& [ip, dev] : discovered_devices) {
+                boost::property_tree::ptree node;
+                node.put("ip", dev.ip);
+                node.put("vendor", dev.vendor_profile);
+                std::ostringstream mac_ss;
+                mac_ss << "0x" << std::hex << dev.base_mac;
+                node.put("base_mac", mac_ss.str());
+                switches_list.push_back(std::make_pair("", std::move(node)));
+            }
+            root.add_child("switches", std::move(switches_list));
+
+            boost::property_tree::ptree records_list;
+            for (const auto& r : fdb_records) {
+                boost::property_tree::ptree item;
+                item.put("switch_ip", r.local_switch_ip);
+                std::ostringstream smac, nmac;
+                smac << "0x" << std::hex << r.local_base_mac;
+                nmac << "0x" << std::hex << r.neighbor_mac;
+                item.put("switch_mac", smac.str());
+                item.put("port", r.port_name);
+                item.put("vlan", r.vlan_tag);
+                item.put("neighbor_mac", nmac.str());
+                records_list.push_back(std::make_pair("", std::move(item)));
+            }
+            root.add_child("fdb_records", std::move(records_list));
+
+            auto snap_file = std::filesystem::path(cfg_path).parent_path() / "fdb_snapshot.json";
+            boost::property_tree::write_json(snap_file.string(), root);
+        }
 
         static ExternalAppConfig load_from_json(const std::string& path) {
             ExternalAppConfig cfg;
@@ -257,6 +364,8 @@ namespace net_discovery {
             if (cfg.limits.scanner_concurrency == 0 || cfg.limits.ssh_max_workers == 0 || cfg.limits.telnet_max_workers == 0) {
                 throw std::runtime_error("Config error: 'limits' section is missing or has zero workers");
             }
+
+            load_cache(path, cfg);
 
             return cfg;
         }

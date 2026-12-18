@@ -57,6 +57,7 @@ namespace net_discovery {
 
     // Профиль учётных данных (поддержка отдельных паролей для важных устройств и общих по умолчанию)
     struct CredentialProfile {
+        std::string id;
         std::string username;
         std::string password;
         std::optional<std::string> target_ip = std::nullopt; // Если задано — приоритет для конкретного IP (UserGate / ядро)
