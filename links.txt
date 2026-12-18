@@ -5025,3 +5025,56 @@ test-telnet-ssh/Output/out.txt at main · AVKazmirchuk/test-telnet-ssh · GitHub
 • Ссылку на файл в репозитории (например, Orchestrator.h, TelnetWorkerPool.h или SshWorkerPool.h),
 • Уровень детализации разбора (по логическим блокам или построчно).
 Сразу приступим к разбору!
+
+
+
+Вы абсолютно точно заметили проблему: из 214 опознанных коммутаторов в fdb_records попали записи только от 50 устройств (164 свитча в fdb_records пустые!).
+Причина здесь двойная, и обе легко проверяются и чинятся:
+
+1. Почему 164 коммутатора не попали в fdb_records
+
+1. Прогрев (ping маяка) сейчас отключён для mes и cisco: в Orchestrator.h стоит bool need_warmup = !dev.is_l3_router && (dev.vendor_profile == "tfortis" || dev.vendor_profile == "snr");. Без пинга маяка у многих Eltex MES и Cisco таблица MAC-адресов успевает устареть (aging time) до момента снятия FDB, либо они не отправляют кадры в сеть.
+2. Не все форматы вывода FDB у моделей Eltex/Cisco/TFortis матчатся текущими регулярками VendorParser.h: например, у старых серий Eltex (MES1124/2124) или Cisco Catalyst вывод show mac address-table имеет другой порядок колонок или разделители (DYNAMIC / STATIC до или после MAC-адреса, gi1/0/24 или Fa0/1), который может не попадать в re_std.
+
+2. Что сделать прямо сейчас для точной диагностики (2 минуты)
+
+Выполните в PowerShell на том же fdb_snapshot.json одну маленькую команду, чтобы увидеть, какие именно вендоры вошли в эти 50 ответивших свитчей (скорее всего, это в основном TFortis + SNR + часть Eltex):
+powershell
+$fdbIps = $j.fdb_records | Select-Object -ExpandProperty switch_ip -Unique
+$j.switches | Where-Object { $fdbIps -contains $_.ip } | Group-Object vendor | Select-Object Name, Count
+Используйте код с осторожностью.
+А чтобы сразу увидеть, что именно отвечают на команду fdb_command те Eltex MES и Cisco, которые не попали в fdb_records, во вторник на заводе достаточно будет залогировать сырой res.raw_output первых 200 символов для пустых ответов Фазы 2 (if (entries.empty())).
+Запустите эту однострочную проверку по вендорам в PowerShell — посмотрим, сколько из 50 свитчей в fdb_records составляют mes, tfortis, snr и cisco, и сразу подготовим:
+• Включение прогрева (need_warmup) для всех L2-коммутаторов
+• Доработку парсера FDB под все форматы Eltex/Cisco
+• Накопительный режим discovered_cache.json!
+
+Name    Count
+----    -----
+tfortis    39
+snr         7
+mes         4
+
+Картина ясна на 100%: из 154 Eltex MES в fdb_records попали только 4, а из 8 Cisco — 0!
+Причина здесь двухслойная, и обе части решаются элементарно:
+
+1. Почему Eltex MES и Cisco не отдали записи в fdb_records
+
+• Причина А (Формат вывода FDB у разных моделей Eltex и Cisco):
+	• 4 модели Eltex MES (например, новые MES2324/MES2424, у которых таблица VLAN | MAC | Port | Type) прошли регулярку re_std в VendorParser.h.
+	• Остальные 150 Eltex MES (скорее всего, старые серии MES1124/MES2124/MES3124) и 8 Cisco выдают таблицу в другом формате (например, с колонкой Status/Type перед портом, либо Total Mac Addresses, либо другой командой в fdb_command — show mac-address-table вместо show mac address-table), и re_std её не матчит.
+• Причина Б (Отключённый прогрев для mes и cisco):
+	• В Orchestrator.h стоит bool need_warmup = !dev.is_l3_router && (dev.vendor_profile == "tfortis" || dev.vendor_profile == "snr");. Без пинга маяка у коммутаторов доступа Eltex и Cisco FDB-таблица может быть почти пустой к моменту опроса.
+
+2. Как во вторник за 1 прогон закрыть этот вопрос навсегда
+
+Перед тестовым запуском во вторник сделаем три точечные доработки:
+1. Включить прогрев (need_warmup) для всех L2-устройств (убрать ограничение только на tfortis/snr, оставив только !dev.is_l3_router), чтобы каждый свитч пинговал маяк 10.178.19.254 перед снятием FDB.
+2. Включить накопительный режим (merge) в save_cache (ConfigLoader.h), чтобы привязки в discovered_cache.json не затирались при временном отключении части коммутаторов.
+3. Добавить диагностический вывод для пустых FDB в Фазе 2 (Orchestrator.h): если после parse_fdb_output вектор entries оказался пустым (entries.empty()), вывести в консоль первые 250 символов res.raw_output — мы сразу увидим точный формат таблиц mes и cisco и добавим его в VendorParser.h.
+До вторника можем отдохнуть от заводского стенда! Во вторник утром я сразу дам готовые фрагменты кода для:
+• Накопительного save_cache
+• Включения прогрева для mes/cisco и логирования сырого ответа пустых FDB
+• Обновления регулярок в VendorParser.h (как только увидим первые 250 символов ответа от mes и cisco).
+Напишите во вторник, когда будете готовы!
+
