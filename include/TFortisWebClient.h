@@ -122,8 +122,11 @@ namespace net_discovery {
                 const std::string& pass, std::chrono::milliseconds timeout)
         {
 
+            if (rp.port == 0 || rp.reboot_uri.empty() || rp.reboot_method.empty()) {
+                co_return false;
+            }
 
-            // 1. Первый запрос для получения WWW-Authenticate (401)//TODO убрать. Вынести во внешний конфиг
+            // 1. Первый запрос для получения WWW-Authenticate (401)
 
 
 

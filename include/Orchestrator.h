@@ -463,8 +463,7 @@ namespace net_discovery {
                             std::cout << "    [DEBUG " << v.id << "] " << res.ip << ":" << res.port
                                       << " -> " << res.error_message << "\n";
 
-                            if (res.error_message.find("Login") == std::string::npos &&
-                                res.error_message.find("timed out") == std::string::npos) {
+                            if (res.error_message.find("Auth/CLI failed") != std::string::npos) {
                                 responded_login_ips.insert(res.ip);
                             }
 
@@ -491,11 +490,11 @@ namespace net_discovery {
                             CredentialProfile mp;
                             mp.username = c.username;
                             mp.password = c.password;
-                            mp.initial_command = full_cmd;
+                            //mp.initial_command = full_cmd;
                             if (allowed_ips.size() == 1) mp.target_ip = *allowed_ips.begin();
-                            mp.profile_name = v.id;
+                            //mp.profile_name = v.id;
                             mp.protocol = pr.name;
-                            mp.error_markers = v.error_markers;
+                            //mp.error_markers = v.error_markers;
                             cfg.matched_profile = std::move(mp);
 
                             //Если основной мас-адрес есть - добавляем в белый список
@@ -557,9 +556,9 @@ namespace net_discovery {
                         dead_telnet_ips.clear();
                         bool first_cred = true;
                         for (const auto& c : app_cfg_.credentials) {
-                            if (!first_cred && app_cfg_.auth_retry_delay_ms > 0) {
+                            if (!first_cred && app_cfg_.timeouts.auth_retry_delay_ms > 0) {
                                 asio::steady_timer delay(executor_);
-                                delay.expires_after(std::chrono::milliseconds(app_cfg_.auth_retry_delay_ms));
+                                delay.expires_after(std::chrono::milliseconds(app_cfg_.timeouts.auth_retry_delay_ms));
                                 boost::system::error_code ec;
                                 co_await delay.async_wait(asio::redirect_error(asio::use_awaitable, ec));
                             }
@@ -679,6 +678,7 @@ namespace net_discovery {
                     fill_vendor_prompts(dev.vendor_profile, task);
                     //Сгенерировать команду на получение таблицы FDB
                     std::string fdb_cmd = parser_->build_fdb_command(dev.vendor_profile);
+                    if (fdb_cmd.empty()) continue;
                     if (!task.pager_off_command.empty()) {
                         task.command = task.pager_off_command + "; " + fdb_cmd;
                     } else {

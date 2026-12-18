@@ -20,7 +20,7 @@ namespace net_discovery {
 // Унифицированная задача для любого протокола (SSH или Telnet)
     struct DeviceTask {
         std::string ip;
-        uint16_t port = 22;//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
+        uint16_t port;
         std::string username;
         std::string password;
 
@@ -33,7 +33,7 @@ namespace net_discovery {
         //Команда прогрева (ping)
         std::optional<std::string> warmup_command = std::nullopt;
         //Время ожидания после прогрева до выполнения основной команды
-        std::chrono::milliseconds warmup_delay{2500};//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
+        std::chrono::milliseconds warmup_delay;
         std::vector<std::string> error_markers;
         std::string prompt_user;
         std::string prompt_password;
@@ -48,7 +48,7 @@ namespace net_discovery {
 // Унифицированный результат опроса устройства
     struct DeviceResult {
         std::string ip;
-        uint16_t port = 0;//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
+        uint16_t port{};
         bool success = false;
         std::string raw_output;
         std::string error_message;
@@ -60,9 +60,6 @@ namespace net_discovery {
         std::string username;
         std::string password;
         std::optional<std::string> target_ip = std::nullopt; // Если задано — приоритет для конкретного IP (UserGate / ядро)
-        std::string initial_command = "show running-config"; //TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
-        std::string profile_name = "default";//TODO profile_name не используется. Всё должно быть в конфиге
-        std::vector<std::string> error_markers;//TODO error_markers не используется
         std::string protocol = "";
 
     };

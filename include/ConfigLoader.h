@@ -29,57 +29,59 @@ namespace net_discovery {
     };
 
     struct VendorProfile {
-        std::string id, display_name, prompt_user_for_telnet, prompt_password_for_telnet, error_auth_for_telnet;//TODO display_name не используется
+        std::string id, prompt_user_for_telnet, prompt_password_for_telnet, error_auth_for_telnet;
         std::string pager_off_command, pager_prompt, general_info_command, config_command, ping_template, fdb_command, exit_command;
         std::vector<std::string> detect_keywords, prompts, error_markers;
         std::string reboot_profile_id;
+        std::string display_name;
         bool fragile_cli = false;
     };
 
     struct RebootProfile {
         std::string id;
         std::string method;          // "http_digest", "http_basic", ...
-        uint16_t port = 80;
+        uint16_t port{};
         std::string probe_uri;
         std::string probe_signature;
         std::string default_realm;
-        std::string reboot_method = "POST";
+        std::string reboot_method = "";
         std::string reboot_uri;
         std::string reboot_body;
-        std::string content_type = "application/x-www-form-urlencoded";
-        std::vector<std::string> success_statuses = {"200", "302"};
-        uint32_t boot_wait_sec = 120;
+        std::string content_type = "";
+        std::vector<std::string> success_statuses;
+        uint32_t boot_wait_sec{};
     };
 
     struct DeviceOverride {
         std::string ip, vendor_id, credential_id, protocol;
     };
 
-    //TODO все тайм-ауты вынести в одну группу. В будущем как и все настройки будут в таблице с описанием
     struct TimeoutsConfig {
-        uint32_t scan_port_ms = 800, post_scan_settle_ms = 60000, auth_retry_delay_ms = 2000;
-        uint32_t ssh_connect_retry_ms = 1500, phase1_session_ms = 25000, phase1_to_phase2_settle_ms = 6000;
-        uint32_t fdb_warmup_delay_ms = 2500, phase2_session_ms = 40000, phase2_retry_pause_ms = 15000;
-        uint32_t telnet_init_delay_ms = 350, telnet_step_delay_ms = 400, telnet_char_pace_ms = 60;
-        uint32_t telnet_auth_step_ms = 5000, telnet_cli_cmd_ms = 15000, telnet_cli_quiet_ms = 1500;
-        uint32_t telnet_exit_wait_ms = 3500, telnet_round_gap_ms = 5000;
-        uint32_t web_reboot_http_ms = 15000, web_reboot_retry_ms = 2000;
+        uint32_t scan_port_ms{}, post_scan_settle_ms{}, auth_retry_delay_ms{};
+        uint32_t ssh_connect_retry_ms{}, phase1_session_ms{}, phase1_to_phase2_settle_ms{};
+        uint32_t fdb_warmup_delay_ms{}, phase2_session_ms{}, phase2_retry_pause_ms{};
+        uint32_t telnet_init_delay_ms{}, telnet_step_delay_ms{}, telnet_char_pace_ms{};
+        uint32_t telnet_auth_step_ms{}, telnet_cli_cmd_ms{}, telnet_cli_quiet_ms{};
+        uint32_t telnet_exit_wait_ms{}, telnet_round_gap_ms{};
+        uint32_t web_reboot_http_ms{}, web_reboot_retry_ms{};
 
-        //unt32_t auth_step_ms = 5000;//TODO auth_step_ms не используется. Вынести значение во внешний конфиг
-        //uint32_t cli_cmd_ms = 15000;//TODO cli_cmd_ms не используется. Вынести значение во внешний конфиг
+
     };
 
     struct LimitsConfig {
-        size_t scanner_concurrency = 64, ssh_max_workers = 20, telnet_max_workers = 4;
-        int phase2_max_retries = 2;
-        size_t max_fragile_reboots = 60;
-        uint16_t min_subnet_prefix = 20, max_subnet_prefix = 30;
-        int phase2_reboot_on_attempt = 2;
+        size_t scanner_concurrency{}, ssh_max_workers{}, telnet_max_workers{};
+        int phase2_max_retries{};
+        size_t max_fragile_reboots{};
+        uint16_t min_subnet_prefix{}, max_subnet_prefix{};
+        int phase2_reboot_on_attempt{};
+    };
+
+    struct SshConfig {
+        std::string kex_methods;
+        std::string hostkey_methods;
     };
 
     struct ExternalAppConfig {
-        uint32_t auth_retry_delay_ms = 2000;//TODO вынести значение во внешний конфиг
-        std::string default_vendor = "mes";//TODO не должно быть всяких дефолтных производителей
         std::vector<ProtocolConfig> protocols;
         std::vector<AuthCredential> credentials;
         std::vector<DeviceOverride> overrides;
@@ -88,16 +90,22 @@ namespace net_discovery {
         TimeoutsConfig timeouts;
         LimitsConfig limits;
 
-        std::string ssh_kex_methods = "diffie-hellman-group-exchange-sha256,diffie-hellman-group14-sha256,diffie-hellman-group14-sha1,diffie-hellman-group1-sha1,diffie-hellman-group-exchange-sha1";
-        std::string ssh_hostkey_methods = "rsa-sha2-512,rsa-sha2-256,ssh-rsa,ecdsa-sha2-nistp256";
+        SshConfig ssh;
 
         std::vector<uint16_t> get_all_ports() const {
             std::vector<uint16_t> out;
-            for (const auto& pr : protocols)
-                for (uint16_t p : pr.ports) out.push_back(p);
-            return out.empty() ? std::vector<uint16_t>{22, 23} : out;//TODO всё должно быть в конфиге
+            for (const auto& pr : protocols) {
+                for (uint16_t p : pr.ports) {
+                    if (std::find(out.begin(), out.end(), p) == out.end()) {
+                        out.push_back(p);
+                    }
+                }
+            }
+            return out;
         }
     };
+
+
 
     class ConfigLoader {
     public:
@@ -106,8 +114,8 @@ namespace net_discovery {
             ExternalAppConfig cfg;
             boost::property_tree::ptree root;
             boost::property_tree::read_json(path, root);
-            cfg.auth_retry_delay_ms = root.get<uint32_t>("auth_retry_delay_ms", 2000);//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
-            cfg.default_vendor = root.get<std::string>("default_vendor", "mes");//TODO не должно быть всяких дефолтных производителей
+
+
 
             if (auto pr_node = root.get_child_optional("protocols")) {
                 for (const auto& item : *pr_node) {
@@ -152,45 +160,43 @@ namespace net_discovery {
                     RebootProfile rp;
                     rp.id = n.get<std::string>("id", "");
                     rp.method = n.get<std::string>("method", "");
-                    rp.port = n.get<uint16_t>("port", 80);
+                    rp.port = n.get<uint16_t>("port", 0);
                     rp.probe_uri = n.get<std::string>("probe_uri", "");
                     rp.probe_signature = n.get<std::string>("probe_signature", "");
                     rp.default_realm = n.get<std::string>("default_realm", "");
-                    rp.reboot_method = n.get<std::string>("reboot_method", "POST");
+                    rp.reboot_method = n.get<std::string>("reboot_method", "");
                     rp.reboot_uri = n.get<std::string>("reboot_uri", "");
                     rp.reboot_body = n.get<std::string>("reboot_body", "");
-                    rp.content_type = n.get<std::string>("content_type", "application/x-www-form-urlencoded");
+                    rp.content_type = n.get<std::string>("content_type", "");
                     auto statuses = read_arr(n, "success_statuses");
                     if (!statuses.empty()) rp.success_statuses = std::move(statuses);
-                    rp.boot_wait_sec = n.get<uint32_t>("boot_wait_sec", 120);
+                    rp.boot_wait_sec = n.get<uint32_t>("boot_wait_sec", 0);
                     cfg.reboot_profiles.push_back(std::move(rp));
                 }
             }
 
             auto tm_node = root.get_child_optional("timeouts_ms");
 
-            if (!tm_node) tm_node = root.get_child_optional("timeouts"); // совместимость со старым ключом
-            if (tm_node) {
-                auto& t = cfg.timeouts;
-                t.scan_port_ms = tm_node->get<uint32_t>("scan_port_ms", t.scan_port_ms);
-                t.post_scan_settle_ms = tm_node->get<uint32_t>("post_scan_settle_ms", t.post_scan_settle_ms);
-                t.auth_retry_delay_ms = tm_node->get<uint32_t>("auth_retry_delay_ms", t.auth_retry_delay_ms);
-                t.ssh_connect_retry_ms = tm_node->get<uint32_t>("ssh_connect_retry_ms", t.ssh_connect_retry_ms);
-                t.phase1_session_ms = tm_node->get<uint32_t>("phase1_session_ms", t.phase1_session_ms);
-                t.phase1_to_phase2_settle_ms = tm_node->get<uint32_t>("phase1_to_phase2_settle_ms", t.phase1_to_phase2_settle_ms);
-                t.fdb_warmup_delay_ms = tm_node->get<uint32_t>("fdb_warmup_delay_ms", t.fdb_warmup_delay_ms);
-                t.phase2_session_ms = tm_node->get<uint32_t>("phase2_session_ms", t.phase2_session_ms);
-                t.phase2_retry_pause_ms = tm_node->get<uint32_t>("phase2_retry_pause_ms", t.phase2_retry_pause_ms);
-                t.telnet_init_delay_ms = tm_node->get<uint32_t>("telnet_init_delay_ms", t.telnet_init_delay_ms);
-                t.telnet_step_delay_ms = tm_node->get<uint32_t>("telnet_step_delay_ms", t.telnet_step_delay_ms);
-                t.telnet_char_pace_ms = tm_node->get<uint32_t>("telnet_char_pace_ms", t.telnet_char_pace_ms);
-                t.telnet_auth_step_ms = tm_node->get<uint32_t>("telnet_auth_step_ms", t.telnet_auth_step_ms);
-                t.telnet_cli_cmd_ms = tm_node->get<uint32_t>("telnet_cli_cmd_ms", t.telnet_cli_cmd_ms);
-                t.telnet_cli_quiet_ms = tm_node->get<uint32_t>("telnet_cli_quiet_ms", t.telnet_cli_quiet_ms);
-                t.telnet_exit_wait_ms = tm_node->get<uint32_t>("telnet_exit_wait_ms", t.telnet_exit_wait_ms);
-                t.telnet_round_gap_ms = tm_node->get<uint32_t>("telnet_round_gap_ms", t.telnet_round_gap_ms);
-                t.web_reboot_http_ms = tm_node->get<uint32_t>("web_reboot_http_ms", t.web_reboot_http_ms);
-                t.web_reboot_retry_ms = tm_node->get<uint32_t>("web_reboot_retry_ms", t.web_reboot_retry_ms);
+            if (auto t_node = root.get_child_optional("timeouts")) {
+                cfg.timeouts.scan_port_ms = t_node->get<uint32_t>("scan_port_ms", 0);
+                cfg.timeouts.post_scan_settle_ms = t_node->get<uint32_t>("post_scan_settle_ms", 0);
+                cfg.timeouts.auth_retry_delay_ms = t_node->get<uint32_t>("auth_retry_delay_ms", 0);
+                cfg.timeouts.ssh_connect_retry_ms = t_node->get<uint32_t>("ssh_connect_retry_ms", 0);
+                cfg.timeouts.phase1_session_ms = t_node->get<uint32_t>("phase1_session_ms", 0);
+                cfg.timeouts.phase1_to_phase2_settle_ms = t_node->get<uint32_t>("phase1_to_phase2_settle_ms", 0);
+                cfg.timeouts.fdb_warmup_delay_ms = t_node->get<uint32_t>("fdb_warmup_delay_ms", 0);
+                cfg.timeouts.phase2_session_ms = t_node->get<uint32_t>("phase2_session_ms", 0);
+                cfg.timeouts.phase2_retry_pause_ms = t_node->get<uint32_t>("phase2_retry_pause_ms", 0);
+                cfg.timeouts.telnet_init_delay_ms = t_node->get<uint32_t>("telnet_init_delay_ms", 0);
+                cfg.timeouts.telnet_step_delay_ms = t_node->get<uint32_t>("telnet_step_delay_ms", 0);
+                cfg.timeouts.telnet_char_pace_ms = t_node->get<uint32_t>("telnet_char_pace_ms", 0);
+                cfg.timeouts.telnet_auth_step_ms = t_node->get<uint32_t>("telnet_auth_step_ms", 0);
+                cfg.timeouts.telnet_cli_cmd_ms = t_node->get<uint32_t>("telnet_cli_cmd_ms", 0);
+                cfg.timeouts.telnet_cli_quiet_ms = t_node->get<uint32_t>("telnet_cli_quiet_ms", 0);
+                cfg.timeouts.telnet_exit_wait_ms = t_node->get<uint32_t>("telnet_exit_wait_ms", 0);
+                cfg.timeouts.telnet_round_gap_ms = t_node->get<uint32_t>("telnet_round_gap_ms", 0);
+                cfg.timeouts.web_reboot_http_ms = t_node->get<uint32_t>("web_reboot_http_ms", 0);
+                cfg.timeouts.web_reboot_retry_ms = t_node->get<uint32_t>("web_reboot_retry_ms", 0);
             }
 
             if (auto o_node = root.get_child_optional("overrides")) {
@@ -217,8 +223,8 @@ namespace net_discovery {
                     vp.pager_prompt = n.get<std::string>("pager_prompt", "");
                     vp.general_info_command = n.get<std::string>("general_info_command", "");
                     vp.config_command = n.get<std::string>("config_command", "");
-                    vp.ping_template = n.get<std::string>("ping_template", "ping {IP} count 1");//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
-                    vp.fdb_command = n.get<std::string>("fdb_command", "show mac address-table");//TODO вынести значение во внешний конфиг. Всё должно быть в конфиге
+                    vp.ping_template = n.get<std::string>("ping_template", "");
+                    vp.fdb_command = n.get<std::string>("fdb_command", "");
                     vp.exit_command = n.get<std::string>("exit_command", "");
                     vp.detect_keywords = read_arr(n, "detect_keywords");
                     vp.prompts = read_arr(n, "prompts");
@@ -230,21 +236,27 @@ namespace net_discovery {
             }
 
 
-            if (auto lm = root.get_child_optional("limits")) {
-                auto& l = cfg.limits;
-                l.scanner_concurrency = lm->get<size_t>("scanner_concurrency", l.scanner_concurrency);
-                l.ssh_max_workers = lm->get<size_t>("ssh_max_workers", l.ssh_max_workers);
-                l.telnet_max_workers = lm->get<size_t>("telnet_max_workers", l.telnet_max_workers);
-                l.phase2_max_retries = lm->get<int>("phase2_max_retries", l.phase2_max_retries);
-                l.max_fragile_reboots = lm->get<size_t>("max_fragile_reboots", l.max_fragile_reboots);
-                l.min_subnet_prefix = lm->get<uint16_t>("min_subnet_prefix", l.min_subnet_prefix);
-                l.max_subnet_prefix = lm->get<uint16_t>("max_subnet_prefix", l.max_subnet_prefix);
+            if (auto l_node = root.get_child_optional("limits")) {
+                cfg.limits.scanner_concurrency = l_node->get<size_t>("scanner_concurrency", 0);
+                cfg.limits.ssh_max_workers = l_node->get<size_t>("ssh_max_workers", 0);
+                cfg.limits.telnet_max_workers = l_node->get<size_t>("telnet_max_workers", 0);
+                cfg.limits.phase2_max_retries = l_node->get<int>("phase2_max_retries", 0);
+                cfg.limits.max_fragile_reboots = l_node->get<size_t>("max_fragile_reboots", 0);
+                cfg.limits.min_subnet_prefix = l_node->get<uint16_t>("min_subnet_prefix", 0);
+                cfg.limits.max_subnet_prefix = l_node->get<uint16_t>("max_subnet_prefix", 0);
+                cfg.limits.phase2_reboot_on_attempt = l_node->get<int>("phase2_reboot_on_attempt", 0);
             }
 
 
 
-            cfg.ssh_kex_methods = root.get<std::string>("ssh_kex_methods", cfg.ssh_kex_methods);
-            cfg.ssh_hostkey_methods = root.get<std::string>("ssh_hostkey_methods", cfg.ssh_hostkey_methods);
+            if (auto s_node = root.get_child_optional("ssh")) {
+                cfg.ssh.kex_methods = s_node->get<std::string>("kex_methods", "");
+                cfg.ssh.hostkey_methods = s_node->get<std::string>("hostkey_methods", "");
+            }
+
+            if (cfg.limits.scanner_concurrency == 0 || cfg.limits.ssh_max_workers == 0 || cfg.limits.telnet_max_workers == 0) {
+                throw std::runtime_error("Config error: 'limits' section is missing or has zero workers");
+            }
 
             return cfg;
         }
