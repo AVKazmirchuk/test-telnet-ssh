@@ -1,0 +1,362 @@
+
+1. Полный SQL-скрипт создания БД (schema.sql для SQLite)
+
+Ниже — готовый скрипт CREATE TABLE ... STRICT со всеми первичными (PK), внешними (FK ... ON DELETE CASCADE) и уникальными (UNIQUE) ключами, а также начальным заполнением системных записей "Unknown".
+sql
+PRAGMA foreign_keys = ON;
+PRAGMA journal_mode = WAL;
+
+-- ============================================================================
+-- БЛОК 30. АДРЕСА И ВИЛАНЫ
+-- ============================================================================
+
+-- 30.40.20. Адреса сетей концентраторов
+CREATE TABLE ConcentratorsNetsIPAddressesTable (
+    IDNetIPAddress INTEGER PRIMARY KEY AUTOINCREMENT,
+    NetIPAddress   INTEGER NOT NULL,
+    NetIPMask      INTEGER NOT NULL,
+    UNIQUE (NetIPAddress, NetIPMask)
+) STRICT;
+
+-- 30.40.30. Адреса концентраторов (без UNIQUE на IPAddress для поддержки VRF/NAT)
+CREATE TABLE ConcentratorsIPAddressesTable (
+    IDIPAddress    INTEGER PRIMARY KEY AUTOINCREMENT,
+    IPAddress      INTEGER NOT NULL,
+    IDNetIPAddress INTEGER NOT NULL REFERENCES ConcentratorsNetsIPAddressesTable(IDNetIPAddress) ON DELETE CASCADE
+) STRICT;
+
+-- 30.50.10. Виланы концентраторов (суррогатный IDVLAN разделяет непересекающиеся L2-домены)
+CREATE TABLE ConcentratorsVLANsTable (
+    IDVLAN INTEGER PRIMARY KEY AUTOINCREMENT,
+    VLAN   INTEGER NOT NULL CHECK (VLAN BETWEEN 1 AND 4094)
+) STRICT;
+
+-- 30.60.10. MAC-адреса концентраторов
+CREATE TABLE ConcentratorsMACAddressesTable (
+    IDMACAddress INTEGER PRIMARY KEY AUTOINCREMENT,
+    MACAddress   INTEGER NOT NULL UNIQUE
+) STRICT;
+
+-- ============================================================================
+-- БЛОК 40. ИНТЕРФЕЙСЫ
+-- ============================================================================
+
+-- 40.40.10. Адреса виланов концентраторов (SVI)
+CREATE TABLE ConcentratorsVLANsIPAddressesTable (
+    IDVLANIPAddress INTEGER PRIMARY KEY AUTOINCREMENT,
+    IDVLAN          INTEGER NOT NULL REFERENCES ConcentratorsVLANsTable(IDVLAN) ON DELETE CASCADE,
+    IDIPAddress     INTEGER NOT NULL REFERENCES ConcentratorsIPAddressesTable(IDIPAddress) ON DELETE CASCADE,
+    UNIQUE (IDVLAN, IDIPAddress)
+) STRICT;
+
+-- 40.45.10. Режимы портов концентраторов
+CREATE TABLE ConcentratorsPortsModesTable (
+    IDPortMode   INTEGER PRIMARY KEY AUTOINCREMENT,
+    PortModeName TEXT NOT NULL UNIQUE
+) STRICT;
+
+-- --- 40.50. Физические порты и их подинтерфейсы ---
+
+CREATE TABLE ConcentratorsPhysicalPortsNamesTable (
+    IDPhysicalPortName INTEGER PRIMARY KEY AUTOINCREMENT,
+    PhysicalPortName   TEXT NOT NULL UNIQUE
+) STRICT;
+
+CREATE TABLE ConcentratorsPhysicalPortsTable (
+    IDPhysicalPort     INTEGER PRIMARY KEY AUTOINCREMENT,
+    IDPhysicalPortName INTEGER NOT NULL REFERENCES ConcentratorsPhysicalPortsNamesTable(IDPhysicalPortName) ON DELETE RESTRICT
+) STRICT;
+
+CREATE TABLE ConcentratorsPhysicalPortsVLANsTable (
+    IDPhysicalPort INTEGER NOT NULL REFERENCES ConcentratorsPhysicalPortsTable(IDPhysicalPort) ON DELETE CASCADE,
+    IDVLAN         INTEGER NOT NULL REFERENCES ConcentratorsVLANsTable(IDVLAN) ON DELETE CASCADE,
+    PRIMARY KEY (IDPhysicalPort, IDVLAN)
+) STRICT;
+
+CREATE TABLE ConcentratorsPhysicalPortsIPAddressesTable (
+    IDPhysicalPort INTEGER NOT NULL REFERENCES ConcentratorsPhysicalPortsTable(IDPhysicalPort) ON DELETE CASCADE,
+    IDIPAddress    INTEGER NOT NULL REFERENCES ConcentratorsIPAddressesTable(IDIPAddress) ON DELETE CASCADE,
+    PRIMARY KEY (IDPhysicalPort, IDIPAddress)
+) STRICT;
+
+CREATE TABLE ConcentratorsPhysicalPortsMACAddressesTable (
+    IDPhysicalPort INTEGER PRIMARY KEY REFERENCES ConcentratorsPhysicalPortsTable(IDPhysicalPort) ON DELETE CASCADE,
+    IDMACAddress   INTEGER NOT NULL REFERENCES ConcentratorsMACAddressesTable(IDMACAddress) ON DELETE CASCADE
+) STRICT;
+
+CREATE TABLE ConcentratorsPhysicalPortsModesTable (
+    IDPhysicalPort INTEGER PRIMARY KEY REFERENCES ConcentratorsPhysicalPortsTable(IDPhysicalPort) ON DELETE CASCADE,
+    IDPortMode     INTEGER NOT NULL REFERENCES ConcentratorsPortsModesTable(IDPortMode) ON DELETE RESTRICT
+) STRICT;
+
+CREATE TABLE ConcentratorsPhysicalPortsNativeVLANsTable (
+    IDPhysicalPort INTEGER NOT NULL REFERENCES ConcentratorsPhysicalPortsTable(IDPhysicalPort) ON DELETE CASCADE,
+    IDVLAN         INTEGER NOT NULL REFERENCES ConcentratorsVLANsTable(IDVLAN) ON DELETE CASCADE,
+    PRIMARY KEY (IDPhysicalPort, IDVLAN)
+) STRICT;
+
+CREATE TABLE ConcentratorsPhysicalPortsSubinterfacesTable (
+    IDSubinterface    INTEGER PRIMARY KEY AUTOINCREMENT,
+    IDPhysicalPort    INTEGER NOT NULL REFERENCES ConcentratorsPhysicalPortsTable(IDPhysicalPort) ON DELETE CASCADE,
+    SubinterfaceIndex TEXT NOT NULL,
+    UNIQUE (IDPhysicalPort, SubinterfaceIndex)
+) STRICT;
+
+CREATE TABLE ConcentratorsPhysicalPortsSubinterfacesVLANsTable (
+    IDSubinterface INTEGER NOT NULL REFERENCES ConcentratorsPhysicalPortsSubinterfacesTable(IDSubinterface) ON DELETE CASCADE,
+    IDVLAN         INTEGER NOT NULL REFERENCES ConcentratorsVLANsTable(IDVLAN) ON DELETE CASCADE,
+    PRIMARY KEY (IDSubinterface, IDVLAN)
+) STRICT;
+
+CREATE TABLE ConcentratorsPhysicalPortsSubinterfacesIPAddressesTable (
+    IDSubinterface INTEGER NOT NULL REFERENCES ConcentratorsPhysicalPortsSubinterfacesTable(IDSubinterface) ON DELETE CASCADE,
+    IDIPAddress    INTEGER NOT NULL REFERENCES ConcentratorsIPAddressesTable(IDIPAddress) ON DELETE CASCADE,
+    PRIMARY KEY (IDSubinterface, IDIPAddress)
+) STRICT;
+
+-- --- 40.60. Порт-ченналы и их подинтерфейсы ---
+
+CREATE TABLE ConcentratorsPortChannelsNamesTable (
+    IDPortChannelName INTEGER PRIMARY KEY AUTOINCREMENT,
+    PortChannelName   TEXT NOT NULL UNIQUE
+) STRICT;
+
+CREATE TABLE ConcentratorsPortChannelsTable (
+    IDPortChannel     INTEGER PRIMARY KEY AUTOINCREMENT,
+    IDPortChannelName INTEGER NOT NULL REFERENCES ConcentratorsPortChannelsNamesTable(IDPortChannelName) ON DELETE RESTRICT
+) STRICT;
+
+CREATE TABLE ConcentratorsPortChannelsPhysicalPortsTable (
+    IDPortChannel  INTEGER NOT NULL REFERENCES ConcentratorsPortChannelsTable(IDPortChannel) ON DELETE CASCADE,
+    IDPhysicalPort INTEGER NOT NULL REFERENCES ConcentratorsPhysicalPortsTable(IDPhysicalPort) ON DELETE CASCADE,
+    PRIMARY KEY (IDPortChannel, IDPhysicalPort)
+) STRICT;
+
+CREATE TABLE ConcentratorsPortChannelsVLANsTable (
+    IDPortChannel INTEGER NOT NULL REFERENCES ConcentratorsPortChannelsTable(IDPortChannel) ON DELETE CASCADE,
+    IDVLAN        INTEGER NOT NULL REFERENCES ConcentratorsVLANsTable(IDVLAN) ON DELETE CASCADE,
+    PRIMARY KEY (IDPortChannel, IDVLAN)
+) STRICT;
+
+CREATE TABLE ConcentratorsPortChannelsIPAddressesTable (
+    IDPortChannel INTEGER NOT NULL REFERENCES ConcentratorsPortChannelsTable(IDPortChannel) ON DELETE CASCADE,
+    IDIPAddress   INTEGER NOT NULL REFERENCES ConcentratorsIPAddressesTable(IDIPAddress) ON DELETE CASCADE,
+    PRIMARY KEY (IDPortChannel, IDIPAddress)
+) STRICT;
+
+CREATE TABLE ConcentratorsPortChannelsMACAddressesTable (
+    IDPortChannel INTEGER PRIMARY KEY REFERENCES ConcentratorsPortChannelsTable(IDPortChannel) ON DELETE CASCADE,
+    IDMACAddress  INTEGER NOT NULL REFERENCES ConcentratorsMACAddressesTable(IDMACAddress) ON DELETE CASCADE
+) STRICT;
+
+CREATE TABLE ConcentratorsPortChannelsModesTable (
+    IDPortChannel INTEGER PRIMARY KEY REFERENCES ConcentratorsPortChannelsTable(IDPortChannel) ON DELETE CASCADE,
+    IDPortMode    INTEGER NOT NULL REFERENCES ConcentratorsPortsModesTable(IDPortMode) ON DELETE RESTRICT
+) STRICT;
+
+CREATE TABLE ConcentratorsPortChannelsNativeVLANsTable (
+    IDPortChannel INTEGER NOT NULL REFERENCES ConcentratorsPortChannelsTable(IDPortChannel) ON DELETE CASCADE,
+    IDVLAN        INTEGER NOT NULL REFERENCES ConcentratorsVLANsTable(IDVLAN) ON DELETE CASCADE,
+    PRIMARY KEY (IDPortChannel, IDVLAN)
+) STRICT;
+
+CREATE TABLE ConcentratorsPortChannelsSubinterfacesTable (
+    IDSubinterface    INTEGER PRIMARY KEY AUTOINCREMENT,
+    IDPortChannel     INTEGER NOT NULL REFERENCES ConcentratorsPortChannelsTable(IDPortChannel) ON DELETE CASCADE,
+    SubinterfaceIndex TEXT NOT NULL,
+    UNIQUE (IDPortChannel, SubinterfaceIndex)
+) STRICT;
+
+CREATE TABLE ConcentratorsPortChannelsSubinterfacesVLANsTable (
+    IDSubinterface INTEGER NOT NULL REFERENCES ConcentratorsPortChannelsSubinterfacesTable(IDSubinterface) ON DELETE CASCADE,
+    IDVLAN         INTEGER NOT NULL REFERENCES ConcentratorsVLANsTable(IDVLAN) ON DELETE CASCADE,
+    PRIMARY KEY (IDSubinterface, IDVLAN)
+) STRICT;
+
+CREATE TABLE ConcentratorsPortChannelsSubinterfacesIPAddressesTable (
+    IDSubinterface INTEGER NOT NULL REFERENCES ConcentratorsPortChannelsSubinterfacesTable(IDSubinterface) ON DELETE CASCADE,
+    IDIPAddress    INTEGER NOT NULL REFERENCES ConcentratorsIPAddressesTable(IDIPAddress) ON DELETE CASCADE,
+    PRIMARY KEY (IDSubinterface, IDIPAddress)
+) STRICT;
+
+-- ============================================================================
+-- БЛОК 50. КОНЦЕНТРАТОРЫ
+-- ============================================================================
+
+-- 50.40.10. Концентраторы (якорная таблица)
+CREATE TABLE ConcentratorsTable (
+    IDConcentrator INTEGER PRIMARY KEY AUTOINCREMENT,
+    IDMACAddress   INTEGER NOT NULL REFERENCES ConcentratorsMACAddressesTable(IDMACAddress) ON DELETE RESTRICT
+) STRICT;
+
+CREATE TABLE ConcentratorsVLANsIPAddressesLinkTable (
+    IDConcentrator  INTEGER NOT NULL REFERENCES ConcentratorsTable(IDConcentrator) ON DELETE CASCADE,
+    IDVLANIPAddress INTEGER NOT NULL REFERENCES ConcentratorsVLANsIPAddressesTable(IDVLANIPAddress) ON DELETE CASCADE,
+    PRIMARY KEY (IDConcentrator, IDVLANIPAddress)
+) STRICT;
+
+CREATE TABLE ConcentratorsPhysicalPortsLinkTable (
+    IDConcentrator INTEGER NOT NULL REFERENCES ConcentratorsTable(IDConcentrator) ON DELETE CASCADE,
+    IDPhysicalPort INTEGER NOT NULL REFERENCES ConcentratorsPhysicalPortsTable(IDPhysicalPort) ON DELETE CASCADE,
+    PRIMARY KEY (IDConcentrator, IDPhysicalPort)
+) STRICT;
+
+CREATE TABLE ConcentratorsPortChannelsLinkTable (
+    IDConcentrator INTEGER NOT NULL REFERENCES ConcentratorsTable(IDConcentrator) ON DELETE CASCADE,
+    IDPortChannel  INTEGER NOT NULL REFERENCES ConcentratorsPortChannelsTable(IDPortChannel) ON DELETE CASCADE,
+    PRIMARY KEY (IDConcentrator, IDPortChannel)
+) STRICT;
+
+-- 50.40.60 - 50.40.70. Протоколы доступа
+Используйте код с осторожностью.
+CREATE TABLE ConcentratorsAccessProtocolsNamesTable (
+IDProtocolName INTEGER PRIMARY KEY AUTOINCREMENT,
+ProtocolName   TEXT NOT NULL UNIQUE
+) STRICT;
+CREATE TABLE ConcentratorsAccessProtocolsTable (
+IDConcentrator INTEGER NOT NULL REFERENCES ConcentratorsTable(IDConcentrator) ON DELETE CASCADE,
+IDProtocolName INTEGER NOT NULL REFERENCES ConcentratorsAccessProtocolsNamesTable(IDProtocolName) ON DELETE RESTRICT,
+PortNumber     INTEGER NOT NULL CHECK (PortNumber BETWEEN 1 AND 65535),
+PRIMARY KEY (IDConcentrator, IDProtocolName)
+) STRICT;
+-- 50.40.80. Неуправляемые концентраторы (хабы)
+CREATE TABLE UnmanagedConcentratorsTable (
+IDConcentrator  INTEGER PRIMARY KEY REFERENCES ConcentratorsTable(IDConcentrator) ON DELETE CASCADE,
+DetectionReason TEXT NOT NULL
+) STRICT;
+-- 50.40.90 - 50.40.100. Учётные данные
+CREATE TABLE ConcentratorsCredentialsListTable (
+IDCredential INTEGER PRIMARY KEY AUTOINCREMENT,
+UserName     TEXT NOT NULL,
+Password     TEXT NOT NULL,
+UNIQUE (UserName, Password)
+) STRICT;
+CREATE TABLE ConcentratorsCredentialsTable (
+IDConcentrator INTEGER PRIMARY KEY REFERENCES ConcentratorsTable(IDConcentrator) ON DELETE CASCADE,
+IDCredential   INTEGER NOT NULL REFERENCES ConcentratorsCredentialsListTable(IDCredential) ON DELETE RESTRICT
+) STRICT;
+-- 50.40.110 - 50.40.160. Производители, модели и прошивки
+CREATE TABLE ConcentratorsVendorsListTable (
+IDVendor INTEGER PRIMARY KEY AUTOINCREMENT,
+Name     TEXT NOT NULL UNIQUE
+) STRICT;
+-- Стартовые настройки по умолчанию для первого опроса производителя (50.40.115 - 50.40.116)
+CREATE TABLE ConcentratorsVendorsDefaultTelnetAuthenticationTable (
+IDVendor            INTEGER PRIMARY KEY REFERENCES ConcentratorsVendorsListTable(IDVendor) ON DELETE CASCADE,
+UserPrompt          TEXT NOT NULL,
+PasswordPrompt      TEXT NOT NULL,
+AuthenticationError TEXT NOT NULL,
+Prompts             TEXT NOT NULL
+) STRICT;
+CREATE TABLE ConcentratorsVendorsDefaultInitialCommandsTable (
+IDVendor INTEGER PRIMARY KEY REFERENCES ConcentratorsVendorsListTable(IDVendor) ON DELETE CASCADE,
+Prompts  TEXT NOT NULL,
+Error    TEXT NOT NULL,
+PagerOff TEXT NOT NULL,
+Info     TEXT NOT NULL,
+Config   TEXT NOT NULL,
+Ping     TEXT NOT NULL,
+FDB      TEXT NOT NULL
+) STRICT;
+CREATE TABLE ConcentratorsVendorsTable (
+IDConcentrator INTEGER PRIMARY KEY REFERENCES ConcentratorsTable(IDConcentrator) ON DELETE CASCADE,
+IDVendor       INTEGER NOT NULL REFERENCES ConcentratorsVendorsListTable(IDVendor) ON DELETE RESTRICT
+) STRICT;
+CREATE TABLE ConcentratorsModelsListTable (
+IDModel INTEGER PRIMARY KEY AUTOINCREMENT,
+Name    TEXT NOT NULL UNIQUE
+) STRICT;
+CREATE TABLE ConcentratorsModelsTable (
+IDConcentrator INTEGER PRIMARY KEY REFERENCES ConcentratorsTable(IDConcentrator) ON DELETE CASCADE,
+IDModel        INTEGER NOT NULL REFERENCES ConcentratorsModelsListTable(IDModel) ON DELETE RESTRICT
+) STRICT;
+CREATE TABLE ConcentratorsFirmwaresListTable (
+IDFirmware         INTEGER PRIMARY KEY AUTOINCREMENT,
+IDVendor           INTEGER NOT NULL REFERENCES ConcentratorsVendorsListTable(IDVendor) ON DELETE RESTRICT,
+IDModel            INTEGER NOT NULL REFERENCES ConcentratorsModelsListTable(IDModel) ON DELETE RESTRICT,
+FirmwareName       TEXT NOT NULL,
+IDPreviousFirmware INTEGER NOT NULL REFERENCES ConcentratorsFirmwaresListTable(IDFirmware) ON DELETE RESTRICT,
+UNIQUE (IDVendor, IDModel, FirmwareName)
+) STRICT;
+CREATE TABLE ConcentratorsFirmwaresTable (
+IDConcentrator INTEGER PRIMARY KEY REFERENCES ConcentratorsTable(IDConcentrator) ON DELETE CASCADE,
+IDFirmware     INTEGER NOT NULL REFERENCES ConcentratorsFirmwaresListTable(IDFirmware) ON DELETE RESTRICT
+) STRICT;
+-- 50.40.170 - 50.40.180. Настройки Telnet и команды конкретной прошивки
+CREATE TABLE ConcentratorsTelnetAuthenticationTable (
+IDFirmware          INTEGER PRIMARY KEY REFERENCES ConcentratorsFirmwaresListTable(IDFirmware) ON DELETE CASCADE,
+UserPrompt          TEXT NOT NULL,
+PasswordPrompt      TEXT NOT NULL,
+AuthenticationError TEXT NOT NULL,
+Prompts             TEXT NOT NULL
+) STRICT;
+CREATE TABLE ConcentratorsInitialCommandsTable (
+IDFirmware INTEGER PRIMARY KEY REFERENCES ConcentratorsFirmwaresListTable(IDFirmware) ON DELETE CASCADE,
+Prompts    TEXT NOT NULL,
+Error      TEXT NOT NULL,
+PagerOff   TEXT NOT NULL,
+Info       TEXT NOT NULL,
+Config     TEXT NOT NULL,
+Ping       TEXT NOT NULL,
+FDB        TEXT NOT NULL
+) STRICT;
+-- 50.50.10. Стэки концентраторов
+CREATE TABLE ConcentratorsStacksTable (
+IDConcentratorStack INTEGER NOT NULL,
+IDConcentrator      INTEGER NOT NULL REFERENCES ConcentratorsTable(IDConcentrator) ON DELETE CASCADE,
+PRIMARY KEY (IDConcentratorStack, IDConcentrator)
+) STRICT;
+-- ============================================================================
+-- БЛОК 60. ТОПОЛОГИЯ
+-- ============================================================================
+-- 60.10.10. Корень топологии (точка отсчёта наблюдателя)
+CREATE TABLE ConcentratorsTopologyRootTable (
+IDConcentrator INTEGER PRIMARY KEY REFERENCES ConcentratorsTable(IDConcentrator) ON DELETE CASCADE
+) STRICT;
+-- 60.50.10 - 60.50.30. Виртуальные порты
+CREATE TABLE ConcentratorsPortsTable (
+IDPort INTEGER PRIMARY KEY AUTOINCREMENT
+) STRICT;
+CREATE TABLE ConcentratorsPhysicalPortsPortsTable (
+IDPort         INTEGER PRIMARY KEY REFERENCES ConcentratorsPortsTable(IDPort) ON DELETE CASCADE,
+IDPhysicalPort INTEGER NOT NULL UNIQUE REFERENCES ConcentratorsPhysicalPortsTable(IDPhysicalPort) ON DELETE CASCADE
+) STRICT;
+CREATE TABLE ConcentratorsPortChannelsPortsTable (
+IDPort        INTEGER PRIMARY KEY REFERENCES ConcentratorsPortsTable(IDPort) ON DELETE CASCADE,
+IDPortChannel INTEGER NOT NULL UNIQUE REFERENCES ConcentratorsPortChannelsTable(IDPortChannel) ON DELETE CASCADE
+) STRICT;
+-- 60.60.10 - 60.60.40. Линки и ветви сети
+CREATE TABLE ConcentratorsLinksTable (
+IDLink      INTEGER PRIMARY KEY AUTOINCREMENT,
+IDPortBegin INTEGER NOT NULL REFERENCES ConcentratorsPortsTable(IDPort) ON DELETE CASCADE,
+IDPortEnd   INTEGER NOT NULL REFERENCES ConcentratorsPortsTable(IDPort) ON DELETE CASCADE,
+UNIQUE (IDPortBegin, IDPortEnd)
+) STRICT;
+CREATE TABLE ConcentratorsLinksVLANsTable (
+IDLink INTEGER NOT NULL REFERENCES ConcentratorsLinksTable(IDLink) ON DELETE CASCADE,
+IDVLAN INTEGER NOT NULL REFERENCES ConcentratorsVLANsTable(IDVLAN) ON DELETE CASCADE,
+PRIMARY KEY (IDLink, IDVLAN)
+) STRICT;
+CREATE TABLE ConcentratorsLinksNetsIPAddressesTable (
+IDLink         INTEGER PRIMARY KEY REFERENCES ConcentratorsLinksTable(IDLink) ON DELETE CASCADE,
+IDNetIPAddress INTEGER NOT NULL REFERENCES ConcentratorsNetsIPAddressesTable(IDNetIPAddress) ON DELETE CASCADE
+) STRICT;
+CREATE TABLE NetBranchesTable (
+IDBranch INTEGER NOT NULL,
+IDLink   INTEGER NOT NULL REFERENCES ConcentratorsLinksTable(IDLink) ON DELETE CASCADE,
+PRIMARY KEY (IDBranch, IDLink)
+) STRICT;
+-- ============================================================================
+-- БЛОК 70. КОЛЬЦА
+-- ============================================================================
+-- 70.50.20. Кольца сети
+CREATE TABLE RingsTable (
+IDRing   INTEGER NOT NULL,
+IDBranch INTEGER NOT NULL,
+PRIMARY KEY (IDRing, IDBranch)
+) STRICT;
+-- ============================================================================
+-- НАЧАЛЬНАЯ ИНИЦИАЛИЗАЦИЯ СПРАВОЧНИКОВ (ID = 1 -> Unknown)
+-- ============================================================================
+INSERT INTO ConcentratorsVendorsListTable (IDVendor, Name) VALUES (1, 'Unknown');
+INSERT INTO ConcentratorsModelsListTable  (IDModel, Name)  VALUES (1, 'Unknown');
