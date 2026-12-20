@@ -41,6 +41,13 @@ CREATE TABLE ConcentratorsMACAddressesTable (
 -- БЛОК 40. ИНТЕРФЕЙСЫ
 -- ============================================================================
 
+-- 40.10.10. Нормализация имён портов концентраторов
+CREATE TABLE ConcentratorsPortsNamesNormalizationTable (
+    IDRule          INTEGER PRIMARY KEY AUTOINCREMENT,
+    RawPrefix       TEXT NOT NULL UNIQUE,
+    CanonicalPrefix TEXT NOT NULL
+) STRICT;
+
 -- 40.40.10. Адреса виланов концентраторов (SVI)
 CREATE TABLE ConcentratorsVLANsIPAddressesTable (
     IDVLANIPAddress INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -300,6 +307,22 @@ Config     TEXT NOT NULL,
 Ping       TEXT NOT NULL,
 FDB        TEXT NOT NULL
 ) STRICT;
+
+-- ============================================================================
+-- ДОПОЛНЕНИЕ К БЛОКУ 50: ХРАНЕНИЕ КОНФИГУРАЦИЙ (50.45.10)
+-- ============================================================================
+
+CREATE TABLE ConcentratorsConfigurationsListTable (
+    IDConfig       INTEGER PRIMARY KEY AUTOINCREMENT,
+    IDConcentrator INTEGER NOT NULL REFERENCES ConcentratorsTable(IDConcentrator) ON DELETE CASCADE,
+    ConfigHash     TEXT NOT NULL,
+    ConfigText     TEXT NOT NULL,
+    CreatedAt      INTEGER NOT NULL
+) STRICT;
+
+CREATE INDEX idx_configs_concentrator_created
+    ON ConcentratorsConfigurationsListTable(IDConcentrator, CreatedAt DESC);
+
 -- 50.50.10. Стэки концентраторов
 CREATE TABLE ConcentratorsStacksTable (
 IDConcentratorStack INTEGER NOT NULL,
@@ -355,8 +378,147 @@ IDRing   INTEGER NOT NULL,
 IDBranch INTEGER NOT NULL,
 PRIMARY KEY (IDRing, IDBranch)
 ) STRICT;
+
 -- ============================================================================
 -- НАЧАЛЬНАЯ ИНИЦИАЛИЗАЦИЯ СПРАВОЧНИКОВ (ID = 1 -> Unknown)
 -- ============================================================================
+
 INSERT INTO ConcentratorsVendorsListTable (IDVendor, Name) VALUES (1, 'Unknown');
 INSERT INTO ConcentratorsModelsListTable  (IDModel, Name)  VALUES (1, 'Unknown');
+
+-- ============================================================================
+-- НАЧАЛЬНАЯ ИНИЦИАЛИЗАЦИЯ СПРАВОЧНИКОВ (RawPrefix -> CanonicalPrefix)
+-- ============================================================================
+
+INSERT OR IGNORE INTO ConcentratorsPortsNamesNormalizationTable (RawPrefix, CanonicalPrefix) VALUES
+    -- 10 / 100 Мбит/с
+    ('ethernet',               'eth'),
+    ('fastethernet',           'fa'),
+    ('fast',                   'fa'),
+
+    -- 1 Гбит/с
+    ('gigabitethernet',        'gi'),
+    ('gigabit',                'gi'),
+    ('ge-',                    'gi'),
+
+    -- 2.5 / 5 Гбит/с (Multi-Gigabit)
+    ('twogigabitethernet',     'tw'),
+    ('fivegigabitethernet',    'fi'),
+
+    -- 10 Гбит/с
+    ('tengigabitethernet',     'te'),
+    ('tengigabit',             'te'),
+    ('tengige',                'te'),
+    ('ten',                    'te'),
+    ('xe-',                    'te'),
+
+    -- 25 Гбит/с
+    ('twentyfivegige',         'twe'),
+    ('twentyfivegigabitethernet', 'twe'),
+    ('25ge',                   'twe'),
+
+    -- 40 Гбит/с
+    ('fortygigabitethernet',   'fo'),
+    ('fortygige',              'fo'),
+    ('40ge',                   'fo'),
+    ('et-',                    'fo'),
+
+    -- 50 Гбит/с
+    ('fiftygige',              'fif'),
+    ('50ge',                   'fif'),
+
+    -- 100 Гбит/с
+    ('hundredgige',            'hu'),
+    ('hundredgigabitethernet', 'hu'),
+    ('100ge',                  'hu'),
+
+    -- 200 / 400 / 800 Гбит/с (на вырост)
+    ('twohundredgige',         'thu'),
+    ('fourhundredgige',        'fhu'),
+    ('400ge',                  'fhu'),
+    ('eighthundredgige',       'ehu'),
+    ('800ge',                  'ehu'),
+
+    -- Агрегаты (Port-Channel / LAG / Bond)
+    ('port-channel',           'po'),
+    ('portchannel',            'po'),
+    ('eth-trunk',              'po'),
+    ('bridge-aggregation',     'po'),
+    ('lag',                    'po'),
+    ('bond',                   'po'),
+    ('ae',                     'po');
+
+-- ============================================================================
+-- БЛОК 80. АУДИТ И ДИАГНОСТИКА (КАРАНТИН НЕПОЛНЫХ И ОШИБОЧНЫХ КОНФИГУРАЦИЙ)
+-- ============================================================================
+
+-- 80.10.10. Уровни критичности аудита
+CREATE TABLE ConcentratorsAuditSeverityLevelsTable (
+    IDSeverity   INTEGER PRIMARY KEY AUTOINCREMENT,
+    SeverityName TEXT NOT NULL UNIQUE
+) STRICT;
+
+-- 80.10.20. Типы нарушений аудита
+CREATE TABLE ConcentratorsAuditIssueTypesTable (
+    IDIssueType INTEGER PRIMARY KEY AUTOINCREMENT,
+    IDSeverity  INTEGER NOT NULL REFERENCES ConcentratorsAuditSeverityLevelsTable(IDSeverity) ON DELETE RESTRICT,
+    IssueCode   TEXT NOT NULL UNIQUE,
+    Title       TEXT NOT NULL
+) STRICT;
+
+-- 80.20.05. Справочник типов объектов (для полиморфных связей)
+CREATE TABLE ConcentratorsObjectsTypesTable (
+    IDObjectType INTEGER PRIMARY KEY AUTOINCREMENT,
+    TypeCode     TEXT NOT NULL UNIQUE,
+    DisplayName  TEXT NOT NULL
+) STRICT;
+
+-- 80.20.10. Выявленные нарушения аудита (ObjectID -> полиморфная ссылка по IDObjectType)
+CREATE TABLE ConcentratorsAuditIdentifiedIssueTable (
+    IDIssue      INTEGER PRIMARY KEY AUTOINCREMENT,
+    IDIssueType  INTEGER NOT NULL REFERENCES ConcentratorsAuditIssueTypesTable(IDIssueType) ON DELETE RESTRICT,
+    IDObjectType INTEGER NOT NULL REFERENCES ConcentratorsObjectsTypesTable(IDObjectType) ON DELETE RESTRICT,
+    ObjectID     INTEGER NOT NULL,
+    Details      TEXT NOT NULL,
+    DetectedAt   INTEGER NOT NULL
+) STRICT;
+
+-- 80.30.10. Правила соответствия конфигураций (Compliance шаблоны)
+CREATE TABLE ConcentratorsConfigurationsComplianceRulesTable (
+    IDRule       INTEGER PRIMARY KEY AUTOINCREMENT,
+    IDVendor     INTEGER NOT NULL REFERENCES ConcentratorsVendorsListTable(IDVendor) ON DELETE RESTRICT,
+    IDSeverity   INTEGER NOT NULL REFERENCES ConcentratorsAuditSeverityLevelsTable(IDSeverity) ON DELETE RESTRICT,
+    RuleName     TEXT NOT NULL,
+    PatternRegex TEXT NOT NULL,
+    MustExist    INTEGER NOT NULL CHECK (MustExist IN (0, 1))
+) STRICT;
+
+-- ============================================================================
+-- НАЧАЛЬНОЕ ЗАПОЛНЕНИЕ СПРАВОЧНИКОВ БЛОКА 80
+-- ============================================================================
+
+INSERT INTO ConcentratorsAuditSeverityLevelsTable (IDSeverity, SeverityName) VALUES
+    (1, 'Info'),
+    (2, 'Warning'),
+    (3, 'Critical');
+
+INSERT INTO ConcentratorsObjectsTypesTable (IDObjectType, TypeCode, DisplayName) VALUES
+    (1, 'Concentrator', 'Коммутатор / Маршрутизатор'),
+    (2, 'PhysicalPort', 'Физический порт'),
+    (3, 'PortChannel',  'Порт-ченнал'),
+    (4, 'Link',         'Линк'),
+    (5, 'Subnet',       'Подсеть'),
+    (6, 'VLAN',         'VLAN');
+
+INSERT INTO ConcentratorsAuditIssueTypesTable (IDSeverity, IssueCode, Title) VALUES
+    (1, 'EMPTY_SVI',            'VLAN-интерфейс (SVI) без IP-адреса'),
+    (2, 'VLAN_NOT_IN_DB',       'VLAN назначен на порт, но отсутствует в базе VLAN устройства'),
+    (2, 'MISSING_NATIVE_VLAN',  'Native VLAN порта не включён в список разрешённых (allowed) на транке'),
+    (2, 'LINK_VLAN_MISMATCH',   'Несовпадение разрешённых VLAN на концах линка'),
+    (3, 'LINK_NATIVE_MISMATCH', 'Несовпадение Native VLAN на концах линка (риск утечки трафика)'),
+    (3, 'LINK_LAG_MISMATCH',    'Несогласованный Port-Channel (настроен только с одной стороны)'),
+    (3, 'STP_BACKUP_LOOP',      'Обнаружен STP Backup-порт (локальная петля или хаб между портами)'),
+    (3, 'MAC_DUPLICATE',        'Обнаружен дубликат MAC-адреса (спуфинг или развал стека Split-Brain)'),
+    (1, 'UNMANAGED_HUB',        'Обнаружен неуправляемый коммутатор / хаб в разрыве магистрали'),
+    (1, 'SKIPPED_LARGE_SUBNET', 'Подсеть пропущена при сканировании из-за слишком широкой маски'),
+    (2, 'COMPLIANCE_VIOLATION', 'Нарушение шаблона обязательной/запрещённой настройки в конфигурации');

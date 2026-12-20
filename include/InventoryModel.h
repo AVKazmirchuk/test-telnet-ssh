@@ -350,6 +350,74 @@ namespace net_inventory {
         IdType ring_id;                 // PK (IDRing)
         IdType branch_id;               // PK, FK -> NetBranchRecord::id
     };
+
+// ============================================================================
+// ДОПОЛНЕНИЕ К БЛОКУ 40: НОРМАЛИЗАЦИЯ ИМЁН ПОРТОВ (40.10.10)
+// ============================================================================
+
+    struct PortNameNormalizationRecord {
+        IdType id;                      // PK (IDRule)
+        std::string raw_prefix;         // RawPrefix
+        std::string canonical_prefix;   // CanonicalPrefix
+    };
+
+// ============================================================================
+// ДОПОЛНЕНИЕ К БЛОКУ 50: ХРАНЕНИЕ КОНФИГУРАЦИЙ (50.45.10)
+// ============================================================================
+
+    struct ConcentratorConfigRecord {
+        IdType id;                      // PK (IDConfig)
+        IdType concentrator_id;         // FK -> ConcentratorRecord::id (IDConcentrator)
+        std::string config_hash;        // ConfigHash
+        std::string config_text;        // ConfigText
+        int64_t created_at;             // CreatedAt (Unix timestamp)
+    };
+
+// ============================================================================
+// БЛОК 80. АУДИТ И ДИАГНОСТИКА
+// ============================================================================
+
+// 80.10.10. Уровни критичности аудита
+    struct AuditSeverityLevelRecord {
+        IdType id;                      // PK (IDSeverity)
+        std::string severity_name;      // SeverityName
+    };
+
+// 80.10.20. Типы нарушений аудита
+    struct AuditIssueTypeRecord {
+        IdType id;                      // PK (IDIssueType)
+        IdType severity_id;             // FK -> AuditSeverityLevelRecord::id (IDSeverity)
+        std::string issue_code;         // IssueCode
+        std::string title;              // Title
+    };
+
+// 80.20.05. Типы объектов (для полиморфных ссылок)
+    struct ObjectTypeRecord {
+        IdType id;                      // PK (IDObjectType)
+        std::string type_code;          // TypeCode
+        std::string display_name;       // DisplayName
+    };
+
+// 80.20.10. Выявленные нарушения аудита
+    struct AuditIdentifiedIssueRecord {
+        IdType id;                      // PK (IDIssue)
+        IdType issue_type_id;           // FK -> AuditIssueTypeRecord::id (IDIssueType)
+        IdType object_type_id;          // FK -> ObjectTypeRecord::id (IDObjectType)
+        IdType object_id;               // ObjectID (полиморфная ссылка по object_type_id)
+        std::string details;            // Details
+        int64_t detected_at;            // DetectedAt (Unix timestamp)
+    };
+
+// 80.30.10. Правила соответствия конфигураций (Compliance)
+    struct ConfigComplianceRuleRecord {
+        IdType id;                      // PK (IDRule)
+        IdType vendor_id;               // FK -> VendorRecord::id (IDVendor)
+        IdType severity_id;             // FK -> AuditSeverityLevelRecord::id (IDSeverity)
+        std::string rule_name;          // RuleName
+        std::string pattern_regex;      // PatternRegex
+        bool must_exist;                // MustExist (true = должно быть, false = запрещено)
+    };
+
 } // namespace net_inventory
 
 #endif //TEST_TELNET_SSH_SOLUTION_INVENTORYMODEL_H
