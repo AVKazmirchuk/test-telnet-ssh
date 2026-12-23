@@ -1,380 +1,102 @@
-[DEBUG cisco] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.164:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.161:23 -> OK [cisco] (cisco, BaseMAC: 0x5017ff2c6000)
-    [DEBUG cisco] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.144:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.143:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.160:23 -> OK [cisco] (cisco, BaseMAC: 0xa0cf5b99ab80)
-    [DEBUG cisco] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.137:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.142:23 -> Telnet connect timed out
-  [Фаза 1] 10.178.18.159:23 -> OK [cisco] (cisco, BaseMAC: 0x70105c1bb200)
-    [DEBUG cisco] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.172:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.197:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a47300)
-  [Фаза 1] 10.178.18.195:23 -> OK [cisco] (cisco, BaseMAC: 0x1ce6c7a47780)
-    [DEBUG cisco] 10.178.18.59:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.114:23 -> Timeout waiting for Login prompt
-  [Фаза 1] 10.178.18.116:23 -> OK [cisco] (cisco, BaseMAC: 0xdc7b94376080)
-    [DEBUG cisco] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [cisco]: SSH=0, Telnet=18
-    [DEBUG cisco] 10.178.18.184:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.181:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.225:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.190:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.132:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.133:23 -> Timeout waiting for Login prompt
-    [DEBUG cisco] 10.178.18.93:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [eltex_esr]: SSH=0, Telnet=24
-    [DEBUG eltex_esr] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.216:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.144:23 -> Telnet connect timed out
-    [DEBUG eltex_esr] 10.178.18.143:23 -> Telnet connect timed out
-    [DEBUG eltex_esr] 10.178.18.142:23 -> Telnet connect timed out
-    [DEBUG eltex_esr] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.137:23 -> Telnet connect timed out
-    [DEBUG eltex_esr] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.59:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [eltex_esr]: SSH=0, Telnet=18
-    [DEBUG eltex_esr] 10.178.18.184:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.181:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.225:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.190:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.132:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.93:23 -> Timeout waiting for Login prompt
-    [DEBUG eltex_esr] 10.178.18.133:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [usergate]: SSH=0, Telnet=24
-    [DEBUG usergate] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.216:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.155:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.144:23 -> Telnet connect timed out
-    [DEBUG usergate] 10.178.18.143:23 -> Telnet connect timed out
-    [DEBUG usergate] 10.178.18.142:23 -> Telnet connect timed out
-    [DEBUG usergate] 10.178.18.60:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.137:23 -> Telnet connect timed out
-    [DEBUG usergate] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.148:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.59:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.72:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.114:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [usergate]: SSH=0, Telnet=18
-    [DEBUG usergate] 10.178.18.181:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.184:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.225:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.71:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.46:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.37:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.189:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.213:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.190:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.61:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.109:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.50:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.33:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.111:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.132:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.192:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.133:23 -> Timeout waiting for Login prompt
-    [DEBUG usergate] 10.178.18.93:23 -> Timeout waiting for Login prompt
-  [WebReboot] Ждём загрузки (38 шт., 150 сек.)...
-  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=38
-    [DEBUG tfortis] 10.178.18.184:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.216:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.181:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.155:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  ]
-    [DEBUG tfortis] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.60:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.225:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.71:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.46:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.37:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.148:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.213:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.189:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.190:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.61:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.109:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.50:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.33:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.59:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  ]
-    [DEBUG tfortis] 10.178.18.111:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.132:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.192:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.133:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.72:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.93:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.114:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=38
-    [DEBUG tfortis] 10.178.18.184:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.216:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.181:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.155:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  ]
-    [DEBUG tfortis] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.225:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.60:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.71:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.46:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.148:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.37:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.213:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.189:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.190:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.61:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.109:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.50:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.33:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.59:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  ]
-    [DEBUG tfortis] 10.178.18.111:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.132:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.192:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.133:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.72:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.93:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.114:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.128:23 -> Timeout waiting for Login prompt
-  [Фаза 1] Раунд [tfortis]: SSH=0, Telnet=38
-    [DEBUG tfortis] 10.178.18.184:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.218:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.193:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.216:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.181:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.155:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  ]
-    [DEBUG tfortis] 10.178.18.173:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.170:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.164:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.225:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.60:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.71:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.183:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.46:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.37:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.148:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.213:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.55:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.189:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.190:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.61:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.109:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.215:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.221:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.50:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.172:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.33:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.59:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  ]
-    [DEBUG tfortis] 10.178.18.111:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.132:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.192:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.133:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.72:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.93:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passwo
-rd  User Name>]
-    [DEBUG tfortis] 10.178.18.114:23 -> Timeout waiting for Password prompt. Tail: [  ERROR: Incorrect Username or Passw
-ord  User Name>]
-    [DEBUG tfortis] 10.178.18.95:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.99:23 -> Timeout waiting for Login prompt
-    [DEBUG tfortis] 10.178.18.128:23 -> Timeout waiting for Login prompt
- [MISSED] 10.178.18.216 ports=[23]
- [MISSED] 10.178.18.218 ports=[23]
- [MISSED] 10.178.18.193 ports=[23]
- [MISSED] 10.178.18.184 ports=[23]
- [MISSED] 10.178.18.181 ports=[23]
- [MISSED] 10.178.18.173 ports=[23]
- [MISSED] 10.178.18.170 ports=[23]
- [MISSED] 10.178.18.164 ports=[23]
- [MISSED] 10.178.18.155 ports=[23]
- [MISSED] 10.178.18.144 ports=[23]
- [MISSED] 10.178.18.143 ports=[23]
- [MISSED] 10.178.18.142 ports=[23]
- [MISSED] 10.178.18.183 ports=[23]
- [MISSED] 10.178.18.137 ports=[23]
- [MISSED] 10.178.18.225 ports=[23]
- [MISSED] 10.178.18.60 ports=[23]
- [MISSED] 10.178.18.71 ports=[23]
- [MISSED] 10.178.18.46 ports=[23]
- [MISSED] 10.178.18.37 ports=[23]
- [MISSED] 10.178.18.148 ports=[23]
- [MISSED] 10.178.18.55 ports=[23]
- [MISSED] 10.178.18.213 ports=[23]
- [MISSED] 10.178.18.189 ports=[23]
- [MISSED] 10.178.18.190 ports=[23]
- [MISSED] 10.178.18.61 ports=[23]
- [MISSED] 10.178.18.109 ports=[23]
- [MISSED] 10.178.18.215 ports=[23]
- [MISSED] 10.178.18.221 ports=[23]
- [MISSED] 10.178.18.172 ports=[23]
- [MISSED] 10.178.18.50 ports=[23]
- [MISSED] 10.178.18.33 ports=[23]
- [MISSED] 10.178.18.59 ports=[23]
- [MISSED] 10.178.18.111 ports=[23]
- [MISSED] 10.178.18.132 ports=[23]
- [MISSED] 10.178.18.192 ports=[23]
- [MISSED] 10.178.18.133 ports=[23]
- [MISSED] 10.178.18.72 ports=[23]
- [MISSED] 10.178.18.93 ports=[23]
- [MISSED] 10.178.18.95 ports=[23]
- [MISSED] 10.178.18.114 ports=[23]
- [MISSED] 10.178.18.99 ports=[23]
- [MISSED] 10.178.18.128 ports=[23]
-[Фаза 1 ИТОГ] Опознано: 181 из 223 (не опознано: 42)
-  [Фаза 2] Повторный опрос 9 неответивших узлов...
-  [Фаза 2] Повторный опрос 7 неответивших узлов...
-  [!] Обрыв при снятии FDB на узле 10.178.18.150: SSH timed out at stage: handshake
-  [!] Обрыв при снятии FDB на узле 10.178.18.140: SSH timed out at stage: handshake
-  [!] Обрыв при снятии FDB на узле 10.178.18.134: SSH timed out at stage: handshake
-  [!] Обрыв при снятии FDB на узле 10.178.18.151: SSH timed out at stage: handshake
-  [!] Обрыв при снятии FDB на узле 10.178.18.149: SSH timed out at stage: handshake
-  [!] Обрыв при снятии FDB на узле 10.178.18.139: SSH timed out at stage: handshake
-  [!] Обрыв при снятии FDB на узле 10.178.18.141: SSH timed out at stage: handshake
-[Фаза 2] L2-домен 10.178.18.0: ответило 174/181 устройств.
-  [!] Снимок домена неполный — пересчёт линков для этого сегмента отложен.
+mes
 
-=== РАЗВЕДКА ЗАВЕРШЕНА ЗА 3499 СЕК. ===
+espc2-ps79#sh mac address-table
+Flags: I - Internal usage VLAN, ES - Ethernet Segment
+
+    Vlan          Mac Address         Interface       Type
+------------ --------------------- --------------- ----------
+     1         90:54:b7:66:8f:db       te1/0/1      dynamic
+     1         90:54:b7:b2:56:00          0           self
+     1         ec:b1:e0:74:db:b1       te1/0/2      dynamic
+     16        00:07:32:56:3e:a1       te1/0/1      dynamic
+     16        00:07:32:bb:07:39       te1/0/1      dynamic
+     16        00:1b:1b:f6:6f:e3       te1/0/1      dynamic
+     16        00:90:0b:d3:1f:93       te1/0/1      dynamic
+     16        00:90:0b:d3:1f:df       te1/0/1      dynamic
+     16        00:c0:b7:cd:05:1b       te1/0/1      dynamic
+
+tfortis
+
+PSW-2G8F+Box#show fdb
+Command: show fdb
+
+MAC Address Aging Time: 330
+
+N       MAC                     Port
+-----------------------------------------------------
+1       00:07:32:BB:07:3F       9
+2       00:0D:9B:00:01:E4       9
+3       00:0F:7C:06:3F:07       9
+4       00:0F:7C:06:3F:08       9
+5       00:0F:7C:06:3F:10       9
+6       00:0F:7C:07:88:18       9
+7       00:0F:7C:07:9A:07       9
+
+snr
+
+Avtocex-Ugol#sh mac address-table
+ VLAN     MAC Address     Type      Ports
+  -----+----------------+---------+-----------------------+
+  1      6813.e2e8.989b   dynamic   xe1
+  1424   000f.7c06.3f07   dynamic   xe1
+  1424   000f.7c06.3f08   dynamic   xe1
+  1424   000f.7c06.3f10   dynamic   xe1
+  1424   000f.7c07.8818   dynamic   xe1
+  1424   000f.7c07.9a07   dynamic   xe1
+  1424   000f.7c07.a51c   dynamic   xe1
+  1424   000f.7c08.3e69   dynamic   xe1
+  1424   000f.7c08.3f8b   dynamic   xe1
+  1424   000f.7c08.d37d   dynamic   xe1
+
+  cisco
+
+  DISP-CRMO.C2960SI#sh mac address-table
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+ All    0100.0ccc.cccc    STATIC      CPU
+ All    0100.0ccc.cccd    STATIC      CPU
+ All    0180.c200.0000    STATIC      CPU
+ All    0180.c200.0001    STATIC      CPU
+ All    0180.c200.0002    STATIC      CPU
+ All    0180.c200.0003    STATIC      CPU
+ All    0180.c200.0004    STATIC      CPU
+ All    0180.c200.0005    STATIC      CPU
+ All    0180.c200.0006    STATIC      CPU
+ All    0180.c200.0007    STATIC      CPU
+ All    0180.c200.0008    STATIC      CPU
+ All    0180.c200.0009    STATIC      CPU
+ All    0180.c200.000a    STATIC      CPU
+ All    0180.c200.000b    STATIC      CPU
+ All    0180.c200.000c    STATIC      CPU
+ All    0180.c200.000d    STATIC      CPU
+ All    0180.c200.000e    STATIC      CPU
+ All    0180.c200.000f    STATIC      CPU
+ All    0180.c200.0010    STATIC      CPU
+ All    ffff.ffff.ffff    STATIC      CPU
+  48    0008.dc01.02d0    DYNAMIC     Gi0/1
+  48    0008.dc01.02d1    DYNAMIC     Gi0/1
+  48    0008.dc01.02d2    DYNAMIC     Gi0/1
+  48    0008.dc01.02d3    DYNAMIC     Gi0/1
+  48    0090.0bd3.1f94    DYNAMIC     Gi0/1
+
+  eltex-esr
+
+  esr-21-ipsec# sh mac address-table
+VID     MAC Address          Interface                        Type
+-----   ------------------   ------------------------------   -------
+1424    40:ac:bf:50:b6:d5    gigabitethernet 1/0/9            Dynamic
+1816    04:7c:16:7c:8c:a5    gigabitethernet 1/0/9            Dynamic
+1816    c4:65:16:da:cf:ac    gigabitethernet 1/0/9            Dynamic
+1816    40:a8:f0:61:06:bd    gigabitethernet 1/0/9            Dynamic
+1718    90:54:b7:10:78:40    gigabitethernet 1/0/9            Dynamic
+1424    40:ac:bf:50:c0:8a    gigabitethernet 1/0/9            Dynamic
+1718    68:13:e2:e4:24:80    gigabitethernet 1/0/9            Dynamic
+1424    00:40:8c:f4:03:74    gigabitethernet 1/0/9            Dynamic
+1428    00:90:e8:cc:5c:bc    gigabitethernet 1/0/9            Dynamic
+1816    04:7c:16:d8:bb:b0    gigabitethernet 1/0/9            Dynamic
+1424    f8:4d:fc:a1:77:77    gigabitethernet 1/0/9            Dynamic
+1816    e4:a8:df:91:15:2e    gigabitethernet 1/0/9            Dynamic
+1424    f8:4d:fc:a1:77:e0    gigabitethernet 1/0/9            Dynamic
