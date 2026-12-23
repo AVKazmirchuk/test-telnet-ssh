@@ -328,7 +328,7 @@ namespace net_discovery {
             std::istringstream ss(raw);
             std::string line;
             std::regex re_arp(R"((\d+\.\d+\.\d+\.\d+)\s+(([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2})\s+(\S+))");
-            std::regex re_std(R"(^\s*(\d{1,4})\s+(([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}|([0-9a-fA-F]{4}\.){2}[0-9a-fA-F]{4})\s+(\S+)(?:\s+(\S+))?)");
+            std::regex re_std(R"(^\s*\*?\s*(\d{1,4})\s+(([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}|([0-9a-fA-F]{4}\.){2}[0-9a-fA-F]{4})\s+(.+?)\s*$)");
             std::regex re_novlan(R"(^\s*\d+\s+(([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2})\s+([^\r\n]+))");
 
 
@@ -345,11 +345,16 @@ namespace net_discovery {
                     }
                 } else if (std::regex_search(line, m, re_std)) {
                     if (auto mac = parse_mac_to_u64(m[2].str())) {
-                        std::string p3 = m[5].str(), p4 = m[6].matched ? m[6].str() : "", low3 = to_lower(p3);
-                        std::string port = ((low3 == "dynamic" || low3 == "static" || low3 == "secure") && !p4.empty()) ? p4 : p3;//TODO убрать. Вынести во внешний конфиг
-                        std::string low_p = to_lower(port);
-                        if (low_p != "cpu" && low_p != "self" && low_p != "0")//TODO убрать. Вынести во внешний конфиг
-                            out.push_back({static_cast<uint16_t>(std::stoul(m[1].str())), port, *mac});
+                        std::string rest = m[5].str();
+                        // Убираем тип записи (dynamic / static / secure) в начале (как у SNR/Cisco) или в конце (как у MES/ESR)
+                        rest = std::regex_replace(rest, std::regex(R"(^\s*(?:dynamic|static|secure)\s+|\s+(?:dynamic|static|secure)\s*$)", std::regex::icase), "");
+                        if (auto first = rest.find_first_not_of(" \t\r\n"); first != std::string::npos) {
+                            rest = rest.substr(first, rest.find_last_not_of(" \t\r\n") - first + 1);
+                        }
+                        std::string low_p = to_lower(rest);
+                        if (!rest.empty() && low_p != "cpu" && low_p != "self" && low_p != "0") {
+                            out.push_back({static_cast<uint16_t>(std::stoul(m[1].str())), rest, *mac});
+                        }
                     }
                 } else if (std::regex_search(line, m, re_novlan)) {
                     if (auto mac = parse_mac_to_u64(m[1].str())) {

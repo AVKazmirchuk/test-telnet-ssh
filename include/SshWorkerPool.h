@@ -58,7 +58,8 @@ namespace net_discovery {
                 const std::vector<std::string>& error_markers,
                 std::shared_ptr<std::string> stage,
                 std::string& pager_off_command,
-                std::string& pager_prompt)
+                std::string& pager_prompt,
+                const std::vector<std::string>& cli_prompts)
         {
             // Неблокирующее открытие логического канала внутри SSH-сессии для выполнения команды.
             // Если ответ от коммутатора ещё не пришёл (EAGAIN), корутина засыпает до появления данных в сокете, не блокируя поток
@@ -127,7 +128,7 @@ namespace net_discovery {
 
             // Вспомогательная лямбда: чтение вывода до появления приглашения CLI ('#' или '>')
             // Вспомогательная лямбда: неблокирующее чтение вывода одной команды (чанка) до появления приглашения CLI
-            auto read_until_prompt = [&]() -> asio::awaitable<std::pair<bool, std::string>> {
+            /*auto read_until_prompt = [&]() -> asio::awaitable<std::pair<bool, std::string>> {
                 // Накопитель вывода текущей команды
                 std::string chunk_out;
                 // Временный буфер на 4 КБ для очередной порции расшифрованных данных из канала
@@ -150,8 +151,8 @@ namespace net_discovery {
 
                         // Проверяем последние 32 байта (хвост) на наличие символа приглашения '#' или '>'
                         size_t tail_start = (chunk_out.size() > 32) ? (chunk_out.size() - 32) : 0;//TODO убрать. Вынести во внешний конфиг. Надо подумать, может как-то изящнее сделать
-                        if (chunk_out.find('#', tail_start) != std::string::npos ||
-                            chunk_out.find('>', tail_start) != std::string::npos) {
+                        if (chunk_out.find('#', tail_start) != std::string::npos ||//TODO убрать. Вынести во внешний конфиг. Надо подумать, может как-то изящнее сделать
+                            chunk_out.find('>', tail_start) != std::string::npos) {//TODO убрать. Вынести во внешний конфиг. Надо подумать, может как-то изящнее сделать
                             co_return std::make_pair(true, std::move(chunk_out));
                         }
                     } else if (bytes == LIBSSH2_ERROR_EAGAIN) {
@@ -165,15 +166,58 @@ namespace net_discovery {
                         co_return std::make_pair(false, std::move(chunk_out));
                     }
                 }
+            };*/
+
+// Вспомогательная лямбда: дренирует невычитанные байты из канала перед новой командой
+            auto flush_rx = [&]() {
+                char sink[1024];
+                while (libssh2_channel_read(channel, sink, sizeof(sink)) > 0) {}
             };
 
-
+// Чтение ответа конкретной команды (expected_cmd — сама отправленная команда для защиты от старого промпта)
+            auto read_reply = [&](const std::string& cmd_echo) -> asio::awaitable<std::pair<bool, std::string>> {
+                std::string acc;
+                char rx[4096];
+                for (;;) {
+                    ssize_t r = libssh2_channel_read(channel, rx, sizeof(rx));
+                    if (r > 0) {
+                        acc.append(rx, static_cast<size_t>(r));
+                        if (pager_off_command.empty() && !pager_prompt.empty()) {
+                            size_t mp = acc.find(pager_prompt);
+                            if (mp != std::string::npos) {
+                                acc.erase(mp, pager_prompt.size());
+                                co_await send_line(" ");
+                                continue;
+                            }
+                        }
+                        size_t nl_pos = cmd_echo.empty() ? 0 : acc.find('\n');
+                        if (nl_pos != std::string::npos) {
+                            size_t from = std::max(nl_pos, acc.size() > 24 ? acc.size() - 24 : 0);
+                            bool found_prompt = false;
+                            if (!cli_prompts.empty()) {
+                                for (const auto& pr : cli_prompts) {
+                                    if (!pr.empty() && acc.find(pr, from) != std::string::npos) {
+                                        found_prompt = true; break;
+                                    }
+                                }
+                            } else {
+                                found_prompt = (acc.find('#', from) != std::string::npos || acc.find('>', from) != std::string::npos);
+                            }
+                            if (found_prompt) co_return std::make_pair(true, std::move(acc));
+                        }
+                    } else if (r == LIBSSH2_ERROR_EAGAIN) {
+                        co_await wait_socket(socket, session);
+                    } else {
+                        co_return std::make_pair(r == 0, std::move(acc));
+                    }
+                }
+            };
 
             // 3. Вычитываем стартовый баннер и первое приглашение свитча
             // 3. Вычитываем приветственный баннер коммутатора до появления первого приглашения CLI ('#' или '>')
             //Это обязательно нужно сделать до отправки первой команды, иначе текст баннера (модель, версия прошивки, предупреждения о доступе) смешается с выводом полезной команды
             *stage = "read_banner";//TODO убрать. Вынести во внешний конфиг
-            auto [banner_ok, banner] = co_await read_until_prompt();
+            auto [banner_ok, banner] = co_await read_reply("");
             if (!banner_ok) {
                 out_error = "Failed reading initial CLI prompt";
                 co_return std::make_pair(false, std::string{});
@@ -184,8 +228,9 @@ namespace net_discovery {
                 *stage = "warmup: " + *warmup_cmd;//TODO убрать. Вынести во внешний конфиг
 
                 //Отправляем прогрев и читаем
+                flush_rx();
                 co_await send_line(*warmup_cmd);
-                co_await read_until_prompt();
+                co_await read_reply(*warmup_cmd);
 
                 //Ожидаем выполнения прогрева
                 asio::steady_timer w_timer(executor_);
@@ -209,8 +254,9 @@ namespace net_discovery {
                 if (a != std::string::npos) {
                     item = item.substr(a, item.find_last_not_of(" \t\r\n") - a + 1);
                     *stage = "cmd: " + item;//TODO убрать. Вынести во внешний конфиг
+                    flush_rx();
                     if (!co_await send_line(item)) { out_error = "Send fail: " + item; co_return std::make_pair(false, full_output); }
-                    auto [ok, out] = co_await read_until_prompt();
+                    auto [ok, out] = co_await read_reply(item);
                     bool bad = !ok;
                     for (const auto& m : error_markers)
                         if (!m.empty() && out.find(m) != std::string::npos) { bad = true; last_err = "Rejected: " + item; }
@@ -241,81 +287,93 @@ namespace net_discovery {
 
             try {
 
-                // 0. Установка TCP-соединения и инициализация неблокирующей SSH-сессии (с RAII-очисткой)
-                // Неблокирующее для потока ОС разрешение адреса и установка TCP-соединения с коммутатором:
-                // текущая корутина приостанавливается на co_await до завершения рукопожатия TCP, уступая CPU другим воркерам
-                *stage = "tcp_connect";//TODO убрать. Вынести во внешний конфиг
+                for (int attempt = 0; attempt < 2; ++attempt)
+                {
+                    // 0. Установка TCP-соединения и инициализация неблокирующей SSH-сессии (с RAII-очисткой)
+                    // Неблокирующее для потока ОС разрешение адреса и установка TCP-соединения с коммутатором:
+                    // текущая корутина приостанавливается на co_await до завершения рукопожатия TCP, уступая CPU другим воркерам
+                    *stage = "tcp_connect";//TODO убрать. Вынести во внешний конфиг
 
-                // Формируем целевую точку (IP + порт) и асинхронно устанавливаем TCP-соединение
-                //Текущая корутина приостанавливается на co_await до завершения рукопожатия TCP, уступая CPU другим воркерам
-                tcp::endpoint ep(asio::ip::make_address(task.ip), task.port);
-                boost::system::error_code conn_ec;
-                for (int try_idx = 0; try_idx < 2; ++try_idx) {
-                    co_await socket.async_connect(ep, asio::redirect_error(asio::use_awaitable, conn_ec));
-                    if (!conn_ec) break;
-                    socket.close(conn_ec);
-                    if (try_idx == 0) {
-                        asio::steady_timer retry_t(executor_);
-                        retry_t.expires_after(std::chrono::milliseconds(timeouts_.ssh_connect_retry_ms));
-                        boost::system::error_code tec;
-                        co_await retry_t.async_wait(asio::redirect_error(asio::use_awaitable, tec));
+                    // Формируем целевую точку (IP + порт) и асинхронно устанавливаем TCP-соединение
+                    //Текущая корутина приостанавливается на co_await до завершения рукопожатия TCP, уступая CPU другим воркерам
+                    tcp::endpoint ep(asio::ip::make_address(task.ip), task.port);
+                    boost::system::error_code conn_ec;
+                    for (int try_idx = 0; try_idx < 2; ++try_idx)
+                    {
+                        co_await socket.async_connect(ep, asio::redirect_error(asio::use_awaitable, conn_ec));
+                        if (!conn_ec) break;
+                        socket.close(conn_ec);
+                        if (try_idx == 0)
+                        {
+                            asio::steady_timer retry_t(executor_);
+                            retry_t.expires_after(std::chrono::milliseconds(timeouts_.ssh_connect_retry_ms));
+                            boost::system::error_code tec;
+                            co_await retry_t.async_wait(asio::redirect_error(asio::use_awaitable, tec));
+                        }
                     }
-                }
-                if (conn_ec) {
-                    result.error_message = "SSH connect failed: " + conn_ec.message();
-                    co_return result;
-                }
+                    if (conn_ec)
+                    {
+                        result.error_message = "SSH connect failed: " + conn_ec.message();
+                        co_return result;
+                    }
 
-                // Создаём объект SSH-сессии и переводим её в неблокирующий режим (0):
-                // вместо заморозки потока при ожидании сети функции будут возвращать EAGAIN для передачи управления корутине
-                // Создаём C-структуру сессии libssh2 и переводим её в неблокирующий режим (0) для работы с корутинами
-                session = libssh2_session_init();
+                    // Создаём объект SSH-сессии и переводим её в неблокирующий режим (0):
+                    // вместо заморозки потока при ожидании сети функции будут возвращать EAGAIN для передачи управления корутине
+                    // Создаём C-структуру сессии libssh2 и переводим её в неблокирующий режим (0) для работы с корутинами
+                    session = libssh2_session_init();
 
-                // Защита от сбоя выделения памяти (OOM) или ошибки инициализации крипто-бэкенда libssh2
-                if (!session) {
-                    result.error_message = "Failed to init libssh2 session";
-                    co_return result;
-                }
+                    // Защита от сбоя выделения памяти (OOM) или ошибки инициализации крипто-бэкенда libssh2
+                    if (!session)
+                    {
+                        result.error_message = "Failed to init libssh2 session";
+                        co_return result;
+                    }
 
-                // Переводим SSH-сессию в неблокирующий режим (0), чтобы функции libssh2 не замораживали поток, а возвращали EAGAIN
-                libssh2_session_set_blocking(session, 0);
+                    // Переводим SSH-сессию в неблокирующий режим (0), чтобы функции libssh2 не замораживали поток, а возвращали EAGAIN
+                    libssh2_session_set_blocking(session, 0);
 
-                // Автоматическая очистка крипто-сессии при любом выходе (включая отмену по таймауту)
-                // RAII-охранник: при любом выходе из функции отправит пакет DISCONNECT и освободит память сессии
-                // RAII-охранник: хранит указатель LIBSSH2_SESSION* и при любом выходе из корутины вызывает кастомный удалитель
-                auto session_guard = std::unique_ptr<LIBSSH2_SESSION, void(*)(LIBSSH2_SESSION*)>(
-                        session, [](LIBSSH2_SESSION* s) {
-                            if (s) {
-                                // Посылаем удалённому коммутатору протокольный пакет SSH_MSG_DISCONNECT с кодом штатного завершения
-                                libssh2_session_disconnect(s, "Normal Shutdown");
-                                // Освобождаем оперативную память и крипто-буферы C-структуры сессии libssh2
-                                libssh2_session_free(s);
-                            }
-                        });
+                    // Автоматическая очистка крипто-сессии при любом выходе (включая отмену по таймауту)
+                    // RAII-охранник: при любом выходе из функции отправит пакет DISCONNECT и освободит память сессии
+                    // RAII-охранник: хранит указатель LIBSSH2_SESSION* и при любом выходе из корутины вызывает кастомный удалитель
+                    auto session_guard = std::unique_ptr<LIBSSH2_SESSION, void (*)(LIBSSH2_SESSION *)>(
+                            session, [](LIBSSH2_SESSION *s)
+                            {
+                                if (s)
+                                {
+                                    // Посылаем удалённому коммутатору протокольный пакет SSH_MSG_DISCONNECT с кодом штатного завершения
+                                    libssh2_session_disconnect(s, "Normal Shutdown");
+                                    // Освобождаем оперативную память и крипто-буферы C-структуры сессии libssh2
+                                    libssh2_session_free(s);
+                                }
+                            });
 
 
-                // 1. Криптографический Handshake
-                int rc = 0;
-                *stage = "handshake";//TODO убрать. Вынести во внешний конфиг
+                    // 1. Криптографический Handshake
+                    int rc = 0;
+                    *stage = "handshake";//TODO убрать. Вынести во внешний конфиг
 
-                //Поддержкf legacy-алгоритмов
-                libssh2_session_method_pref(session, LIBSSH2_METHOD_KEX, ssh_kex_methods_.c_str());
-                libssh2_session_method_pref(session, LIBSSH2_METHOD_HOSTKEY, ssh_hostkey_methods_.c_str());
+                    //Поддержкf legacy-алгоритмов
+                    libssh2_session_method_pref(session, LIBSSH2_METHOD_KEX, ssh_kex_methods_.c_str());
+                    libssh2_session_method_pref(session, LIBSSH2_METHOD_HOSTKEY, ssh_hostkey_methods_.c_str());
 
-                // Обмен криптографическими ключами и согласование шифров; при EAGAIN уступаем поток до готовности сокета
-                // Пошаговый крипто-handshake (конечный автомат libssh2): при EAGAIN уступаем поток до готовности сокета,
-                // цикл крутится до полного согласования шифров (rc == 0) или фатальной ошибки (rc < 0)
-                while ((rc = libssh2_session_handshake(session, socket.native_handle())) == LIBSSH2_ERROR_EAGAIN) {
-                    co_await wait_socket(socket, session);
-                }
-                if (rc != 0) {
-                    char* err_text = nullptr;
-                    int err_len = 0;
-                    libssh2_session_last_error(session, &err_text, &err_len, 0);
-                    result.error_message = "SSH handshake failed (rc=" + std::to_string(rc) +
-                                           (err_text ? std::string(", ") + std::string(err_text, err_len) : "") + ")";
-                    co_return result;
-                }
+                    // Обмен криптографическими ключами и согласование шифров; при EAGAIN уступаем поток до готовности сокета
+                    // Пошаговый крипто-handshake (конечный автомат libssh2): при EAGAIN уступаем поток до готовности сокета,
+                    // цикл крутится до полного согласования шифров (rc == 0) или фатальной ошибки (rc < 0)
+                    while ((rc = libssh2_session_handshake(session, socket.native_handle())) == LIBSSH2_ERROR_EAGAIN)
+                    {
+                        co_await wait_socket(socket, session);
+                    }
+                    if (rc != 0)
+                    {
+                        char *err_text = nullptr;
+                        int err_len = 0;
+                        libssh2_session_last_error(session, &err_text, &err_len, 0);
+                        result.error_message = "SSH handshake failed (rc=" + std::to_string(rc) +
+                                               (err_text ? std::string(", ") + std::string(err_text, err_len) : "") +
+                                               ")";
+                        co_return result;
+                    }
+
 
                 // 2. Авторизация по логину и паролю
                 *stage = "auth";//TODO убрать. Вынести во внешний конфиг
@@ -340,7 +398,7 @@ namespace net_discovery {
                 // Открываем интерактивный shell-канал внутри SSH-сессии, выполняем прогрев (если задан) и основную команду
                 auto [exec_ok, output] = co_await run_exec_channel(
                         socket, session, task.command, task.warmup_command, task.warmup_delay, err_msg, task.error_markers, stage,
-                task.pager_off_command, task.pager_prompt);
+                task.pager_off_command, task.pager_prompt, task.prompts);
                 if (!exec_ok) {
                     result.error_message = err_msg;
                     co_return result;

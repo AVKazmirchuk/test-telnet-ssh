@@ -376,6 +376,7 @@ namespace net_discovery {
                 std::unordered_set<std::string> bad_auths;
                 std::unordered_map<std::string, std::string> hinted_vendors;
                 std::unordered_set<std::string> dead_telnet_ips;
+                std::unordered_set<std::string> dead_ssh_ips;
                 std::unordered_set<std::string> responded_login_ips;
 
                 auto run_round = [&](const VendorProfile& v, const ProtocolConfig& pr,
@@ -413,6 +414,7 @@ namespace net_discovery {
                                 if (dead_telnet_ips.contains(host.ip)) continue;
                                 if (!v.prompt_user_for_telnet.empty()) telnet_tasks.push_back(std::move(t));
                             } else {
+                                if (dead_ssh_ips.contains(host.ip)) continue;
                                 ssh_tasks.push_back(std::move(t));
                             }
                         }
@@ -471,6 +473,12 @@ namespace net_discovery {
                                 bad_auths.insert(res.ip + "|" + pr.name + "|" + c.id);
                             } else if (pr.name == kProtoTelnet && !v.fragile_cli) {
                                 dead_telnet_ips.insert(res.ip);
+                            }else if (pr.name == kProtoSsh &&
+                                      (res.error_message.find("SSH connect failed") != std::string::npos ||
+                                       res.error_message.find("SSH handshake failed") != std::string::npos ||
+                                       res.error_message.find("stage: tcp_connect") != std::string::npos ||
+                                       res.error_message.find("stage: handshake") != std::string::npos)) {
+                                dead_ssh_ips.insert(res.ip);
                             }
                         }
                         //Если результат не успешный или вывод пустой - переходим к следующему устройству
@@ -875,7 +883,7 @@ namespace net_discovery {
                     // Зафиксирован обрыв части узлов во время снятия FDB:
                     // помечаем снимок неполным / отправляем на повторную проверку, чтобы не исказить линки
                     std::cout << "  [!] Снимок домена неполный — пересчёт линков для этого сегмента отложен.\n";
-                    continue;
+                    //continue;
                 }
 
                 // Фильтруем полученные FDB-таблицы строго по белому списку concentrator_white_macs_
