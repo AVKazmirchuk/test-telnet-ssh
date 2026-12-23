@@ -884,12 +884,25 @@ namespace net_discovery {
                 //Проверенные мас-адреса
                 size_t valid_fdb_links = 0;
 
+                std::unordered_map<std::string, size_t> empty_logged;
+
                 //Для каждого результата опроса таблицы
                 for (const auto& r : fdb_results) {
                     //Получить ссылку на устройство
                     const auto& dev = discovered_devices_.at(r.ip);
                     //Прочитать MAC-таблицу
                     std::vector<ParsedFdbEntry> entries = parser_->parse_fdb_output(dev.vendor_profile, r.raw_output);
+
+                    if (entries.empty() && empty_logged[dev.vendor_profile] < 5) {
+                        ++empty_logged[dev.vendor_profile];
+                        std::string preview = r.raw_output.substr(0, std::min<size_t>(250, r.raw_output.size()));
+                        for (char& ch : preview) {
+                            if (ch == '\r' || ch == '\n') ch = '|';
+                        }
+                        std::cout << " [EMPTY_FDB] " << r.ip << " (" << dev.vendor_profile
+                                  << ") len=" << r.raw_output.size() << " raw=[" << preview << "]\n";
+                    }
+
                     //Для каждой записи в таблице
                     for (const auto& entry : entries) {
                         //Если мас-адрес есть в белом списке собственных MAC-адресов всех найденных концентраторов и не является его собственным

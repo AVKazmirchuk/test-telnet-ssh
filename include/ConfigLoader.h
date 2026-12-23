@@ -13,6 +13,7 @@
 #include <filesystem>
 #include <fstream>
 #include <unordered_set>
+#include <map>
 
 #include "DeviceWorkerTypes.h"
 #include <boost/property_tree/ptree.hpp>
@@ -151,33 +152,42 @@ namespace net_discovery {
             }
         }
 
-        template <typename DeviceMap>
-        static void save_cache(const std::string& cfg_path, const DeviceMap& discovered_devices) {
-            if (discovered_devices.empty()) return;
-
-            boost::property_tree::ptree root;
-            boost::property_tree::ptree devices_list;
-
-            for (const auto& [ip, dev] : discovered_devices) {
-                if (dev.matched_profile.id.empty() || dev.vendor_profile.empty()) continue;
-
-                boost::property_tree::ptree node;
-                node.put("ip", dev.ip);
-                node.put("vendor_id", dev.vendor_profile);
-                node.put("credential_id", dev.matched_profile.id);
-                node.put("protocol", dev.matched_profile.protocol);
-                node.put("port", dev.access_port);
-
-                std::ostringstream mac_ss;
-                mac_ss << "0x" << std::hex << dev.base_mac;
-                node.put("base_mac", mac_ss.str());
-
-                devices_list.push_back(std::make_pair("", std::move(node)));
+        template <typename MapT>
+        static void save_cache(const std::string& path, const MapT& found) {
+            if (found.empty()) return;
+            namespace pt = boost::property_tree;
+            std::map<std::string, pt::ptree> store;
+            auto file = get_cache_path(path);
+            std::error_code ec;
+            if (std::filesystem::exists(file, ec)) {
+                try {
+                    pt::ptree prev;
+                    pt::read_json(file.string(), prev);
+                    if (auto arr = prev.get_child_optional("devices")) {
+                        for (const auto& el : *arr) {
+                            auto addr = el.second.get<std::string>("ip", "");
+                            if (!addr.empty()) store[addr] = el.second;
+                        }
+                    }
+                } catch (...) {}
             }
-
-            root.add_child("devices", std::move(devices_list));
-            auto cache_file = get_cache_path(cfg_path);
-            boost::property_tree::write_json(cache_file.string(), root);
+            for (const auto& [addr, info] : found) {
+                if (info.matched_profile.id.empty() || info.vendor_profile.empty()) continue;
+                pt::ptree rec;
+                rec.put("ip", info.ip);
+                rec.put("vendor_id", info.vendor_profile);
+                rec.put("credential_id", info.matched_profile.id);
+                rec.put("protocol", info.matched_profile.protocol);
+                rec.put("port", info.access_port);
+                std::ostringstream hex_mac;
+                hex_mac << "0x" << std::hex << info.base_mac;
+                rec.put("base_mac", hex_mac.str());
+                store[info.ip] = std::move(rec);
+            }
+            pt::ptree out, list;
+            for (auto& [addr, rec] : store) list.push_back({"", std::move(rec)});
+            out.add_child("devices", std::move(list));
+            pt::write_json(file.string(), out);
         }
 
         template <typename DeviceMap, typename FdbVec>
