@@ -566,6 +566,10 @@ namespace net_discovery
                         warmup_timer.expires_after(task.warmup_delay);
                         boost::system::error_code ec;
                         co_await warmup_timer.async_wait(asio::redirect_error(asio::use_awaitable, ec));
+
+                        send_text(session, "\r\n");
+                        co_await wait_for_any_prompt(socket, script_channel, session, session_buffer, cli_prompts, auth_step_timeout, task.pager_off_command, task.pager_prompt, task.prompt_user, task.prompt_password, true);
+                        session_buffer.clear();
                     }
 
                     // 5. Отправляем целевую команду и ждём возврата любого CLI-промпта ("#" или ">")

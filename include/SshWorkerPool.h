@@ -237,6 +237,14 @@ namespace net_discovery {
                 w_timer.expires_after(warmup_delay);
                 boost::system::error_code w_ec;
                 co_await w_timer.async_wait(asio::redirect_error(asio::use_awaitable, w_ec));
+
+                asio::steady_timer settle_cmd(executor_);
+                settle_cmd.expires_after(std::chrono::milliseconds(80));
+                boost::system::error_code sc_ec;
+                co_await settle_cmd.async_wait(asio::redirect_error(asio::use_awaitable, sc_ec));
+                flush_rx();
+                co_await send_line("");
+                co_await read_reply("");
             }
 
             // 5. Разбиваем command по ';' и выполняем каждую команду по очереди
@@ -254,6 +262,10 @@ namespace net_discovery {
                 if (a != std::string::npos) {
                     item = item.substr(a, item.find_last_not_of(" \t\r\n") - a + 1);
                     *stage = "cmd: " + item;//TODO убрать. Вынести во внешний конфиг
+                    asio::steady_timer settle_cmd(executor_);
+                    settle_cmd.expires_after(std::chrono::milliseconds(80));
+                    boost::system::error_code sc_ec;
+                    co_await settle_cmd.async_wait(asio::redirect_error(asio::use_awaitable, sc_ec));
                     flush_rx();
                     if (!co_await send_line(item)) { out_error = "Send fail: " + item; co_return std::make_pair(false, full_output); }
                     auto [ok, out] = co_await read_reply(item);
@@ -287,8 +299,11 @@ namespace net_discovery {
 
             try {
 
-                for (int attempt = 0; attempt < 2; ++attempt)
-                {
+
+
+
+
+
                     // 0. Установка TCP-соединения и инициализация неблокирующей SSH-сессии (с RAII-очисткой)
                     // Неблокирующее для потока ОС разрешение адреса и установка TCP-соединения с коммутатором:
                     // текущая корутина приостанавливается на co_await до завершения рукопожатия TCP, уступая CPU другим воркерам
@@ -352,7 +367,7 @@ namespace net_discovery {
                     int rc = 0;
                     *stage = "handshake";//TODO убрать. Вынести во внешний конфиг
 
-                    //Поддержкf legacy-алгоритмов
+                    //Поддержка legacy-алгоритмов
                     libssh2_session_method_pref(session, LIBSSH2_METHOD_KEX, ssh_kex_methods_.c_str());
                     libssh2_session_method_pref(session, LIBSSH2_METHOD_HOSTKEY, ssh_hostkey_methods_.c_str());
 
@@ -373,6 +388,7 @@ namespace net_discovery {
                                                ")";
                         co_return result;
                     }
+
 
 
                 // 2. Авторизация по логину и паролю
